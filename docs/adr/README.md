@@ -39,7 +39,7 @@ New ADR: copy [`template.md`](template.md), take the next number, and add it to 
 | [028](028-shuffle-and-repeat.md) | Shuffle and repeat are two settings that the queue follows, in Media3's own modes | Accepted |
 | [029](029-sync-failures-are-logged.md) | Sync failures are logged, with the backend's reason where the exception is converted | Accepted |
 | [030](030-crash-reporting.md) | Crashlytics reports crashes, ANRs and named non-fatal errors from every user, with nothing that identifies them | Accepted |
-| [031](031-podcasts.md) | Podcasts: Apple's directory, feeds read on the phone, downloads in playback's Media3 cache, and follows synced per show | Accepted, partly superseded by ADR-037, ADR-042, ADR-043 and ADR-044 |
+| [031](031-podcasts.md) | Podcasts: Apple's directory, feeds read on the phone, downloads in playback's Media3 cache, and follows synced per show | Accepted, partly superseded by ADR-037, ADR-042, ADR-043, ADR-044 and ADR-046 |
 | [032](032-typing-on-the-device.md) | Typing on the device: the phone's keyboard over the wheel, into a field that is a row of the display | Accepted |
 | [033](033-shared-firestore-module.md) | Firestore is provided once, by `:common:firestore`, which also turns its errors into `RemoteError` | Accepted |
 | [034](034-plain-http-for-podcasts.md) | Plain HTTP is allowed for podcast feeds, images and audio, tried as HTTPS first, and HTTPS is forced for every service Rolabox talks to | Accepted |
@@ -54,3 +54,4 @@ New ADR: copy [`template.md`](template.md), take the next number, and add it to 
 | [043](043-episode-order.md) | A show's episodes are in the order its feed asks for, the user can set it per show, synced in a document of its own, and the list opens on the next episode | Accepted |
 | [044](044-episode-skips-are-equal.md) | During an episode, ⏮ and ⏭ both skip 15 s | Accepted |
 | [045](045-restore-when-the-app-comes-to-the-front.md) | The stored queue is loaded when the app comes to the front, not when its process starts | Accepted |
+| [046](046-the-player-waits-for-the-download.md) | The player waits for the download of the episode it plays, and fetches only what the download won't have soon | Accepted |
