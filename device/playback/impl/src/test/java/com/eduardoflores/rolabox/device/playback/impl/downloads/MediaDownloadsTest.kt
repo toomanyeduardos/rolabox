@@ -18,6 +18,7 @@ import com.eduardoflores.rolabox.device.playback.api.PlaybackItemId
 import com.eduardoflores.rolabox.device.podcasts.api.EpisodeId
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
@@ -198,12 +199,15 @@ class MediaDownloadsTest {
         Main.until("the download is done") { latest[ITEM] == ItemDownload.Done }
     }
 
+    private var collecting: Job? = null
+
     private fun newDownloads(): MediaDownloads {
         val cache = EpisodeCache(
             File(folder.root, "episodes"),
             { StandaloneDatabaseProvider(context) },
             DefaultHttpDataSource.Factory(),
-        ) { free }
+            freeSpace = { free },
+        )
         caches += cache
         val made = MediaDownloads(
             context,
@@ -213,7 +217,9 @@ class MediaDownloadsTest {
             Main.io,
             EpisodeNetworkPolicy(ConnectivityPhoneNetwork(context, scope), userData, scope),
         ) { manager -> manager.resumeDownloads() }
-        scope.launch { made.observe().collect { latest = it } }
+        // Only the newest instance reports: one whose process "died" may still report its download stopping.
+        collecting?.cancel()
+        collecting = scope.launch { made.observe().collect { latest = it } }
         return made
     }
 

@@ -7,7 +7,9 @@
   "Newest first" (The database, Search) and the database's table superseded by [ADR-043](043-episode-order.md):
   episodes follow the feed's `itunes:type` or the user's choice, synced in a document of its own.
   ⏭'s "forward 30 s" (Context, Episodes in playback, rule 11) superseded by
-  [ADR-044](044-episode-skips-are-equal.md): ⏮ and ⏭ both skip 15 s
+  [ADR-044](044-episode-skips-are-equal.md): ⏮ and ⏭ both skip 15 s.
+  The player fetching what isn't downloaded yet itself, and the bytes fetched twice that it accepts ("Stream while
+  downloading") superseded by [ADR-046](046-the-player-waits-for-the-download.md): the player waits for the download
 - **Date:** 2026-11-16
 - **Author:** Eduardo Flores
 - **Reviewers:** AI-assisted review

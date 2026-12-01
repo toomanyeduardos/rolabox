@@ -5,6 +5,8 @@ import androidx.annotation.OptIn
 import androidx.core.net.toUri
 import androidx.media3.common.C
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.offline.DefaultDownloadIndex
+import androidx.media3.exoplayer.offline.DefaultDownloaderFactory
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.offline.DownloadRequest
@@ -102,6 +104,13 @@ internal class MediaDownloads @Inject constructor(
 
     private val items = MutableStateFlow<Map<PlaybackItemId, ItemDownload>?>(null)
 
+    /**
+     * What the listener heard before the record was read, by id, with `null` for a removal. It is newer than what the
+     * read finds, so the read is merged with it: a download that finishes while the record is read is done. Main
+     * thread only.
+     */
+    private val heardBeforeRead = mutableMapOf<String, Download?>()
+
     private val listener = object : DownloadManager.Listener {
         override fun onInitialized(downloadManager: DownloadManager) {
             scope.launch { read(downloadManager) }
@@ -112,24 +121,26 @@ internal class MediaDownloads @Inject constructor(
             download: Download,
             finalException: Exception?,
         ) {
-            record.update { it?.plus(download.request.id to download) }
-            publish()
+            heard(download.request.id, download)
         }
 
         override fun onDownloadRemoved(downloadManager: DownloadManager, download: Download) {
-            record.update { it?.minus(download.request.id) }
-            publish()
+            heard(download.request.id, null)
         }
+    }
+
+    private fun heard(id: String, download: Download?) {
+        if (record.value == null) heardBeforeRead[id] = download
+        record.update { now -> now?.let { if (download == null) it - id else it + (id to download) } }
+        publish()
     }
 
     /** The manager, made on first use. Main thread only. */
     val manager: DownloadManager by lazy {
         DownloadManager(
             context,
-            episodes.databaseProvider,
-            episodes.cache,
-            episodes.upstream,
-            Executors.newFixedThreadPool(DOWNLOAD_THREADS),
+            DefaultDownloadIndex(episodes.databaseProvider),
+            DefaultDownloaderFactory(episodes.downloadDataSource(), Executors.newFixedThreadPool(DOWNLOAD_THREADS)),
         ).apply {
             requirements = requirementsFor(network.state.value.mobileData)
             addListener(listener)
@@ -170,8 +181,10 @@ internal class MediaDownloads @Inject constructor(
         return when (existing?.state) {
             Download.STATE_COMPLETED -> Unit.right()
 
-            Download.STATE_QUEUED, Download.STATE_DOWNLOADING, Download.STATE_RESTARTING ->
-                withContext(main) { service.start(manager) }.right()
+            Download.STATE_QUEUED, Download.STATE_DOWNLOADING, Download.STATE_RESTARTING -> withContext(main) {
+                expect(id)
+                service.start(manager)
+            }.right()
 
             else -> if (network.state.value.needsWifi) {
                 PlaybackError.MobileDataOff.left()
@@ -179,11 +192,23 @@ internal class MediaDownloads @Inject constructor(
                 PlaybackError.StorageFull.left()
             } else {
                 withContext(main) {
+                    expect(id)
                     manager.addDownload(DownloadRequest.Builder(id, url.toUri()).setCustomCacheKey(id).build())
                     service.start(manager)
                 }.right()
             }
         }
+    }
+
+    /**
+     * Tells the player that the download of [key] is on its way, from the end of what is cached from the start: it
+     * opens its first request before the download does (ADR-046, rule 2). Not while the network keeps the download
+     * from starting, so the player says what it waits for at once.
+     */
+    private fun expect(key: String) {
+        if (network.state.value.waitsFor != null) return
+        val cachedFromStart = episodes.cache.getCachedLength(key, 0, C.LENGTH_UNSET.toLong())
+        episodes.progress.expect(key, from = cachedFromStart.coerceAtLeast(0))
     }
 
     /**
@@ -208,7 +233,10 @@ internal class MediaDownloads @Inject constructor(
         }
         withContext(main) {
             // What changed while it was read is newer than what was read.
-            record.update { changed -> stored + changed.orEmpty() }
+            val removed = heardBeforeRead.filterValues { it == null }.keys
+            val changed = heardBeforeRead.mapNotNull { (id, download) -> download?.let { id to it } }
+            record.value = stored + changed - removed
+            heardBeforeRead.clear()
             publish()
         }
     }

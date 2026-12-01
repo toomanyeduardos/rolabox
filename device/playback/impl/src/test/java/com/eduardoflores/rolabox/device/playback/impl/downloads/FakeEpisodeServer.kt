@@ -2,11 +2,13 @@ package com.eduardoflores.rolabox.device.playback.impl.downloads
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import java.io.OutputStream
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
 import java.util.concurrent.Semaphore
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * An HTTP server on the loopback that serves [bytes] as an episode's enclosure, with range requests, as a podcast's
@@ -14,6 +16,7 @@ import java.util.concurrent.Semaphore
  *
  * [missing] answers 404. [offline] refuses every request as a lost connection does, and [stallAfter] sends that many
  * bytes of the next answer and then waits, until [release] or [dropConnections]. The answers after it aren't stalled.
+ * [bytesPerSecond] sends every answer at that rate, as a slow network does, and [served] counts the bytes sent.
  */
 internal class FakeEpisodeServer(private val bytes: ByteArray) : AutoCloseable {
     /** The `Range` header of each request, or `null` for a request of the whole file. */
@@ -31,6 +34,13 @@ internal class FakeEpisodeServer(private val bytes: ByteArray) : AutoCloseable {
     /** Stalls every answer after this many bytes while it is set, as a network that barely moves does. */
     @Volatile
     var stallEvery: Int? = null
+
+    /** Sends every answer at this rate while it is set. */
+    @Volatile
+    var bytesPerSecond: Int? = null
+
+    /** Every byte of the episode sent, to every request. */
+    val served = AtomicLong()
 
     // Each release opens the gate of the answers stalled until then, and the next stall waits at a new one.
     @Volatile
@@ -102,19 +112,35 @@ internal class FakeEpisodeServer(private val bytes: ByteArray) : AutoCloseable {
                 val stallAt = synchronized(this) { stallAfter.also { stallAfter = null } } ?: stallEvery
                 if (stallAt != null && stallAt < body.size) {
                     val stalled = gate
-                    out.write(body, 0, stallAt)
+                    send(out, body, 0, stallAt)
                     out.flush()
                     stalled.acquire()
-                    if (exchange in open) out.write(body, stallAt, body.size - stallAt)
+                    if (exchange in open) send(out, body, stallAt, body.size - stallAt)
                 } else {
-                    out.write(body)
+                    send(out, body, 0, body.size)
                 }
             }
         }
         open -= exchange
     }
 
+    /** Writes [count] bytes of [body] from [from], in slices of a tenth of a second while [bytesPerSecond] is set. */
+    private fun send(out: OutputStream, body: ByteArray, from: Int, count: Int) {
+        var at = from
+        while (at < from + count) {
+            val rate = bytesPerSecond
+            val slice = if (rate == null) from + count - at else minOf(rate / SLICES_PER_SECOND, from + count - at)
+            out.write(body, at, slice)
+            out.flush()
+            served.addAndGet(slice.toLong())
+            at += slice
+            if (rate != null) Thread.sleep(MS_PER_SECOND / SLICES_PER_SECOND)
+        }
+    }
+
     private companion object {
+        const val SLICES_PER_SECOND = 10
+        const val MS_PER_SECOND = 1_000L
         const val OK = 200
         const val PARTIAL = 206
         const val NOT_FOUND = 404
