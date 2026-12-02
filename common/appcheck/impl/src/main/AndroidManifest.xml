@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App Check is installed before Application.onCreate, so it's in place before anything can call Firebase (ADR-048,
+     rule 4). Firebase's FirebaseInitProvider has initOrder 100, and providers with a higher order are created first, so
+     FirebaseApp exists when this one runs. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <provider
+            android:name="com.eduardoflores.rolabox.common.appcheck.impl.AppCheckInitProvider"
+            android:authorities="${applicationId}.appcheckinitprovider"
+            android:exported="false"
+            android:initOrder="99" />
+    </application>
+
+</manifest>

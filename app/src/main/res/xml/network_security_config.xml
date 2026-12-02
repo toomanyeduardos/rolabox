@@ -12,7 +12,7 @@
     </base-config>
 
     <domain-config cleartextTrafficPermitted="false">
-        <!-- Firebase Authentication, Firestore, Installations, Crashlytics' reports, Sign in with Google. -->
+        <!-- Firebase Authentication, Firestore, Installations, Crashlytics' reports, App Check and Play Integrity, Sign in with Google. -->
         <domain includeSubdomains="true">googleapis.com</domain>
         <!-- Sign in with Google. -->
         <domain includeSubdomains="true">google.com</domain>

@@ -37,6 +37,7 @@ include(":auth:settings:impl")
 include(":auth:ui:api")
 include(":auth:ui:impl")
 
+include(":common:appcheck:impl")
 include(":common:crashreporting:impl")
 include(":common:designsystem")
 include(":common:firestore")

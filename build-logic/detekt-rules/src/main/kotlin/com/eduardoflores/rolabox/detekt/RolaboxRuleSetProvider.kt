@@ -31,6 +31,7 @@ class RolaboxRuleSetProvider : RuleSetProvider {
             ::FeedParserOutsidePodcastsNetwork,
             ::CleartextUrlOutsidePodcasts,
             ::PreviewOutsideItsFile,
+            ::AppCheckAutoRefresh,
         ),
     )
 }

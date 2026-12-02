@@ -125,6 +125,25 @@ class ModuleRulesTest {
     }
 
     @Test
+    fun `ADR-048 rule 2 - App Check only in the App Check impl`() {
+        assertTrue(appCheckViolation(":app", "firebase-appcheck")!!.contains("ADR-048 rule 2"))
+        assertTrue(appCheckViolation(":auth:data:impl", "firebase-appcheck-playintegrity")!!.contains("ADR-048 rule 2"))
+        assertTrue(appCheckViolation(":common:firestore", "firebase-appcheck-debug", "debugImplementation")!!.contains("ADR-048 rule 2"))
+        assertNull(appCheckViolation(":common:appcheck:impl", "firebase-appcheck"))
+        assertNull(appCheckViolation(":common:appcheck:impl", "firebase-appcheck-playintegrity", "releaseImplementation"))
+    }
+
+    @Test
+    fun `ADR-048 rule 2 - the App Check debug provider only in debug builds`() {
+        assertTrue(appCheckViolation(":common:appcheck:impl", "firebase-appcheck-debug")!!.contains("ADR-048 rule 2"))
+        assertTrue(
+            appCheckViolation(":common:appcheck:impl", "firebase-appcheck-debug", "releaseImplementation")!!
+                .contains("ADR-048 rule 2"),
+        )
+        assertNull(appCheckViolation(":common:appcheck:impl", "firebase-appcheck-debug", "debugImplementation"))
+    }
+
+    @Test
     fun `ADR-033 rule 3 - Firestore only in a network impl and the shared Firestore module`() {
         assertTrue(firestoreViolation(":common:sync:impl")!!.contains("ADR-033 rule 3"))
         assertTrue(firestoreViolation(":common:userdata:impl")!!.contains("ADR-033 rule 3"))
@@ -253,6 +272,9 @@ class ModuleRulesTest {
 
     private fun crashlyticsViolation(module: String) =
         externalDependencyViolation(module, "com.google.firebase", "firebase-crashlytics", false)
+
+    private fun appCheckViolation(module: String, name: String, configuration: String = "implementation") =
+        externalDependencyViolation(module, "com.google.firebase", name, false, configuration)
 
     private fun media3Violation(module: String) =
         externalDependencyViolation(module, "androidx.media3", "media3-exoplayer", false)

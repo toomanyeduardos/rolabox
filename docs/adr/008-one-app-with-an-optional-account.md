@@ -1,6 +1,7 @@
 # ADR-008: One app with Firebase built in, and an optional account
 
-- **Status:** Accepted
+- **Status:** Accepted. Rules 6 and 9 partly superseded by [ADR-048](048-app-check.md): App Check's
+  token is fetched only as part of a Firebase request these rules allow, and sends nothing by itself.
 - **Date:** 2026-09-24
 - **Author:** Eduardo Flores
 - **Reviewers:** AI-assisted review

@@ -165,6 +165,9 @@ rolabox:
     # and previews the two, and is left out with the host.
     active: true
     excludes: ['**/device/host/**', '**/common/designsystem/**']
+  AppCheckAutoRefresh:
+    # ADR-048 rule 1: App Check's token is fetched only when Firestore or Auth asks for one.
+    active: true
   MediaStoreOutsideLibrary:
     # ADR-024 rule 2: only the library's local side finds the music on the phone, and ADR-026 rule 3: loads thumbnails.
     active: true

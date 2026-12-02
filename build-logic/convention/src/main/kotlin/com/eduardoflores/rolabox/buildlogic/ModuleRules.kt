@@ -50,6 +50,12 @@ private const val FIRESTORE_PATH = ":common:firestore"
 private const val CRASHLYTICS_NAME_PREFIX = "firebase-crashlytics"
 private const val CRASHREPORTING_IMPL_PATH = ":common:crashreporting:impl"
 
+// App Check is a dependency of :common:appcheck:impl only, and its debug provider only of debug builds (ADR-048 rule 2).
+private const val APPCHECK_NAME_PREFIX = "firebase-appcheck"
+private const val APPCHECK_DEBUG_NAME = "firebase-appcheck-debug"
+private const val APPCHECK_IMPL_PATH = ":common:appcheck:impl"
+private const val DEBUG_CONFIGURATION_PREFIX = "debug"
+
 // Media3 is a dependency of the playback engine's module only (ADR-023 rule 9).
 private const val MEDIA3_GROUP = "androidx.media3"
 
@@ -117,6 +123,7 @@ private fun Project.enforceExternalDependencyRules() = afterEvaluate {
                 dependency.group,
                 dependency.name,
                 pluginManager.hasPlugin(PAPARAZZI_PLUGIN),
+                configuration.name,
             )
             if (violation != null) {
                 throw GradleException(
@@ -133,6 +140,7 @@ internal fun externalDependencyViolation(
     group: String?,
     name: String,
     appliesPaparazzi: Boolean,
+    configurationName: String = "implementation",
 ): String? =
     when {
         modulePath.isApi() && group == DAGGER_GROUP ->
@@ -146,6 +154,15 @@ internal fun externalDependencyViolation(
         group == FIREBASE_GROUP && name.startsWith(CRASHLYTICS_NAME_PREFIX) && modulePath != CRASHREPORTING_IMPL_PATH ->
             "ADR-030 rule 2: Crashlytics is a dependency of $CRASHREPORTING_IMPL_PATH only. Report a non-fatal " +
                 "error through NonFatalReport in :common:util"
+
+        group == FIREBASE_GROUP && name.startsWith(APPCHECK_NAME_PREFIX) && modulePath != APPCHECK_IMPL_PATH ->
+            "ADR-048 rule 2: App Check is a dependency of $APPCHECK_IMPL_PATH only. It installs the provider " +
+                "for the whole app, and Firestore and Auth find it through Firebase's components"
+
+        group == FIREBASE_GROUP && name == APPCHECK_DEBUG_NAME &&
+            !configurationName.startsWith(DEBUG_CONFIGURATION_PREFIX) ->
+            "ADR-048 rule 2: the App Check debug provider is only a debug dependency (debugImplementation), so it " +
+                "is never in a release build"
 
         group == MEDIA3_GROUP && modulePath != PLAYBACK_IMPL_PATH ->
             "ADR-023 rule 9: Media3 is a dependency of $PLAYBACK_IMPL_PATH only. Reach playback through " +

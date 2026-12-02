@@ -100,6 +100,9 @@ robolectric-android-all-sdk37 = { group = "org.robolectric", name = "android-all
 arrow-core = { group = "io.arrow-kt", name = "arrow-core", version.ref = "arrow" }
 javax-inject = { group = "javax.inject", name = "javax.inject", version.ref = "javaxInject" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-appcheck = { group = "com.google.firebase", name = "firebase-appcheck" }
+firebase-appcheck-debug = { group = "com.google.firebase", name = "firebase-appcheck-debug" }
+firebase-appcheck-playintegrity = { group = "com.google.firebase", name = "firebase-appcheck-playintegrity" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
 firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 # Crashlytics is :common:crashreporting:impl's only (ADR-030 rule 2).

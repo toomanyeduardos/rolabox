@@ -22,7 +22,7 @@ The services the app itself talks to are few, known, and all HTTPS:
 
 | Service | Hosts | Decided in |
 | --- | --- | --- |
-| Firebase Authentication, Firestore, Installations, Crashlytics | `*.googleapis.com`, `firebase-settings.crashlytics.com` | [ADR-008](008-one-app-with-an-optional-account.md), [ADR-030](030-crash-reporting.md) |
+| Firebase Authentication, Firestore, Installations, Crashlytics, App Check | `*.googleapis.com`, `firebase-settings.crashlytics.com` | [ADR-008](008-one-app-with-an-optional-account.md), [ADR-030](030-crash-reporting.md), [ADR-048](048-app-check.md) |
 | Sign in with Google | `*.google.com`, `*.googleapis.com` | [ADR-013](013-account-linking.md) |
 | The podcast directory | `itunes.apple.com` | [ADR-031](031-podcasts.md) |
 | MusicBrainz | `musicbrainz.org` | [ADR-027](027-artwork-from-the-internet.md) |
@@ -54,7 +54,7 @@ domains of every service the app itself talks to**, and **try every `http://` po
 
   | Domain | For |
   | --- | --- |
-  | `googleapis.com` | Firebase Authentication, Firestore, Installations, Crashlytics' reports, Sign in with Google |
+  | `googleapis.com` | Firebase Authentication, Firestore, Installations, Crashlytics' reports, App Check and Play Integrity, Sign in with Google |
   | `google.com` | Sign in with Google |
   | `crashlytics.com` | Crashlytics' settings |
   | `apple.com` | The podcast directory |
