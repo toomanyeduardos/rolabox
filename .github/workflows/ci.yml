@@ -19,15 +19,15 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Matches gradle/gradle-daemon-jvm.properties, so Gradle doesn't download its own JDK.
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           # Only builds on main write the cache; PRs read it.
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
@@ -49,6 +49,24 @@ jobs:
         run: |
           if git ls-files | grep -iE '\.(jks|keystore|p12)$'; then
             echo "::error::A keystore is tracked. Remove it with git rm --cached; it's git-ignored (ADR-035)."
+            exit 1
+          fi
+
+      # ADR-047 rule 5: this workflow uses no secret, so every PR, including one from a fork, runs all of it
+      # (ADR-008). The release workflow is the only one with secrets, in the `release` environment.
+      - name: No secrets in CI
+        run: |
+          if grep -nE 'secret[s][[:space:]]*[.[]' .github/workflows/ci.yml; then
+            echo "::error::ci.yml names a secret. Secrets belong only to the release workflow (ADR-047, rule 5)."
+            exit 1
+          fi
+
+      # ADR-047 rule 7: every action is pinned to a full commit SHA, which its owner can't move, as they can a
+      # tag. Dependabot keeps the pins up to date.
+      - name: Actions pinned to commits
+        run: |
+          if grep -nE '^[[:space:]-]*uses:' .github/workflows/*.yml | grep -vE 'uses:[[:space:]]*(\./|[^@[:space:]]+@[0-9a-f]{40}([[:space:]]|$))'; then
+            echo "::error::An action isn't pinned to a full commit SHA. Pin it as owner/action@<sha> # vX.Y.Z (ADR-047, rule 7)."
             exit 1
           fi
 
@@ -77,7 +95,7 @@ jobs:
 
       - name: Upload reports
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: reports
           path: |
@@ -93,16 +111,16 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
 
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
@@ -111,7 +129,7 @@ jobs:
 
       - name: Upload screenshot diffs
         if: ${{ failure() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screenshot-diffs
           path: |
@@ -131,15 +149,15 @@ jobs:
         working-directory: firebase
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # The emulator needs a JDK 21+.
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 25
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 22
           cache: npm

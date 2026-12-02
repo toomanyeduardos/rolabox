@@ -1,6 +1,9 @@
 # ADR-035: Releases are signed with an upload key kept outside the repo, Google holds the app signing key, and the version comes from one semver property
 
-- **Status:** Accepted
+- **Status:** Accepted. Where the version of a build uploaded to Play comes from (rule 4), the bump commit that is
+  then tagged (rule 5), and "Only the maintainer's machine can produce a bundle Play accepts" (Consequences)
+  superseded by [ADR-047](047-release-builds-from-tags.md): the release is built in CI from a `v<version>` tag,
+  which sets the version
 - **Date:** 2026-11-19
 - **Author:** Eduardo Flores
 - **Reviewers:** AI-assisted review
