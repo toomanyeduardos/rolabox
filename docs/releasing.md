@@ -306,6 +306,12 @@ upload. That way the build users install is the one the smoke test (launch/15) p
 developer account is personal and older than November 2023, so production needs no closed-test
 period first. Console paths go after the app's URL, `…/app/<app id>/`.
 
+**Uploading straight to production** also works, and is how 1.0.2 (10002), the first production
+release, went out without the closed track: **`tracks/production`** → **Create new release** →
+upload the bundle, or **Add from library** to pick one already uploaded. The rest is steps 2 and 4
+to 8 below. The build then reaches users without the smoke test on a Play install, so run it on the
+live install as soon as the release is out.
+
 1. **Check the closed release is the one you tested:** on **`closed-testing`**, the release on
    "Closed testing – Alpha" shows the version you installed from Play, for example `1.0.2 (10002)`,
    and its status is **Available to selected testers**.
@@ -325,8 +331,10 @@ period first. Console paths go after the app's URL, `…/app/<app id>/`.
 5. **Rollout:** choose a staged rollout percentage (for example 20%) to reach a share of users
    first, or 100%. A staged rollout can be raised, or halted if Crashlytics shows a new crash, from
    `tracks/production`. A halted rollout keeps its users on that build, and the fix is a new version.
+   Play offers no staged rollout on an app's first production release: that one goes to 100%.
 6. **Save → Review release.** Fix every error. Warnings that only repeat ones the closed release
-   had (missing native debug symbols, see section 4b) can be ignored.
+   had (missing native debug symbols, see section 4b) can be ignored. Then **Save and publish**: a
+   draft release isn't listed under "Changes not yet sent for review" until you do.
 7. **`publishing`** → **Send changes for review.** Store listing changes waiting in the console go
    into the same review. Check **Submission activity** for its status. Google says up to 7 days, and
    a first production review can take longer than a test one. Managed publishing is off, so an
@@ -341,6 +349,27 @@ period first. Console paths go after the app's URL, `…/app/<app id>/`.
 **`policy-status`** (Policy status). Fix it. If the fix is in the code, ship a new version through
 the closed track and the smoke test again. If it's a console answer or the listing, edit it and
 send the changes again. Record what Play rejected, and how it was fixed, in this file.
+
+### Add countries later
+
+Countries belong to the production track, not to a release, so adding them needs no new build or
+release, only a submission. v1 went out to the United States only. Before adding a country, check:
+
+- Google's country-specific requirements:
+  https://support.google.com/googleplay/android-developer/answer/6223646
+- For EU countries, the Digital Services Act trader / non-trader declaration on the developer
+  account.
+- That the privacy policy and the Data safety answers still hold for users in that country.
+- Whether the testing tracks should follow production's countries. They sync with production by
+  default.
+
+Then:
+
+1. **`tracks/production`** → **Countries / regions** → **Add countries / regions** (or **Edit
+   countries / regions**), and save.
+2. **`publishing`** → **Send changes for review**, if the change is listed under "Changes not yet
+   sent for review". Managed publishing is off, so the app shows up in the new countries once the
+   review approves it.
 
 ## Play Console declarations
 
