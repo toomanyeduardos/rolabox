@@ -202,12 +202,19 @@ account). The release steps are in [`docs/releasing.md`](docs/releasing.md).
 ## Releasing
 
 Releases are signed with an upload key that lives outside the repo, and Google holds the app signing
-key through Play App Signing, so a lost upload key can be replaced. The version comes from one
-property, `rolabox.versionName=MAJOR.MINOR.PATCH` in `gradle.properties`, and the build derives
-`versionCode` from it ([ADR-035](docs/adr/035-release-signing-and-versioning.md)). Without the
-signing values, a release build is signed with the debug key and says so.
-[`docs/releasing.md`](docs/releasing.md) has the one-time setup, the steps of each release, the
-store screenshots, and what to do if the upload key is lost.
+key through Play App Signing, so a lost upload key can be replaced. The build derives `versionCode`
+from a semver `rolabox.versionName=MAJOR.MINOR.PATCH`
+([ADR-035](docs/adr/035-release-signing-and-versioning.md)). Without the signing values, a release
+build is signed with the debug key and says so.
+
+A release is cut by pushing a tag, such as `v1.1.0`, on `main`. The tag is the version: the
+[Release workflow](.github/workflows/release.yml) checks that it's greater than every earlier tag,
+builds the signed bundle with that version, using the upload key and the Firebase config from
+secrets of a GitHub environment that only `v*` tags can use, and puts the bundle on a draft GitHub
+release. Then it opens a PR that brings `gradle.properties` up to the tag, so the version is never
+edited by hand ([ADR-047](docs/adr/047-release-builds-from-tags.md)). The rest of CI uses no
+secrets. [`docs/releasing.md`](docs/releasing.md) has the one-time setup, the steps of each
+release, the store screenshots, and what to do if the upload key is lost.
 
 ## Architecture
 

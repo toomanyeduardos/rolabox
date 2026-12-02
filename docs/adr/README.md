@@ -43,7 +43,7 @@ New ADR: copy [`template.md`](template.md), take the next number, and add it to 
 | [032](032-typing-on-the-device.md) | Typing on the device: the phone's keyboard over the wheel, into a field that is a row of the display | Accepted |
 | [033](033-shared-firestore-module.md) | Firestore is provided once, by `:common:firestore`, which also turns its errors into `RemoteError` | Accepted |
 | [034](034-plain-http-for-podcasts.md) | Plain HTTP is allowed for podcast feeds, images and audio, tried as HTTPS first, and HTTPS is forced for every service Rolabox talks to | Accepted |
-| [035](035-release-signing-and-versioning.md) | Releases are signed with an upload key kept outside the repo, Google holds the app signing key, and the version comes from one semver property | Accepted |
+| [035](035-release-signing-and-versioning.md) | Releases are signed with an upload key kept outside the repo, Google holds the app signing key, and the version comes from one semver property | Accepted, partly superseded by ADR-047 |
 | [036](036-android-backup.md) | Android backs up only the preferences and the podcasts' database, by an include-list, the same for cloud backup and device transfer | Accepted |
 | [037](037-deleting-an-account.md) | Deleting an account: the signed-in user re-authenticates, each `Syncer` deletes its data in the cloud, then the account, then Android erases the app's data | Accepted |
 | [038](038-public-web-pages.md) | Rolabox's public web pages are static files in `site/`, deployed to GitHub Pages, and the privacy policy changes with the code it describes | Accepted |
@@ -55,3 +55,4 @@ New ADR: copy [`template.md`](template.md), take the next number, and add it to 
 | [044](044-episode-skips-are-equal.md) | During an episode, ⏮ and ⏭ both skip 15 s | Accepted |
 | [045](045-restore-when-the-app-comes-to-the-front.md) | The stored queue is loaded when the app comes to the front, not when its process starts | Accepted |
 | [046](046-the-player-waits-for-the-download.md) | The player waits for the download of the episode it plays, and fetches only what the download won't have soon | Accepted |
+| [047](047-release-builds-from-tags.md) | Releases are built in CI from a `v<version>` tag, which sets the version, and a PR brings `gradle.properties` up to it | Accepted |

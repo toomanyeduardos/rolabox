@@ -1,8 +1,10 @@
 # Releasing Rolabox
 
 How a release is built, signed and uploaded to Google Play, and how the upload key is kept. The
-decisions behind these steps are in [ADR-035](adr/035-release-signing-and-versioning.md). Releases
-are built and uploaded by hand for now; building and uploading from CI is launch/16.
+decisions behind these steps are in [ADR-035](adr/035-release-signing-and-versioning.md) and
+[ADR-047](adr/047-release-builds-from-tags.md). Pushing a tag `v<version>` builds the signed bundle in
+CI, with the tag's version; uploading it to Play is by hand. Building the bundle by hand is only for
+when CI can't.
 
 ## The keys
 
@@ -69,7 +71,7 @@ PKCS12 has only one. Run `chmod 600 ~/.gradle/gradle.properties` so only you can
 
 Set all four or none. With none, release builds are signed with the debug key and the build warns
 that Play will reject them. With only some, the build fails and names the missing ones. On CI the
-same values go in as `ORG_GRADLE_PROJECT_rolaboxUpload*` environment variables (launch/16).
+same values come from the `release` environment's secrets (step 7).
 
 ### 4. Enrol in Play App Signing (with launch/10)
 
@@ -195,37 +197,73 @@ npm run rules:check -- --project <project-id>
 It prints a diff and fails if the deployed rules aren't `firebase/firestore.rules`. Run the deploy
 again whenever the rules change.
 
+### 7. Set up the release workflow (with launch/16)
+
+The [Release workflow](../.github/workflows/release.yml) builds the bundle when a `v*` tag is pushed
+(ADR-047). It reads the upload key and the Firebase config from secrets of a GitHub environment that
+only `v*` tags can use. Nobody can read a secret back, not even you, and GitHub hides their values
+in the logs. PRs, forks and branches never get them.
+
+1. **Create the environment:** GitHub → the repo → Settings → Environments → **New environment**,
+   named `release`. Under **Deployment branches and tags**, choose **Selected branches and tags**,
+   and add a rule of type **Tag** with the pattern `v*`. Leave required reviewers off.
+2. **Add its secrets** (Environment secrets, in that environment, not repository secrets). Copy each
+   encoded file straight into the clipboard, so it never lands in a file or your shell history:
+
+   ```bash
+   base64 -i <keystore> | pbcopy
+   ```
+
+   → `UPLOAD_KEYSTORE_BASE64`
+
+   ```bash
+   base64 -i app/google-services.json | pbcopy
+   ```
+
+   → `GOOGLE_SERVICES_JSON_BASE64`
+
+   Then `UPLOAD_STORE_PASSWORD` and `UPLOAD_KEY_PASSWORD` (the same password, with PKCS12), and
+   `UPLOAD_KEY_ALIAS`, from the password manager entry (step 2). Clear the clipboard afterwards.
+3. **Let the workflow open the version PR:** Settings → Actions → General → Workflow permissions →
+   tick **Allow GitHub Actions to create and approve pull requests**.
+4. **Protect the tags:** Settings → Rules → Rulesets → **New tag ruleset**, targeting `v*`, with
+   **Restrict creations**, **Restrict updates** and **Restrict deletions**, and you as the only
+   bypass. Then only you can start a release, and a release tag can't be moved.
+
+If the key is reset (below) or the Firebase config is downloaded again, update its secret too.
+
 ## Each release
 
-1. **Bump the version** in the repo's `gradle.properties`:
-   `rolabox.versionName=MAJOR.MINOR.PATCH`. The build derives `versionCode` as
-   `MAJOR * 10000 + MINOR * 100 + PATCH`. Every upload needs a version no earlier upload had, even
-   a rebuild of the same code. `MINOR` and `PATCH` go up to 99.
-2. **Commit and tag it** `v<versionName>`, for example `v1.0.0`, and push the tag: pushing the
-   branch doesn't push tags.
+1. **Tag the release** on `main`, with the next version, and push the tag. The tag is the version
+   (ADR-047): `vMAJOR.MINOR.PATCH`, and the build derives `versionCode` as
+   `MAJOR * 10000 + MINOR * 100 + PATCH`. It has to be greater than every earlier tag, since every
+   upload needs a version no earlier upload had, even a rebuild of the same code. `MINOR` and
+   `PATCH` go up to 99. Don't edit `gradle.properties`.
 
    ```bash
-   git tag v1.0.1
+   git switch main && git pull
    ```
 
    ```bash
-   git push origin v1.0.1
+   git tag v1.0.3
    ```
-3. **Build the bundle** from that commit, with the signing values from step 3 set:
 
    ```bash
-   ./gradlew :app:bundleRelease
+   git push origin v1.0.3
    ```
-
-   The bundle is `app/build/outputs/bundle/release/app-release.aab`. Its R8 mapping file is inside
-   it, so Play Console deobfuscates crashes, and the build uploads it to Crashlytics too
-   (ADR-030). If the build printed "This release is signed with the debug key", the signing values
-   aren't set; if it printed "Firebase config: the placeholder", `app/google-services.json` is
-   missing, so sign-in won't work and Crashlytics gets no mapping file. Don't upload either.
+2. **Wait for the Release workflow** (GitHub → Actions → Release). It fails before building if the
+   tag isn't a release tag, isn't greater than every earlier one, or isn't on `main`: delete the tag
+   (`git push origin :v1.0.3` and `git tag -d v1.0.3`) and tag again. It also fails if the bundle
+   was built with the placeholder Firebase config or signed by the debug key: check the
+   environment's secrets (setup step 7).
+3. **Download the bundle** from the draft release it made (Releases → `v1.0.3`, a draft only you
+   see): `rolabox-1.0.3.aab`, and `rolabox-1.0.3-mapping.txt`. The run's `rolabox-1.0.3` artifact
+   has the same two files. The mapping file is also inside the AAB, so Play Console deobfuscates
+   crashes, and the build uploaded it to Crashlytics (ADR-030).
 4. **Check the signature:**
 
    ```bash
-   jarsigner -verify -verbose -certs app/build/outputs/bundle/release/app-release.aab
+   jarsigner -verify -verbose -certs rolabox-1.0.3.aab
    ```
 
    It should say `jar verified.` and be signed by your upload key's name, not `CN=Android Debug`.
@@ -237,6 +275,29 @@ again whenever the rules change.
    email/password sign-in and preference sync work. Google sign-in failing only here means the
    app signing key's fingerprints are missing from Firebase (setup step 5).
 9. **Promote it to production** (next section) once the smoke test passes on the build from Play.
+10. **Merge the version PR** the workflow opened, "Set rolabox.versionName to 1.0.3", so local
+    builds have the released version. CI doesn't start by itself on a PR a workflow opened: close
+    and reopen it to run CI, then merge it.
+11. **Publish or delete the draft release.** Publishing it makes the AAB and mapping file public,
+    which is fine: the code is too.
+
+### If CI can't build it
+
+Build it on your machine instead, from the tag, with the signing values from setup step 3 set and
+the real `app/google-services.json` in the checkout, passing the tag's version:
+
+```bash
+git switch --detach v1.0.3
+```
+
+```bash
+./gradlew :app:bundleRelease -Prolabox.versionName=1.0.3
+```
+
+The bundle is `app/build/outputs/bundle/release/app-release.aab`. If the build printed "This release
+is signed with the debug key", the signing values aren't set; if it printed "Firebase config: the
+placeholder", `app/google-services.json` is missing, so sign-in won't work and Crashlytics gets no
+mapping file. Don't upload either. Then go on from step 4, and open the version PR yourself.
 
 ## Promote to production
 
@@ -512,8 +573,10 @@ The app signing key is Google's, so the app is safe: only the upload key has to 
 3. In Play Console, open the app's App signing page and request an upload key reset, attaching
    `upload_certificate.pem`. The account owner has to make the request. Google takes a few
    days, and until the new key is active, no update can be uploaded.
-4. Once it's active, update `~/.gradle/gradle.properties`, both backups, and the upload key's
-   fingerprints in Firebase. Delete `upload_certificate.pem`.
+4. Once it's active, update `~/.gradle/gradle.properties`, both backups, the `release`
+   environment's `UPLOAD_*` secrets (setup step 7), and the upload key's fingerprints in Firebase.
+   Delete `upload_certificate.pem`.
 
 A leaked key should be reset right away: until then, whoever has it and the passwords can upload a
-bundle that Play accepts.
+bundle that Play accepts. The same goes if the GitHub account, or the `release` environment's
+secrets, may have leaked.
