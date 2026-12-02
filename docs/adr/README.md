@@ -16,7 +16,7 @@ New ADR: copy [`template.md`](template.md), take the next number, and add it to 
 | [005](005-hilt-dependency-injection.md) | Use Hilt for dependency injection | Accepted |
 | [006](006-async-api-shape.md) | Async API shape: `Flow` for observed state, `suspend` for single operations | Accepted |
 | [007](007-error-handling.md) | Typed errors with Arrow `Either` for every fallible operation | Accepted |
-| [008](008-one-app-with-an-optional-account.md) | One app with Firebase built in, and an optional account | Accepted |
+| [008](008-one-app-with-an-optional-account.md) | One app with Firebase built in, and an optional account | Accepted, partly superseded by ADR-048 |
 | [009](009-ui-bound-sdks.md) | SDK steps that need an Activity live in the UI, and only their results cross the `:api` | Accepted, partly superseded by ADR-020 |
 | [010](010-firestore-security-rules.md) | Firestore for synced data, with per-user security rules tested against the emulator | Accepted, partly superseded by ADR-022 |
 | [011](011-preferences-sync.md) | Sync preferences through Firestore, field by field, with last-write-wins | Accepted, partly superseded by ADR-022 |
@@ -56,3 +56,4 @@ New ADR: copy [`template.md`](template.md), take the next number, and add it to 
 | [045](045-restore-when-the-app-comes-to-the-front.md) | The stored queue is loaded when the app comes to the front, not when its process starts | Accepted |
 | [046](046-the-player-waits-for-the-download.md) | The player waits for the download of the episode it plays, and fetches only what the download won't have soon | Accepted |
 | [047](047-release-builds-from-tags.md) | Releases are built in CI from a `v<version>` tag, which sets the version, and a PR brings `gradle.properties` up to it | Accepted |
+| [048](048-app-check.md) | App Check guards Firestore and Auth, with Play Integrity in release, tokens fetched only when Firebase is called, and enforcement turned on after the metrics | Accepted |

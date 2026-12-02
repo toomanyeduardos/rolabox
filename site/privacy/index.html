@@ -45,6 +45,12 @@
           <td>To sync them between your devices</td>
         </tr>
         <tr>
+          <td>A check that the app is Rolabox from Google Play, and a summary of whether your device is genuine</td>
+          <td>Only with an account, right before Rolabox talks to Firebase</td>
+          <td>Google Play Integrity and Firebase App Check</td>
+          <td>To block anything that isn't Rolabox from using its account services</td>
+        </tr>
+        <tr>
           <td>Crash reports: stack trace, device model, Android version, app version, installation IDs</td>
           <td>Always, when the app crashes, freezes or hits a serious error</td>
           <td>Google Firebase Crashlytics</td>
@@ -125,6 +131,13 @@
     This data is stored by Google Firebase (Authentication and Cloud Firestore), which may store it on
     servers outside your country. Security rules let only your own account read or write your synced
     data. It is used only to sign you in and to sync, and isn't shared with anyone else.
+  </p>
+  <h3>Checking that it's really Rolabox</h3>
+  <p>
+    Before Rolabox signs you in or syncs, it asks Google Play Integrity to confirm that the app is Rolabox as
+    installed from Google Play, on a genuine Android device. Firebase App Check turns that answer into a
+    short-lived pass that goes with Rolabox's requests to Firebase. This doesn't identify you or your account,
+    and it isn't done when you use Rolabox without an account.
   </p>
 
   <h2 id="crash-reports">Crash reports</h2>
@@ -220,7 +233,8 @@
 
   <h2 id="third-parties">Services Rolabox uses</h2>
   <ul>
-    <li>Google Firebase (Authentication, Cloud Firestore, Crashlytics): <a href="https://firebase.google.com/support/privacy">Firebase privacy</a>, <a href="https://policies.google.com/privacy">Google privacy policy</a></li>
+    <li>Google Firebase (Authentication, Cloud Firestore, Crashlytics, App Check): <a href="https://firebase.google.com/support/privacy">Firebase privacy</a>, <a href="https://policies.google.com/privacy">Google privacy policy</a></li>
+    <li>Google Play Integrity API: <a href="https://policies.google.com/privacy">Google privacy policy</a></li>
     <li>Apple iTunes Search API: <a href="https://www.apple.com/legal/privacy/">Apple privacy policy</a></li>
     <li>MusicBrainz and the Cover Art Archive: <a href="https://metabrainz.org/privacy">MetaBrainz privacy policy</a></li>
     <li>Internet Archive, which hosts the Cover Art Archive's images: <a href="https://archive.org/about/terms.php">Internet Archive terms</a></li>

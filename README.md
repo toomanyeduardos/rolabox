@@ -165,6 +165,16 @@ sign-in and sync, use your own Firebase project:
 When you create the Firestore database in your project, start it in **production mode** (deny
 all), not test mode, then deploy the rules below.
 
+### App Check
+
+Requests to Firestore and Authentication carry a Firebase App Check token
+([ADR-048](docs/adr/048-app-check.md)). Release builds get it from Play Integrity, which passes only
+the app installed from Google Play. Debug builds use App Check's debug provider. The first time a
+debug build signs in or syncs, it logs a secret: filter logcat on `DebugAppCheckProvider`, and add
+the secret under **App Check → Apps → Manage debug tokens** in your Firebase project. Until you do,
+a debug build is rejected by any product you enforce App Check on. Without enforcement, nothing
+changes. No token is ever fetched in no-account mode.
+
 ### Crash reporting
 
 Release builds report crashes, ANRs and a short list of non-fatal errors to Firebase Crashlytics,
@@ -322,6 +332,7 @@ there is something to fake, a `:testing` module.
 | `:device:settings:impl` | The settings screens in the display: Settings, Main Menu and About |
 | `:common:util` | Coroutine dispatchers and scopes, helpers that turn exceptions into typed errors, and `ProcessStartTask` |
 | `:common:designsystem` | The visual language: theme, shared composables, the device's parts, and the screenshot harnesses in its test fixtures ([ADR-016](docs/adr/016-screenshot-testing.md), [ADR-039](docs/adr/039-store-and-readme-screenshots.md)) |
+| `:common:appcheck:impl` | Installs Firebase App Check at process start, Play Integrity in release and the debug provider in debug, with tokens fetched only when Firestore or Auth is called ([ADR-048](docs/adr/048-app-check.md)) |
 | `:common:crashreporting:impl` | Crashlytics, the only module that depends on it: crashes, ANRs and the named non-fatal errors that `:common:util`'s `NonFatalReport` sends, with nothing that identifies the user ([ADR-030](docs/adr/030-crash-reporting.md)) |
 | `:common:firestore` | The one provider of `FirebaseFirestore`, and the conversion of its exceptions to `RemoteError`, for `:network:impl` modules ([ADR-033](docs/adr/033-shared-firestore-module.md)) |
 | `:common:testing` | Test-only: Hilt test runner, `MainDispatcherRule` |
@@ -379,6 +390,7 @@ graph TD
     auth_settings_impl[":auth:settings:impl"]
     auth_ui_api[":auth:ui:api"]
     auth_ui_impl[":auth:ui:impl"]
+    common_appcheck_impl[":common:appcheck:impl"]
     common_crashreporting_impl[":common:crashreporting:impl"]
     common_designsystem[":common:designsystem"]
     common_firestore[":common:firestore"]
@@ -432,6 +444,7 @@ graph TD
     app --> auth_settings_impl
     app --> auth_ui_api
     app --> auth_ui_impl
+    app --> common_appcheck_impl
     app --> common_crashreporting_impl
     app --> common_designsystem
     app --> common_storage_api
@@ -458,6 +471,7 @@ graph TD
     app --> device_ui_api
     app --> device_ui_impl
     auth_data_api --> common_storage_api
+    auth_data_api --> common_sync_api
     auth_data_impl --> auth_data_api
     auth_data_impl --> common_storage_api
     auth_data_impl --> common_sync_api
@@ -465,6 +479,7 @@ graph TD
     auth_data_impl --> common_util
     auth_data_testing --> auth_data_api
     auth_data_testing --> common_storage_api
+    auth_data_testing --> common_sync_api
     auth_settings_impl --> auth_data_api
     auth_settings_impl --> auth_ui_api
     auth_settings_impl --> common_designsystem
@@ -473,6 +488,7 @@ graph TD
     auth_ui_impl --> auth_ui_api
     auth_ui_impl --> common_designsystem
     auth_ui_impl --> common_storage_api
+    auth_ui_impl --> common_sync_api
     auth_ui_impl --> common_userdata_api
     common_crashreporting_impl --> common_util
     common_firestore --> common_sync_api
@@ -603,6 +619,7 @@ graph TD
     device_settings_impl --> common_designsystem
     device_settings_impl --> common_storage_api
     device_settings_impl --> common_userdata_api
+    device_settings_impl --> common_util
     device_settings_impl --> device_host
     device_settings_impl --> device_library_api
     device_settings_impl --> device_settings_api
