@@ -25,8 +25,8 @@ Offline first, account optional, and dressed like the hi-fi you wanted in the ea
 </picture>
 &nbsp;
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/2314787b-a41a-443e-870d-bb5cf1a786aa">
-  <img src="https://github.com/user-attachments/assets/8687d3c9-da42-475c-8932-22be45417966" width="200" alt="Now Playing: Even Better Than the Real Thing by U2, track 1 of 16, with the album's cover">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/beb5a465-5051-40e0-a406-47140b3e73c1">
+  <img src="https://github.com/user-attachments/assets/2b98ce7c-af87-410a-ac47-0bef2efe8ea6" width="200" alt="Now Playing: Even Better Than the Real Thing by U2, track 1 of 16, with the album's cover">
 </picture>
 
 <picture>
@@ -35,8 +35,8 @@ Offline first, account optional, and dressed like the hi-fi you wanted in the ea
 </picture>
 &nbsp;
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/7cda9e91-b138-4e5d-85b3-9b889549eff4">
-  <img src="https://github.com/user-attachments/assets/126ac55b-6785-45a9-b40e-1eb619297575" width="200" alt="Now Playing: an episode of The Daily, with its artwork">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/4e812813-3183-4767-abc7-16af91bbb786">
+  <img src="https://github.com/user-attachments/assets/08ed0598-fb5a-4e8c-ade7-ce01f246808f" width="200" alt="Now Playing: an episode of The Daily, with its artwork">
 </picture>
 &nbsp;
 <picture>
