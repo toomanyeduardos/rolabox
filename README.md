@@ -25,8 +25,8 @@ Offline first, account optional, and dressed like the hi-fi you wanted in the ea
 </picture>
 &nbsp;
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/2314787b-a41a-443e-870d-bb5cf1a786aa">
-  <img src="https://github.com/user-attachments/assets/8687d3c9-da42-475c-8932-22be45417966" width="200" alt="Now Playing: Even Better Than the Real Thing by U2, track 1 of 16, with the album's cover">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/beb5a465-5051-40e0-a406-47140b3e73c1">
+  <img src="https://github.com/user-attachments/assets/2b98ce7c-af87-410a-ac47-0bef2efe8ea6" width="200" alt="Now Playing: Even Better Than the Real Thing by U2, track 1 of 16, with the album's cover">
 </picture>
 
 <picture>
@@ -35,8 +35,8 @@ Offline first, account optional, and dressed like the hi-fi you wanted in the ea
 </picture>
 &nbsp;
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/7cda9e91-b138-4e5d-85b3-9b889549eff4">
-  <img src="https://github.com/user-attachments/assets/126ac55b-6785-45a9-b40e-1eb619297575" width="200" alt="Now Playing: an episode of The Daily, with its artwork">
+  <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/4e812813-3183-4767-abc7-16af91bbb786">
+  <img src="https://github.com/user-attachments/assets/08ed0598-fb5a-4e8c-ade7-ce01f246808f" width="200" alt="Now Playing: an episode of The Daily, with its artwork">
 </picture>
 &nbsp;
 <picture>
@@ -683,7 +683,7 @@ Prefix a task with a module path to run it for one module, for example `./gradle
 - **A module with `@Preview` composables applies `rolabox.android.paparazzi`** and has a `PreviewSnapshotTest` (see [`auth/ui/impl`](auth/ui/impl/src/test/kotlin/com/eduardoflores/rolabox/auth/ui/impl/PreviewSnapshotTest.kt)). The build fails if it doesn't. The shared harness is in the design system's test fixtures.
 - **Commit the goldens with the change** that caused them, in the same pull request. CI only verifies.
 
-**Store and README screenshots** come from the same composables, rendered at the Pixel 6's full 1080 × 2400 in light and dark by `./gradlew storeScreenshots` ([ADR-039](docs/adr/039-store-and-readme-screenshots.md)). They are cases in each module's `StoreScreenshotTest`, which no other test run includes, and they are written to `build/store-screenshots/`, never compared and never committed. The Play set is made up; the README set uses real music and podcasts, whose art is read from the gitignored `.screenshots-local/`. [`docs/releasing.md`](docs/releasing.md#store-and-readme-screenshots) has the steps.
+**Store and README screenshots** come from the same composables, rendered at a Galaxy S24's full 1080 × 2340, with room for its system bars, in light and dark by `./gradlew storeScreenshots` ([ADR-039](docs/adr/039-store-and-readme-screenshots.md), [ADR-049](docs/adr/049-store-screenshots-at-the-s24s-size.md)). They are cases in each module's `StoreScreenshotTest`, which no other test run includes, and they are written to `build/store-screenshots/`, never compared and never committed. The Play set is made up; the README set uses real music and podcasts, whose art is read from the gitignored `.screenshots-local/`. [`docs/releasing.md`](docs/releasing.md#store-and-readme-screenshots) has the steps.
 
 ### Test audio
 

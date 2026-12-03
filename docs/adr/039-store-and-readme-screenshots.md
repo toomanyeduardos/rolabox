@@ -1,7 +1,8 @@
 # ADR-039: Store and README screenshots are rendered by Paparazzi at the device's resolution, on demand, apart from the goldens
 
 - **Status:** Accepted. Rule 1 superseded by [ADR-041](041-store-icon-and-feature-graphic.md) for
-  the Play icon and feature graphic, which the same harness renders at their own sizes
+  the Play icon and feature graphic, which the same harness renders at their own sizes, and by
+  [ADR-049](049-store-screenshots-at-the-s24s-size.md) for the screenshots' size, density and insets
 - **Date:** 2026-11-22
 - **Author:** Eduardo Flores
 - **Reviewers:** AI-assisted review

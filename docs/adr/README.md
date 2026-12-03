@@ -47,7 +47,7 @@ New ADR: copy [`template.md`](template.md), take the next number, and add it to 
 | [036](036-android-backup.md) | Android backs up only the preferences and the podcasts' database, by an include-list, the same for cloud backup and device transfer | Accepted |
 | [037](037-deleting-an-account.md) | Deleting an account: the signed-in user re-authenticates, each `Syncer` deletes its data in the cloud, then the account, then Android erases the app's data | Accepted |
 | [038](038-public-web-pages.md) | Rolabox's public web pages are static files in `site/`, deployed to GitHub Pages, and the privacy policy changes with the code it describes | Accepted |
-| [039](039-store-and-readme-screenshots.md) | Store and README screenshots are rendered by Paparazzi at the device's resolution, on demand, apart from the goldens | Accepted, partly superseded by ADR-041 |
+| [039](039-store-and-readme-screenshots.md) | Store and README screenshots are rendered by Paparazzi at the device's resolution, on demand, apart from the goldens | Accepted, partly superseded by ADR-041 and ADR-049 |
 | [040](040-cover-source-busy-retries.md) | A `503` from the cover source is sent again in the same run, after its `Retry-After`, before the run ends | Accepted |
 | [041](041-store-icon-and-feature-graphic.md) | The Play icon and feature graphic are rendered by the store run, the icon from the launcher icon in `:app` | Accepted |
 | [042](042-found-feeds-kept-in-memory.md) | The feeds of shows opened from search are kept in memory, the last 5 for 5 minutes, as searches are | Accepted |
@@ -57,3 +57,4 @@ New ADR: copy [`template.md`](template.md), take the next number, and add it to 
 | [046](046-the-player-waits-for-the-download.md) | The player waits for the download of the episode it plays, and fetches only what the download won't have soon | Accepted |
 | [047](047-release-builds-from-tags.md) | Releases are built in CI from a `v<version>` tag, which sets the version, and a PR brings `gradle.properties` up to it | Accepted |
 | [048](048-app-check.md) | App Check guards Firestore and Auth, with Play Integrity in release, tokens fetched only when Firebase is called, and enforcement turned on after the metrics | Accepted |
+| [049](049-store-screenshots-at-the-s24s-size.md) | Store and README screenshots render at a Galaxy S24's size and density, with its system bar insets and nothing drawn in them | Accepted |
