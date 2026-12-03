@@ -1,7 +1,6 @@
 package com.eduardoflores.rolabox.common.designsystem.screenshot
 
 import android.content.Context
-import android.graphics.Insets
 import android.view.ViewGroup.LayoutParams
 import android.view.WindowInsets
 import android.widget.FrameLayout
@@ -10,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
+import androidx.core.graphics.Insets
+import androidx.core.view.WindowInsetsCompat
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.cash.paparazzi.Snapshot
@@ -112,7 +113,7 @@ open class StoreScreenshot {
                 setContent { Box(Modifier.fillMaxSize()) { content() } }
             }
             paparazzi.snapshot(
-                SystemBarsHost(paparazzi.context, screen),
+                SystemBarsHost(paparazzi.context).apply { addView(screen) },
                 "${set.folder}/${name}_${if (night) "Dark" else "Light"}",
             )
         }
@@ -158,18 +159,20 @@ open class StoreScreenshot {
 }
 
 /**
- * Holds a [screen] and gives it the S24's status and navigation bar insets in place of the ones layoutlib reports,
- * which are zero (ADR-049). It draws nothing: what shows behind the bars is the screen's own.
+ * Holds a screen, added as its child, and gives it the S24's status and navigation bar insets in place of the ones
+ * layoutlib reports, which are zero (ADR-049). It draws nothing: what shows behind the bars is the screen's own.
  */
-private class SystemBarsHost(context: Context, screen: ComposeView) : FrameLayout(context) {
-    private val insets = WindowInsets.Builder()
-        .setInsets(WindowInsets.Type.statusBars(), Insets.of(0, STATUS_BAR_PX, 0, 0))
-        .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, NAVIGATION_BAR_PX))
-        .build()
+private class SystemBarsHost(context: Context) : FrameLayout(context) {
+    private val insets = checkNotNull(
+        WindowInsetsCompat.Builder()
+            .setInsets(WindowInsetsCompat.Type.statusBars(), Insets.of(0, STATUS_BAR_PX, 0, 0))
+            .setInsets(WindowInsetsCompat.Type.navigationBars(), Insets.of(0, 0, 0, NAVIGATION_BAR_PX))
+            .build()
+            .toWindowInsets(),
+    )
 
     init {
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        addView(screen)
     }
 
     override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets =

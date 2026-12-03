@@ -24,4 +24,6 @@ dependencies {
     testFixturesImplementation(libs.composable.preview.scanner)
     testFixturesImplementation(platform(libs.androidx.compose.bom))
     testFixturesImplementation(libs.androidx.compose.ui)
+    // WindowInsetsCompat, for the store run's system bar insets on API 29 (ADR-049).
+    testFixturesImplementation(libs.androidx.core.ktx)
 }
