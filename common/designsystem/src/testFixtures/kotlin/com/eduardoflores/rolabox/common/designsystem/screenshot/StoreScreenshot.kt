@@ -1,9 +1,15 @@
 package com.eduardoflores.rolabox.common.designsystem.screenshot
 
+import android.content.Context
+import android.graphics.Insets
+import android.view.ViewGroup.LayoutParams
+import android.view.WindowInsets
+import android.widget.FrameLayout
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import app.cash.paparazzi.Snapshot
@@ -31,8 +37,23 @@ private const val RUN_PROPERTY = "rolabox.storeScreenshots"
 private const val OUT_PROPERTY = "rolabox.storeScreenshots.out"
 private const val ART_PROPERTY = "rolabox.storeScreenshots.art"
 
-// A Pixel 6 is 1080 × 2400, which Play takes as it is (ADR-039).
-private val STORE_DEVICE = DeviceConfig.PIXEL_6
+// A Galaxy S24 in portrait: 1080 × 2340 at 480 dpi, as `adb shell wm size` and `wm density` report it (ADR-049).
+private val STORE_DEVICE = DeviceConfig.PIXEL_6.copy(
+    screenHeight = 2340,
+    screenWidth = 1080,
+    xdpi = 416,
+    ydpi = 416,
+    density = Density.XXHIGH,
+)
+
+// The S24's status bar and 3-button navigation bar, in px, as `adb shell dumpsys window windows` reports them for a
+// window in portrait (ADR-049). The harness gives them to the content and draws nothing in them.
+private const val STATUS_BAR_PX = 103
+private const val NAVIGATION_BAR_PX = 144
+
+// Play's icon and feature graphic keep the Pixel 6's density unless their case asks for another, and no insets
+// (ADR-041, ADR-049 rule 2).
+private val GRAPHIC_DEVICE = DeviceConfig.PIXEL_6
 
 /** Which images a case is for. Play's are made up; the README's may name real things (ADR-039 rules 4 to 6). */
 enum class StoreSet(internal val folder: String) {
@@ -48,8 +69,9 @@ class CoverPixels(val width: Int, val height: Int, val pixels: IntArray)
 
 /**
  * Base of a module's `StoreScreenshotTest` (ADR-039). Each test calls [shoot] once per screen. It renders the
- * screen at the Pixel 6's full resolution, in light and then in dark, and writes
- * `build/store-screenshots/<set>/<name>_Light.png` and `_Dark.png`. Nothing is compared against a golden.
+ * screen as a Galaxy S24 at its full resolution, with the S24's status and navigation bar insets and nothing drawn in
+ * them (ADR-049), in light and then in dark, and writes `build/store-screenshots/<set>/<name>_Light.png` and
+ * `_Dark.png`. Nothing is compared against a golden.
  *
  * Play's icon and feature graphic go through [shootGraphic], at their own sizes (ADR-041).
  *
@@ -75,22 +97,31 @@ open class StoreScreenshot {
         )
     }
 
-    /** Renders [content], a whole screen in its `RolaboxTheme`, as `<set>/<name>`, in light and in dark. */
+    /**
+     * Renders [content], a whole screen in its `RolaboxTheme`, as `<set>/<name>`, in light and in dark. The content
+     * sees the S24's system bar insets, so `DeviceBody` pads for them as it does on the phone.
+     */
     protected fun shoot(set: StoreSet, name: String, content: @Composable () -> Unit) {
         pngWriter.keepAlpha = false
         for (night in listOf(false, true)) {
             paparazzi.unsafeUpdateConfig(
                 STORE_DEVICE.copy(nightMode = if (night) NightMode.NIGHT else NightMode.NOTNIGHT),
             )
-            paparazzi.snapshot("${set.folder}/${name}_${if (night) "Dark" else "Light"}") {
-                Box(Modifier.fillMaxSize()) { content() }
+            val screen = ComposeView(paparazzi.context).apply {
+                layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+                setContent { Box(Modifier.fillMaxSize()) { content() } }
             }
+            paparazzi.snapshot(
+                SystemBarsHost(paparazzi.context, screen),
+                "${set.folder}/${name}_${if (night) "Dark" else "Light"}",
+            )
         }
     }
 
     /**
      * Renders [content] as one of Play's listing graphics (ADR-041): exactly [width] × [height] pixels, in one theme
-     * ([night] or not), to `build/store-screenshots/play/<name>.png`. Screenshots use [shoot] instead.
+     * ([night] or not), to `build/store-screenshots/play/<name>.png`, with no system bar insets (ADR-049).
+     * Screenshots use [shoot] instead.
      *
      * [dpi] is the screen density it renders at, the Pixel 6's unless given. A higher one draws everything larger
      * and sharper in the same pixels, as a denser screen would, with the font scale left at 1.0 (ADR-017 rule 2).
@@ -109,12 +140,12 @@ open class StoreScreenshot {
     ) {
         pngWriter.keepAlpha = alpha
         paparazzi.unsafeUpdateConfig(
-            STORE_DEVICE.copy(
+            GRAPHIC_DEVICE.copy(
                 screenWidth = width,
                 screenHeight = height,
-                xdpi = dpi ?: STORE_DEVICE.xdpi,
-                ydpi = dpi ?: STORE_DEVICE.ydpi,
-                density = dpi?.let(Density::create) ?: STORE_DEVICE.density,
+                xdpi = dpi ?: GRAPHIC_DEVICE.xdpi,
+                ydpi = dpi ?: GRAPHIC_DEVICE.ydpi,
+                density = dpi?.let(Density::create) ?: GRAPHIC_DEVICE.density,
                 orientation = if (width > height) ScreenOrientation.LANDSCAPE else ScreenOrientation.PORTRAIT,
                 ratio = ScreenRatio.NOTLONG,
                 nightMode = if (night) NightMode.NIGHT else NightMode.NOTNIGHT,
@@ -124,6 +155,25 @@ open class StoreScreenshot {
             Box(Modifier.fillMaxSize()) { content() }
         }
     }
+}
+
+/**
+ * Holds a [screen] and gives it the S24's status and navigation bar insets in place of the ones layoutlib reports,
+ * which are zero (ADR-049). It draws nothing: what shows behind the bars is the screen's own.
+ */
+private class SystemBarsHost(context: Context, screen: ComposeView) : FrameLayout(context) {
+    private val insets = WindowInsets.Builder()
+        .setInsets(WindowInsets.Type.statusBars(), Insets.of(0, STATUS_BAR_PX, 0, 0))
+        .setInsets(WindowInsets.Type.navigationBars(), Insets.of(0, 0, 0, NAVIGATION_BAR_PX))
+        .build()
+
+    init {
+        layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+        addView(screen)
+    }
+
+    override fun dispatchApplyWindowInsets(insets: WindowInsets): WindowInsets =
+        super.dispatchApplyWindowInsets(this.insets)
 }
 
 /**

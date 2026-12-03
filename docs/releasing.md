@@ -538,8 +538,9 @@ the icon's switch, and nothing else sets it.
 
 ## Store and README screenshots
 
-The Play listing's screenshots and the README's are rendered by Paparazzi on the JVM, at a Pixel 6's
-1080 × 2400, in light and in dark (ADR-039). Redo them when a screen they show changes, and before a
+The Play listing's screenshots and the README's are rendered by Paparazzi on the JVM, at a Galaxy
+S24's 1080 × 2340, with room for its status and 3-button navigation bars, in light and in dark
+(ADR-039, ADR-049). Redo them when a screen they show changes, and before a
 release whose listing should show it.
 
 1. **Get the README's art,** once per machine. The README set shows real music and a real podcast,
