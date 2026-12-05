@@ -1,6 +1,7 @@
 # ADR-021: Every layer is reached through an abstraction, from the screen to the data source
 
-- **Status:** Accepted
+- **Status:** Accepted. Rule 6 superseded by [ADR-050](050-implementations-named-impl.md) for the
+  name of a use case's implementation, which is now `…UseCaseImpl`
 - **Date:** 2026-10-05
 - **Author:** Eduardo Flores
 - **Reviewers:** AI-assisted review

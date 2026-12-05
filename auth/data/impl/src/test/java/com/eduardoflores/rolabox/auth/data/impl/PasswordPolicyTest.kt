@@ -7,7 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PasswordPolicyTest {
-    private val policy = DefaultPasswordPolicy()
+    private val policy = PasswordPolicyImpl()
 
     private fun strength(password: String) = policy.strengthOf(password)
 

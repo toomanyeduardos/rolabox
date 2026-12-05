@@ -22,7 +22,7 @@ import org.junit.Test
 class SignInUseCaseTest {
     private val authRepository = FakeAuthRepository()
     private val userDataRepository = FakeUserDataRepository()
-    private val signIn = DefaultSignInUseCase(authRepository, userDataRepository)
+    private val signIn = SignInUseCaseImpl(authRepository, userDataRepository)
     private val credential = SignInCredential.GoogleIdToken("id-token")
 
     private suspend fun offlineModeChosen() = userDataRepository.observeOfflineModeChosen().first().getOrNull()
@@ -54,7 +54,7 @@ class SignInUseCaseTest {
             }
         }
 
-        DefaultSignInUseCase(recording, userDataRepository)(credential)
+        SignInUseCaseImpl(recording, userDataRepository)(credential)
 
         assertEquals(false, offlineDuringRequest)
         assertEquals(false, offlineModeChosen())

@@ -28,7 +28,7 @@ class DeleteAccountUseCaseTest {
     private val sync = FakeSyncRepository()
     private val eraser = RecordingEraser()
     private val clearer = RecordingClearer()
-    private val deleteAccount = DefaultDeleteAccountUseCase(auth, sync, eraser, clearer)
+    private val deleteAccount = DeleteAccountUseCaseImpl(auth, sync, eraser, clearer)
 
     @Before
     fun signIn() {

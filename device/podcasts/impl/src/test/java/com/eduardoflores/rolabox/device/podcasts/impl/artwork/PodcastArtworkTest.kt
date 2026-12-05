@@ -50,7 +50,7 @@ class PodcastArtworkTest {
         }
     }
     private val downloader = PodcastArtworkDownloader(local, files, feeds, images, libraryArtwork)
-    private val repository = DefaultPodcastArtworkRepository(local, files, scheduler, libraryArtwork)
+    private val repository = PodcastArtworkRepositoryImpl(local, files, scheduler, libraryArtwork)
 
     private suspend fun addEpisode(): EpisodeId = local.addEpisode(SHOW, EPISODE, Instant.EPOCH).getOrNull()!!
 

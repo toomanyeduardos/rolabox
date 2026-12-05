@@ -17,9 +17,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class DefaultPlaybackLocalDataSourceTest {
+class PlaybackLocalDataSourceImplTest {
     private val preferences = FakePreferencesStore()
-    private val dataSource = DefaultPlaybackLocalDataSource(preferences)
+    private val dataSource = PlaybackLocalDataSourceImpl(preferences)
 
     @Test
     fun nothingStored_isNoPoint() = runTest {

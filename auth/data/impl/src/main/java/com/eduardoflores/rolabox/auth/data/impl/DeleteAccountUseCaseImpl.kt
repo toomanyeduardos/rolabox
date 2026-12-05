@@ -19,7 +19,7 @@ private const val TAG = "DeleteAccount"
  * The order of ADR-037: why each step comes where it does is said in Decision. Once the account is deleted, Credential
  * Manager's saved state is cleared too, as on sign-out (ADR-009, rule 6). The last step closes the app.
  */
-internal class DefaultDeleteAccountUseCase @Inject constructor(
+internal class DeleteAccountUseCaseImpl @Inject constructor(
     private val authRepository: AuthRepository,
     private val syncRepository: SyncRepository,
     private val appDataEraser: AppDataEraser,

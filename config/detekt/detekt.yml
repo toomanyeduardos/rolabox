@@ -89,6 +89,10 @@ rolabox:
   ViewModelImplInComposable:
     # ADR-021 rule 2: composables take the abstract ViewModel. Only an entry names a …ViewModelImpl.
     active: true
+  DefaultPrefixedClass:
+    # ADR-050 rule 1: no class or object Rolabox declares is named Default…. The only implementation of an
+    # interface is <Interface>Impl, unless its name says which backend or role it is.
+    active: true
   TouchInputInDeviceScreen:
     # ADR-018 rule 3: a device screen is operated by the wheel only. A file is a device screen when it
     # imports the device host or a device component, so a full screen such as the account is not checked.

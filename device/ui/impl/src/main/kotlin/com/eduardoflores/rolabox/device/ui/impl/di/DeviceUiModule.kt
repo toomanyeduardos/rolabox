@@ -1,7 +1,7 @@
 package com.eduardoflores.rolabox.device.ui.impl.di
 
 import com.eduardoflores.rolabox.device.ui.api.DeviceUiEntries
-import com.eduardoflores.rolabox.device.ui.impl.DefaultDeviceUiEntries
+import com.eduardoflores.rolabox.device.ui.impl.DeviceUiEntriesImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -12,5 +12,5 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 abstract class DeviceUiModule {
     @Binds
-    internal abstract fun bindsDeviceUiEntries(entries: DefaultDeviceUiEntries): DeviceUiEntries
+    internal abstract fun bindsDeviceUiEntries(entries: DeviceUiEntriesImpl): DeviceUiEntries
 }

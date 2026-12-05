@@ -14,7 +14,7 @@ class ResolveStartDestinationUseCaseTest {
     private val authRepository = FakeAuthRepository()
     private val userDataRepository = FakeUserDataRepository()
 
-    private fun resolve() = DefaultResolveStartDestinationUseCase(authRepository, userDataRepository)
+    private fun resolve() = ResolveStartDestinationUseCaseImpl(authRepository, userDataRepository)
 
     @Test
     fun signedIn_isAccessGranted() = runTest {
@@ -55,7 +55,7 @@ class ResolveStartDestinationUseCaseTest {
     @Test
     fun signedOutAfterSigningInFromOfflineMode_isSignIn() = runTest {
         userDataRepository.setOfflineModeChosen(true)
-        DefaultSignInUseCase(authRepository, userDataRepository)("alex@mail.com", "password12")
+        SignInUseCaseImpl(authRepository, userDataRepository)("alex@mail.com", "password12")
 
         authRepository.signOut()
 

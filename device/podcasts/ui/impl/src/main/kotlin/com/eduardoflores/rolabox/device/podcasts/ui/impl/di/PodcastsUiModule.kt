@@ -1,7 +1,7 @@
 package com.eduardoflores.rolabox.device.podcasts.ui.impl.di
 
 import com.eduardoflores.rolabox.device.podcasts.ui.api.PodcastsEntries
-import com.eduardoflores.rolabox.device.podcasts.ui.impl.DefaultPodcastsEntries
+import com.eduardoflores.rolabox.device.podcasts.ui.impl.PodcastsEntriesImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -12,5 +12,5 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 abstract class PodcastsUiModule {
     @Binds
-    internal abstract fun bindsPodcastsEntries(entries: DefaultPodcastsEntries): PodcastsEntries
+    internal abstract fun bindsPodcastsEntries(entries: PodcastsEntriesImpl): PodcastsEntries
 }

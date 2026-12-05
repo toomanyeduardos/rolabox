@@ -2,8 +2,8 @@ package com.eduardoflores.rolabox.common.userdata.impl.di
 
 import com.eduardoflores.rolabox.common.sync.api.Syncer
 import com.eduardoflores.rolabox.common.userdata.api.UserDataRepository
-import com.eduardoflores.rolabox.common.userdata.impl.DefaultUserDataRepository
 import com.eduardoflores.rolabox.common.userdata.impl.PreferencesSyncer
+import com.eduardoflores.rolabox.common.userdata.impl.UserDataRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -15,7 +15,7 @@ import dagger.multibindings.IntoSet
 @InstallIn(SingletonComponent::class)
 abstract class UserDataModule {
     @Binds
-    internal abstract fun bindsUserDataRepository(repository: DefaultUserDataRepository): UserDataRepository
+    internal abstract fun bindsUserDataRepository(repository: UserDataRepositoryImpl): UserDataRepository
 }
 
 /**

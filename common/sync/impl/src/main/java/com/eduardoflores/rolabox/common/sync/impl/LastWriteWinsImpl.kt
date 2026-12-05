@@ -4,7 +4,7 @@ import com.eduardoflores.rolabox.common.sync.api.LastWriteWins
 import com.eduardoflores.rolabox.common.sync.api.SyncedValue
 import javax.inject.Inject
 
-internal class DefaultLastWriteWins @Inject constructor() : LastWriteWins {
+internal class LastWriteWinsImpl @Inject constructor() : LastWriteWins {
     override fun <T> resolve(local: SyncedValue<T>?, remote: SyncedValue<T>?): SyncedValue<T>? = when {
         local == null -> remote
         remote == null -> local

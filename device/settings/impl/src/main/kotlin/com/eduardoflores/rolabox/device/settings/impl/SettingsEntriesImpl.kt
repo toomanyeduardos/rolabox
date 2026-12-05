@@ -19,7 +19,7 @@ import javax.inject.Inject
  * contributed (ADR-020). This is the one place that names the screens' concrete ViewModels, since
  * Hilt creates a ViewModel by its class. The routes take the abstract ones (ADR-021).
  */
-internal class DefaultSettingsEntries @Inject constructor(sections: Set<@JvmSuppressWildcards SettingsSection>) :
+internal class SettingsEntriesImpl @Inject constructor(sections: Set<@JvmSuppressWildcards SettingsSection>) :
     SettingsEntries {
     private val sections = arrangeSections(sections)
 

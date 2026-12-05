@@ -38,7 +38,7 @@ import kotlinx.coroutines.flow.transformWhile
 
 /** The podcasts as the database holds them (ADR-031, rule 4), with each episode's download from playback. */
 @Suppress("TooManyFunctions") // One for each function of the repository.
-internal class DefaultPodcastsRepository @Inject constructor(
+internal class PodcastsRepositoryImpl @Inject constructor(
     private val local: PodcastsLocalDataSource,
     private val downloads: EpisodeDownloads,
     private val clock: Clock,

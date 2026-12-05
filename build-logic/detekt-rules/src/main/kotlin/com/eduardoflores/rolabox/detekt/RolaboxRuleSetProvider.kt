@@ -21,6 +21,7 @@ class RolaboxRuleSetProvider : RuleSetProvider {
             ::FixedHeightAroundText,
             ::UseCaseOrRepositoryClassInApi,
             ::ViewModelImplInComposable,
+            ::DefaultPrefixedClass,
             ::TouchInputInDeviceScreen,
             ::TouchComponentInDeviceScreen,
             ::SystemBackInDevice,

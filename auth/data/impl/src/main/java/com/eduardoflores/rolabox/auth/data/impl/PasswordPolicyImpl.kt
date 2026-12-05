@@ -4,7 +4,7 @@ import com.eduardoflores.rolabox.auth.data.api.PasswordPolicy
 import com.eduardoflores.rolabox.auth.data.api.PasswordStrength
 import javax.inject.Inject
 
-internal class DefaultPasswordPolicy @Inject constructor() : PasswordPolicy {
+internal class PasswordPolicyImpl @Inject constructor() : PasswordPolicy {
     override val minLength = MIN_LENGTH
 
     // The most common passwords that are long enough to pass the length rule.

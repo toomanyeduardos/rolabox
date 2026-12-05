@@ -1,7 +1,7 @@
 package com.eduardoflores.rolabox.device.playback.local.impl.di
 
 import com.eduardoflores.rolabox.device.playback.local.api.PlaybackLocalDataSource
-import com.eduardoflores.rolabox.device.playback.local.impl.DefaultPlaybackLocalDataSource
+import com.eduardoflores.rolabox.device.playback.local.impl.PlaybackLocalDataSourceImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -12,6 +12,6 @@ import dagger.hilt.components.SingletonComponent
 abstract class PlaybackLocalModule {
     @Binds
     internal abstract fun bindsPlaybackLocalDataSource(
-        dataSource: DefaultPlaybackLocalDataSource,
+        dataSource: PlaybackLocalDataSourceImpl,
     ): PlaybackLocalDataSource
 }

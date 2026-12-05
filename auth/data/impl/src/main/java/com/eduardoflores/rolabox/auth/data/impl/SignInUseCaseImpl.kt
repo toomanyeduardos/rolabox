@@ -9,7 +9,7 @@ import com.eduardoflores.rolabox.auth.data.api.SignInUseCase
 import com.eduardoflores.rolabox.common.userdata.api.UserDataRepository
 import javax.inject.Inject
 
-internal class DefaultSignInUseCase @Inject constructor(
+internal class SignInUseCaseImpl @Inject constructor(
     private val authRepository: AuthRepository,
     private val userDataRepository: UserDataRepository,
 ) : SignInUseCase {

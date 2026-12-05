@@ -33,12 +33,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class DefaultPodcastsRepositoryTest {
+class PodcastsRepositoryImplTest {
     private val local = FakePodcastsLocalDataSource()
     private val downloads = FakeEpisodeDownloads()
     private val clock = Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC)
     private val followCheck = FakeFollowCheckScheduler()
-    private val repository = DefaultPodcastsRepository(local, downloads, clock, followCheck)
+    private val repository = PodcastsRepositoryImpl(local, downloads, clock, followCheck)
 
     private val daily = DirectoryShow(DirectoryId.itunes(1), "The Daily", "NY Times", "https://example.com/feed")
 

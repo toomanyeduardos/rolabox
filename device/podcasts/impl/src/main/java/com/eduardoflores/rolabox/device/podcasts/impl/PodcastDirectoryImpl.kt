@@ -49,7 +49,7 @@ private val Whitespace = Regex("\\s+")
  * that couldn't be read isn't kept.
  */
 @Singleton
-internal class DefaultPodcastDirectory @Inject constructor(
+internal class PodcastDirectoryImpl @Inject constructor(
     private val directory: DirectoryNetworkDataSource,
     private val feeds: FeedNetworkDataSource,
     private val connection: ConnectionNetworkDataSource,

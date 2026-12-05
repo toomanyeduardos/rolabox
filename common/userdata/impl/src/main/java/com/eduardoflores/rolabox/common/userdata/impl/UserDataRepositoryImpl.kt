@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.map
 /** Reads and writes the local side only (ADR-002); the [PreferencesSyncer] brings the remote side. */
 // One function for each preference of the repository, as the local data source has.
 @Suppress("TooManyFunctions")
-internal class DefaultUserDataRepository @Inject constructor(
+internal class UserDataRepositoryImpl @Inject constructor(
     private val local: PreferencesLocalDataSource,
     private val clock: Clock,
 ) : UserDataRepository {

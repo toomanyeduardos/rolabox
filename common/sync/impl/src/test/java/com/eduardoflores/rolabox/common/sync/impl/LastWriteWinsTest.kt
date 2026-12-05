@@ -7,7 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class LastWriteWinsTest {
-    private val lastWriteWins = DefaultLastWriteWins()
+    private val lastWriteWins = LastWriteWinsImpl()
 
     @Test
     fun resolve_localNewer_keepsLocal() {

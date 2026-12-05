@@ -29,13 +29,13 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class DefaultPodcastDirectoryTest {
+class PodcastDirectoryImplTest {
     private val network = FakeDirectoryNetworkDataSource()
     private val feeds = FakeFeedNetworkDataSource()
     private val connection = FakeConnectionNetworkDataSource()
     private val audio = FakeAudioNetworkDataSource()
     private val time = TestTimeSource()
-    private val directory = DefaultPodcastDirectory(network, feeds, connection, audio, time)
+    private val directory = PodcastDirectoryImpl(network, feeds, connection, audio, time)
 
     @Test
     fun audioThatIsThere_isUnit() = runTest {

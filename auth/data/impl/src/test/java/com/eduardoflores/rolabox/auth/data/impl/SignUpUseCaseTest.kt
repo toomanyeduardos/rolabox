@@ -16,7 +16,7 @@ import org.junit.Test
 class SignUpUseCaseTest {
     private val authRepository = FakeAuthRepository()
     private val userDataRepository = FakeUserDataRepository()
-    private val signUp = DefaultSignUpUseCase(authRepository, userDataRepository)
+    private val signUp = SignUpUseCaseImpl(authRepository, userDataRepository)
 
     private suspend fun offlineModeChosen() = userDataRepository.observeOfflineModeChosen().first().getOrNull()
 

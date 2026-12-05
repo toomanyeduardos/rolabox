@@ -27,7 +27,7 @@ import javax.inject.Inject
  * that needs the id of its key gets it here, from the key. A genre's screens are the same screens, given the genre.
  */
 @Suppress("LongMethod") // One entry for each key, and a genre's screens are most of them.
-internal class DefaultMusicEntries @Inject constructor() : MusicEntries {
+internal class MusicEntriesImpl @Inject constructor() : MusicEntries {
     override fun screenStackEntries(
         scope: EntryProviderScope<NavKey>,
         onArtistsClick: () -> Unit,
