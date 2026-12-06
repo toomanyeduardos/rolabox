@@ -12,11 +12,11 @@ import com.eduardoflores.rolabox.auth.data.impl.AppDataEraser
 import com.eduardoflores.rolabox.auth.data.impl.AuthSyncUserProvider
 import com.eduardoflores.rolabox.auth.data.impl.CredentialManagerStateClearer
 import com.eduardoflores.rolabox.auth.data.impl.CredentialStateClearer
-import com.eduardoflores.rolabox.auth.data.impl.DefaultDeleteAccountUseCase
-import com.eduardoflores.rolabox.auth.data.impl.DefaultPasswordPolicy
-import com.eduardoflores.rolabox.auth.data.impl.DefaultResolveStartDestinationUseCase
-import com.eduardoflores.rolabox.auth.data.impl.DefaultSignInUseCase
-import com.eduardoflores.rolabox.auth.data.impl.DefaultSignUpUseCase
+import com.eduardoflores.rolabox.auth.data.impl.DeleteAccountUseCaseImpl
+import com.eduardoflores.rolabox.auth.data.impl.PasswordPolicyImpl
+import com.eduardoflores.rolabox.auth.data.impl.ResolveStartDestinationUseCaseImpl
+import com.eduardoflores.rolabox.auth.data.impl.SignInUseCaseImpl
+import com.eduardoflores.rolabox.auth.data.impl.SignUpUseCaseImpl
 import com.eduardoflores.rolabox.common.sync.api.SyncUserProvider
 import dagger.Binds
 import dagger.Module
@@ -35,14 +35,14 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 abstract class AuthUseCasesModule {
     @Binds
-    internal abstract fun bindsSignInUseCase(useCase: DefaultSignInUseCase): SignInUseCase
+    internal abstract fun bindsSignInUseCase(useCase: SignInUseCaseImpl): SignInUseCase
 
     @Binds
-    internal abstract fun bindsSignUpUseCase(useCase: DefaultSignUpUseCase): SignUpUseCase
+    internal abstract fun bindsSignUpUseCase(useCase: SignUpUseCaseImpl): SignUpUseCase
 
     @Binds
     internal abstract fun bindsResolveStartDestinationUseCase(
-        useCase: DefaultResolveStartDestinationUseCase,
+        useCase: ResolveStartDestinationUseCaseImpl,
     ): ResolveStartDestinationUseCase
 
     @Binds
@@ -52,10 +52,10 @@ abstract class AuthUseCasesModule {
     internal abstract fun bindsCredentialStateClearer(clearer: CredentialManagerStateClearer): CredentialStateClearer
 
     @Binds
-    internal abstract fun bindsDeleteAccountUseCase(useCase: DefaultDeleteAccountUseCase): DeleteAccountUseCase
+    internal abstract fun bindsDeleteAccountUseCase(useCase: DeleteAccountUseCaseImpl): DeleteAccountUseCase
 
     @Binds
-    internal abstract fun bindsPasswordPolicy(policy: DefaultPasswordPolicy): PasswordPolicy
+    internal abstract fun bindsPasswordPolicy(policy: PasswordPolicyImpl): PasswordPolicy
 
     @Binds
     internal abstract fun bindsSyncUserProvider(provider: AuthSyncUserProvider): SyncUserProvider

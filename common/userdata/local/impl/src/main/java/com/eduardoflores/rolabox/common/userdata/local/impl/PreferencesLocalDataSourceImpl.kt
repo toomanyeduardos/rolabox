@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.map
 /** Stores the preferences in [PreferencesStore], each synced field under two keys (ADR-011). */
 // One setter for each preference of the data source, and the few they share.
 @Suppress("TooManyFunctions")
-internal class DefaultPreferencesLocalDataSource @Inject constructor(
+internal class PreferencesLocalDataSourceImpl @Inject constructor(
     private val preferencesStore: PreferencesStore,
     private val lastWriteWins: LastWriteWins,
 ) : PreferencesLocalDataSource {

@@ -7,8 +7,8 @@ import com.eduardoflores.rolabox.device.podcasts.api.DirectoryEpisode
 import com.eduardoflores.rolabox.device.podcasts.api.DirectoryId
 import com.eduardoflores.rolabox.device.podcasts.api.DirectoryShow
 import com.eduardoflores.rolabox.device.podcasts.api.ShowId
-import com.eduardoflores.rolabox.device.podcasts.impl.DefaultPodcastsRepository
 import com.eduardoflores.rolabox.device.podcasts.impl.FakeEpisodeDownloads
+import com.eduardoflores.rolabox.device.podcasts.impl.PodcastsRepositoryImpl
 import com.eduardoflores.rolabox.device.podcasts.local.api.EpisodeRecord
 import com.eduardoflores.rolabox.device.podcasts.local.api.ProgressRecord
 import com.eduardoflores.rolabox.device.podcasts.network.api.Feed
@@ -35,7 +35,7 @@ class FollowCheckTest {
     private val clock = Clock.fixed(NOW, ZoneOffset.UTC)
     private val log = RecordingFollowCheckLog()
     private val check = FollowCheck(local, feeds, clock, log)
-    private val repository = DefaultPodcastsRepository(local, FakeEpisodeDownloads(), clock, FakeFollowCheckScheduler())
+    private val repository = PodcastsRepositoryImpl(local, FakeEpisodeDownloads(), clock, FakeFollowCheckScheduler())
 
     private val daily = DirectoryShow(DirectoryId.itunes(1), "The Daily", "NY Times", DAILY_FEED)
 

@@ -18,7 +18,7 @@ import javax.inject.Inject
  * a ViewModel by its class. The routes take the abstract ones (ADR-021). A ViewModel that needs the id of its key gets
  * it here, from the key.
  */
-internal class DefaultPodcastsEntries @Inject constructor() : PodcastsEntries {
+internal class PodcastsEntriesImpl @Inject constructor() : PodcastsEntries {
     override fun screenStackEntries(
         scope: EntryProviderScope<NavKey>,
         onSearchClick: () -> Unit,

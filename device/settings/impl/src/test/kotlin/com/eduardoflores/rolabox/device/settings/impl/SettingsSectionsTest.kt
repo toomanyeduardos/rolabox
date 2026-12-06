@@ -46,7 +46,7 @@ class SettingsSectionsTest {
     // (ADR-018, rule 11, and ADR-020, rule 17). A key with no entry throws.
     @Test
     fun screenStackEntries_areTheSettingsScreens() {
-        val settingsEntries = DefaultSettingsEntries(setOf(FakeSection(SettingsSlot.Account)))
+        val settingsEntries = SettingsEntriesImpl(setOf(FakeSection(SettingsSlot.Account)))
 
         val provider = entryProvider<NavKey> {
             settingsEntries.screenStackEntries(
@@ -72,7 +72,7 @@ class SettingsSectionsTest {
 
     @Test
     fun appStackEntries_areEachSectionsOwn() {
-        val settingsEntries = DefaultSettingsEntries(setOf(FakeSection(SettingsSlot.Account)))
+        val settingsEntries = SettingsEntriesImpl(setOf(FakeSection(SettingsSlot.Account)))
 
         val provider = entryProvider<NavKey> { settingsEntries.appStackEntries(this, onBack = {}) }
 

@@ -25,7 +25,7 @@ import kotlinx.coroutines.flow.onStart
  * Online Artwork setting allows it: what is observed is what is shown.
  */
 @Singleton
-internal class DefaultPodcastArtworkRepository @Inject constructor(
+internal class PodcastArtworkRepositoryImpl @Inject constructor(
     private val podcasts: PodcastsLocalDataSource,
     private val files: PodcastArtworkLocalDataSource,
     private val scheduler: PodcastArtworkScheduler,

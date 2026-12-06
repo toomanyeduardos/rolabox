@@ -70,7 +70,7 @@ class ViewModelImplInComposableTest {
     fun `passes the entry, which is where the concrete ViewModel is named`() {
         val findings = rule.lint(
             """
-            internal class DefaultAuthUiEntries @Inject constructor() : AuthUiEntries {
+            internal class AuthUiEntriesImpl @Inject constructor() : AuthUiEntries {
                 override fun appStackEntries(scope: EntryProviderScope<NavKey>, onSignedIn: () -> Unit) = with(scope) {
                     entry<SignInKey> {
                         SignInRoute(viewModel = hiltViewModel<SignInViewModelImpl>(), onSignedIn = onSignedIn)

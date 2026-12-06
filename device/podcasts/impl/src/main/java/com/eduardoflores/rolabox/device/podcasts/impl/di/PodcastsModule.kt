@@ -6,12 +6,12 @@ import com.eduardoflores.rolabox.device.podcasts.api.EpisodeProgressRepository
 import com.eduardoflores.rolabox.device.podcasts.api.PodcastArtworkRepository
 import com.eduardoflores.rolabox.device.podcasts.api.PodcastDirectory
 import com.eduardoflores.rolabox.device.podcasts.api.PodcastsRepository
-import com.eduardoflores.rolabox.device.podcasts.impl.DefaultEpisodeProgressRepository
-import com.eduardoflores.rolabox.device.podcasts.impl.DefaultPodcastDirectory
-import com.eduardoflores.rolabox.device.podcasts.impl.DefaultPodcastsRepository
 import com.eduardoflores.rolabox.device.podcasts.impl.EpisodeDownloads
+import com.eduardoflores.rolabox.device.podcasts.impl.EpisodeProgressRepositoryImpl
 import com.eduardoflores.rolabox.device.podcasts.impl.PlaybackEpisodeDownloads
-import com.eduardoflores.rolabox.device.podcasts.impl.artwork.DefaultPodcastArtworkRepository
+import com.eduardoflores.rolabox.device.podcasts.impl.PodcastDirectoryImpl
+import com.eduardoflores.rolabox.device.podcasts.impl.PodcastsRepositoryImpl
+import com.eduardoflores.rolabox.device.podcasts.impl.artwork.PodcastArtworkRepositoryImpl
 import com.eduardoflores.rolabox.device.podcasts.impl.artwork.PodcastArtworkScheduler
 import com.eduardoflores.rolabox.device.podcasts.impl.artwork.WorkManagerPodcastArtworkScheduler
 import com.eduardoflores.rolabox.device.podcasts.impl.follow.EpisodeOrdersSyncer
@@ -31,19 +31,19 @@ import dagger.multibindings.IntoSet
 @InstallIn(SingletonComponent::class)
 abstract class PodcastsModule {
     @Binds
-    internal abstract fun bindsPodcastsRepository(repository: DefaultPodcastsRepository): PodcastsRepository
+    internal abstract fun bindsPodcastsRepository(repository: PodcastsRepositoryImpl): PodcastsRepository
 
     @Binds
     internal abstract fun bindsEpisodeProgressRepository(
-        repository: DefaultEpisodeProgressRepository,
+        repository: EpisodeProgressRepositoryImpl,
     ): EpisodeProgressRepository
 
     @Binds
-    internal abstract fun bindsPodcastDirectory(directory: DefaultPodcastDirectory): PodcastDirectory
+    internal abstract fun bindsPodcastDirectory(directory: PodcastDirectoryImpl): PodcastDirectory
 
     @Binds
     internal abstract fun bindsPodcastArtworkRepository(
-        repository: DefaultPodcastArtworkRepository,
+        repository: PodcastArtworkRepositoryImpl,
     ): PodcastArtworkRepository
 
     @Binds

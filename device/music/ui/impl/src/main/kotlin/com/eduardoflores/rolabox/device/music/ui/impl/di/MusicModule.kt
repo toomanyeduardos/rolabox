@@ -1,7 +1,7 @@
 package com.eduardoflores.rolabox.device.music.ui.impl.di
 
 import com.eduardoflores.rolabox.device.music.ui.api.MusicEntries
-import com.eduardoflores.rolabox.device.music.ui.impl.DefaultMusicEntries
+import com.eduardoflores.rolabox.device.music.ui.impl.MusicEntriesImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -12,5 +12,5 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 abstract class MusicModule {
     @Binds
-    internal abstract fun bindsMusicEntries(entries: DefaultMusicEntries): MusicEntries
+    internal abstract fun bindsMusicEntries(entries: MusicEntriesImpl): MusicEntries
 }

@@ -27,10 +27,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class DefaultUserDataRepositoryTest {
+class UserDataRepositoryImplTest {
     private val local = FakePreferencesLocalDataSource()
     private val clock = Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC)
-    private val repository = DefaultUserDataRepository(local, clock)
+    private val repository = UserDataRepositoryImpl(local, clock)
 
     @Test
     fun observeUserData_nothingStored_usesDefaults() = runTest {

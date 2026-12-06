@@ -97,7 +97,7 @@ class AuthSyncUserProviderTest {
         userDataRepository.setOfflineModeChosen(true)
         val users = collectUsers()
 
-        val user = DefaultSignInUseCase(authRepository, userDataRepository)("alex@mail.com", "password12").getOrNull()
+        val user = SignInUseCaseImpl(authRepository, userDataRepository)("alex@mail.com", "password12").getOrNull()
 
         assertEquals(listOf(null, user?.id), users)
         assertEquals(false, userDataRepository.observeOfflineModeChosen().first().getOrNull())
@@ -109,7 +109,7 @@ class AuthSyncUserProviderTest {
         authRepository.signInWithEmailError = AuthError.InvalidCredential
         val users = collectUsers()
 
-        DefaultSignInUseCase(authRepository, userDataRepository)("alex@mail.com", "wrong")
+        SignInUseCaseImpl(authRepository, userDataRepository)("alex@mail.com", "wrong")
 
         assertEquals(listOf<String?>(null), users)
         assertEquals(true, userDataRepository.observeOfflineModeChosen().first().getOrNull())

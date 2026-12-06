@@ -23,9 +23,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class DefaultPreferencesLocalDataSourceTest {
+class PreferencesLocalDataSourceImplTest {
     private val preferencesStore = FakePreferencesStore()
-    private val dataSource = DefaultPreferencesLocalDataSource(preferencesStore, FakeLastWriteWins())
+    private val dataSource = PreferencesLocalDataSourceImpl(preferencesStore, FakeLastWriteWins())
 
     @Test
     fun getSyncedPreferences_nothingStored_hasNoFields() = runTest {

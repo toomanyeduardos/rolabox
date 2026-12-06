@@ -25,7 +25,7 @@ class UseCaseOrRepositoryClassInApi(config: Config) :
             Finding(
                 Entity.atName(klass),
                 "ADR-021 rule 1: `$name` is a class in an :api module. Declare it as an interface here, and " +
-                    "move the class to the part's :impl as `Default$name`, bound with @Binds.",
+                    "move the class to the part's :impl as `${name}Impl` (ADR-050), bound with @Binds.",
             ),
         )
     }

@@ -16,7 +16,7 @@ import javax.inject.Inject
 import kotlin.time.Duration
 
 /** Positions, and the rule of played, which is the podcasts part's alone (ADR-031, rule 6). */
-internal class DefaultEpisodeProgressRepository @Inject constructor(
+internal class EpisodeProgressRepositoryImpl @Inject constructor(
     private val episodes: PodcastsLocalDataSource,
     private val progress: EpisodeProgressLocalDataSource,
     private val clock: Clock,

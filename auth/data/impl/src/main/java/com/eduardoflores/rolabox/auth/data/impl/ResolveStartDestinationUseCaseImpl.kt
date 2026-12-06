@@ -8,7 +8,7 @@ import com.eduardoflores.rolabox.common.userdata.api.UserDataRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 
-internal class DefaultResolveStartDestinationUseCase @Inject constructor(
+internal class ResolveStartDestinationUseCaseImpl @Inject constructor(
     private val authRepository: AuthRepository,
     private val userDataRepository: UserDataRepository,
 ) : ResolveStartDestinationUseCase {

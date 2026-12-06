@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.first
  * is where the user was. The order is a value of its own, under its own key, and the same holds for it: the worst an
  * order that can't be read loses is the order, which is made again (ADR-028).
  */
-internal class DefaultPlaybackLocalDataSource @Inject constructor(private val preferences: PreferencesStore) :
+internal class PlaybackLocalDataSourceImpl @Inject constructor(private val preferences: PreferencesStore) :
     PlaybackLocalDataSource {
     override suspend fun resumePoint(): Either<StorageError, ResumePoint?> =
         preferences.observeString(RESUME_POINT_KEY).first().map { it?.toResumePoint() }

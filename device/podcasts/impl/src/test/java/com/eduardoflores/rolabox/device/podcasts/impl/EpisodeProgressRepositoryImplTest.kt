@@ -20,11 +20,11 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class DefaultEpisodeProgressRepositoryTest {
+class EpisodeProgressRepositoryImplTest {
     private val local = FakePodcastsLocalDataSource()
     private val clock = Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC)
-    private val podcasts = DefaultPodcastsRepository(local, FakeEpisodeDownloads(), clock, FakeFollowCheckScheduler())
-    private val progress = DefaultEpisodeProgressRepository(local, local, clock)
+    private val podcasts = PodcastsRepositoryImpl(local, FakeEpisodeDownloads(), clock, FakeFollowCheckScheduler())
+    private val progress = EpisodeProgressRepositoryImpl(local, local, clock)
 
     private suspend fun episodeOf(feedLength: Duration?): EpisodeId = podcasts.addEpisode(
         DirectoryShow(DirectoryId.itunes(1), "The Daily", "NY Times", "https://example.com/feed"),

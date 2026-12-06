@@ -1,7 +1,7 @@
 package com.eduardoflores.rolabox.device.playback.ui.impl.di
 
 import com.eduardoflores.rolabox.device.playback.ui.api.PlaybackEntries
-import com.eduardoflores.rolabox.device.playback.ui.impl.DefaultPlaybackEntries
+import com.eduardoflores.rolabox.device.playback.ui.impl.PlaybackEntriesImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -12,5 +12,5 @@ import dagger.hilt.components.SingletonComponent
 @InstallIn(SingletonComponent::class)
 abstract class PlaybackUiModule {
     @Binds
-    internal abstract fun bindsPlaybackEntries(entries: DefaultPlaybackEntries): PlaybackEntries
+    internal abstract fun bindsPlaybackEntries(entries: PlaybackEntriesImpl): PlaybackEntries
 }

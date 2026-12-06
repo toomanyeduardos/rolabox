@@ -29,7 +29,7 @@ New ADR: copy [`template.md`](template.md), take the next number, and add it to 
 | [018](018-device-navigation.md) | Device navigation: a linear screen stack driven by the wheel | Accepted, partly superseded by ADR-020, ADR-031, ADR-032 and ADR-044 |
 | [019](019-device-host-module.md) | The device is a host module, `:core:device`, that receives its screens from `:app` | Accepted, partly superseded by ADR-020 and ADR-032 |
 | [020](020-modules-by-product-area.md) | Modules grouped by product area, with the device assembling its own screens | Accepted, partly superseded by ADR-033 |
-| [021](021-data-flow-through-layers.md) | Every layer is reached through an abstraction, from the screen to the data source | Accepted |
+| [021](021-data-flow-through-layers.md) | Every layer is reached through an abstraction, from the screen to the data source | Accepted, partly superseded by ADR-050 |
 | [022](022-data-source-sub-parts.md) | A data part's local and network sides are sub-parts, and the part that owns synced data syncs it | Accepted, partly superseded by ADR-031, ADR-033 and ADR-037 |
 | [023](023-playback-engine.md) | Playback with Media3, in a session service that the playback area owns | Accepted, partly superseded by ADR-045 |
 | [024](024-library-index.md) | The library index: MediaStore finds the files, and Rolabox's own database is what the device reads | Accepted |
@@ -58,3 +58,4 @@ New ADR: copy [`template.md`](template.md), take the next number, and add it to 
 | [047](047-release-builds-from-tags.md) | Releases are built in CI from a `v<version>` tag, which sets the version, and a PR brings `gradle.properties` up to it | Accepted |
 | [048](048-app-check.md) | App Check guards Firestore and Auth, with Play Integrity in release, tokens fetched only when Firebase is called, and enforcement turned on after the metrics | Accepted |
 | [049](049-store-screenshots-at-the-s24s-size.md) | Store and README screenshots render at a Galaxy S24's size and density, with its system bar insets and nothing drawn in them | Accepted |
+| [050](050-implementations-named-impl.md) | The only implementation of an interface is named `<Interface>Impl`, unless its backend or role names it | Accepted |

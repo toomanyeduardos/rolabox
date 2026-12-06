@@ -19,7 +19,7 @@ import javax.inject.Inject
  * ViewModel, since Hilt creates it by its class. The entries of the screen stack
  * inside the display are given to the host in [DeviceRoute].
  */
-internal class DefaultDeviceUiEntries @Inject constructor(
+internal class DeviceUiEntriesImpl @Inject constructor(
     private val settingsEntries: SettingsEntries,
     private val musicEntries: MusicEntries,
     private val playbackEntries: PlaybackEntries,
