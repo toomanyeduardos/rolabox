@@ -48,6 +48,13 @@ class EpisodeViewModelTest {
     }
 
     @Test
+    fun theEpisodesTitle_isInTheContent() = runTest {
+        val content = observedViewModel(PodcastSamples.unplayed).content()
+
+        assertEquals(PodcastSamples.unplayed.title, content.episodeTitle)
+    }
+
+    @Test
     fun unplayed_offersPlay_withNoTimeLeft() = runTest {
         val content = observedViewModel(PodcastSamples.unplayed).content()
 

@@ -39,8 +39,8 @@ private val DisplayPreviewHeight = 318.dp
 
 /**
  * A few rows of a device's list with text to read under them, such as an episode's Play and its description.
- * Under the rows, past a rule, are the [meta] line, such as a date and a length, and the [text]. Either
- * can be `null`, and is then left out.
+ * Under the rows, past a rule, are the [heading], such as the episode's title, the [meta] line, such as a date and a
+ * length, and the [text]. Any of them can be `null`, and is then left out. The heading wraps, as the text does.
  *
  * The rows and the text are one column, which scrolls a line of the text at a time. [scrolledLines] is how many lines
  * it is scrolled down, from 0 with the rows in view, and the screen moves it with the wheel: the component takes no
@@ -59,6 +59,7 @@ fun DeviceListAndText(
     scrolledLines: Int,
     onScrollableLinesChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    heading: String? = null,
 ) {
     val colors = RolaboxMetal.colors
     val textStyle = RolaboxType.styles.displayText
@@ -95,16 +96,16 @@ fun DeviceListAndText(
             rows.forEachIndexed { index, row ->
                 DeviceListItem(row, selected = index == highlightedIndex, animationsOff = animationsOff)
             }
-            if (meta != null || text != null) {
-                ListText(meta, text, textStyle)
+            if (heading != null || meta != null || text != null) {
+                ListText(heading, meta, text, textStyle)
             }
         }
     }
 }
 
-/** The rule, then the [meta] line and the [text], as the design lays them out under the rows. */
+/** The rule, then the [heading], the [meta] line and the [text], as the design lays them out under the rows. */
 @Composable
-private fun ListText(meta: String?, text: String?, textStyle: TextStyle) {
+private fun ListText(heading: String?, meta: String?, text: String?, textStyle: TextStyle) {
     val rule = RolaboxMetal.colors.displayRule
     Column(
         Modifier
@@ -116,6 +117,7 @@ private fun ListText(meta: String?, text: String?, textStyle: TextStyle) {
             .padding(start = TextStartPadding, end = TextEndPadding, top = TextTopPadding, bottom = TextBottomPadding),
         verticalArrangement = Arrangement.spacedBy(MetaGap),
     ) {
+        if (heading != null) Text(heading, style = RolaboxType.styles.displayHeadline)
         if (meta != null) Text(meta, style = RolaboxType.styles.displayMeta)
         if (text != null) Text(text, style = textStyle)
     }
@@ -128,7 +130,12 @@ private fun lineHeightPx(style: TextStyle, density: Density): Float = with(densi
 }
 
 @Composable
-private fun DeviceListAndTextPreview(rows: List<DeviceListRow>, scrolledLines: Int, text: String? = DESCRIPTION) {
+private fun DeviceListAndTextPreview(
+    rows: List<DeviceListRow>,
+    scrolledLines: Int,
+    text: String? = DESCRIPTION,
+    heading: String? = HEADING,
+) {
     RolaboxTheme {
         Box(Modifier.padding(16.dp)) {
             DeviceDisplay("The Daily", batteryLevel = 0.7f, modifier = Modifier.heightIn(max = DisplayPreviewHeight)) {
@@ -140,6 +147,7 @@ private fun DeviceListAndTextPreview(rows: List<DeviceListRow>, scrolledLines: I
                     text = text,
                     scrolledLines = scrolledLines,
                     onScrollableLinesChange = {},
+                    heading = heading,
                 )
             }
         }
@@ -147,6 +155,8 @@ private fun DeviceListAndTextPreview(rows: List<DeviceListRow>, scrolledLines: I
 }
 
 private val TwoRows = listOf(DeviceListRow("Resume"), DeviceListRow("Play from Start"))
+
+private const val HEADING = "What Happened at the Port Strike, and What Comes Next"
 
 private const val DESCRIPTION =
     "Dockworkers on both coasts walked off the job for nine days. We look at what the strike won, what it cost " +
@@ -166,3 +176,7 @@ private fun DeviceListAndTextScrolledPreview() = DeviceListAndTextPreview(TwoRow
 @Composable
 private fun DeviceListAndTextNoTextPreview() =
     DeviceListAndTextPreview(listOf(DeviceListRow("Play")), scrolledLines = 0, text = null)
+
+@PreviewLightDark
+@Composable
+private fun DeviceListAndTextNoHeadingPreview() = DeviceListAndTextPreview(TwoRows, scrolledLines = 0, heading = null)
