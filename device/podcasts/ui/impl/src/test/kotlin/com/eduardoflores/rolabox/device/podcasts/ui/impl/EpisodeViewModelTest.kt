@@ -232,7 +232,7 @@ class EpisodeViewModelTest {
         assertEquals(EpisodeWheel(row = 1, lines = 2), restored.wheel.value)
     }
 
-    // Playing (ADR-031, Episodes in playback)
+    // Playing
 
     @Test
     fun centerOnPlay_playsTheEpisodeAloneFromTheStart_andThenOpensNowPlaying() = runTest {

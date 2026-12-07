@@ -55,7 +55,7 @@ private val BackKeyInset = 9.dp // Half the gap around the 30dp key, so the key 
 
 /**
  * Orange primary action. Only one per screen. Ignores taps while [loading]. A label that doesn't fit on
- * one line wraps, and the key grows with it (ADR-017).
+ * one line wraps, and the key grows with it.
  */
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, loading: Boolean = false) {
@@ -82,7 +82,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 /**
  * The action that destroys the user's data, such as deleting the account: red, so it never reads as the screen's
  * primary action, and only on the screen that confirms it. Ignores taps while [loading]. A label that doesn't fit on
- * one line wraps, and the key grows with it (ADR-017).
+ * one line wraps, and the key grows with it.
  */
 @Composable
 fun DestructiveButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, loading: Boolean = false) {
@@ -180,7 +180,7 @@ fun BackKey(onClick: () -> Unit, contentDescription: String, modifier: Modifier 
 /**
  * A small monochrome display that reports the screen's state: a [left] label and a [right] status.
  * When the two don't fit side by side, the status goes on a line of its own under the label, and the
- * display grows (ADR-017).
+ * display grows.
  */
 @Composable
 fun LcdStatusBar(left: String, modifier: Modifier = Modifier, right: String = "", error: Boolean = false) {

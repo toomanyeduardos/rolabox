@@ -5,7 +5,7 @@ import com.eduardoflores.rolabox.common.storage.api.StorageError
 import java.io.IOException
 
 /**
- * Names the DataStore exceptions that become errors (ADR-007). Returns null for anything else,
+ * Names the DataStore exceptions that become errors. Returns null for anything else,
  * which the caller rethrows.
  */
 internal fun Throwable.asDataStoreError(): StorageError? = when (this) {

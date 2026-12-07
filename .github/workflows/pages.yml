@@ -1,6 +1,6 @@
 name: Pages
 
-# Rolabox's public pages: the privacy policy and the account deletion page (ADR-038).
+# Rolabox's public pages: the privacy policy and the account deletion page (ADR-008).
 # PRs check them; a push to main checks and deploys them to GitHub Pages.
 on:
   pull_request:
@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # ADR-038 rule 2: every link between the pages, and to their stylesheet, resolves.
+      # ADR-008 rule 10: every link between the pages, and to their stylesheet, resolves.
       # Offline: links to other sites aren't fetched, so a third party being down never fails a build.
       - name: Internal links resolve
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
@@ -33,11 +33,11 @@ jobs:
           args: --offline --no-progress 'site/**/*.html'
           fail: true
 
-      # ADR-038 rule 4: no scripts and no resources from other sites.
+      # ADR-008 rule 11: no scripts and no resources from other sites.
       - name: No scripts or third-party resources
         run: |
           if grep -rniE '<script|<iframe|<(link|img|source|video|audio)[^>]+(src|href)="(https?:)?//' site; then
-            echo "::error::site/ loads a script or a resource from another site (ADR-038, rule 4)."
+            echo "::error::site/ loads a script or a resource from another site (ADR-008, rule 11)."
             exit 1
           fi
 

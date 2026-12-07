@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What Android backs up, on Android 10 and 11: the include-list of data_extraction_rules.xml (ADR-036). -->
+<!-- What Android backs up, on Android 10 and 11: the include-list of data_extraction_rules.xml. -->
 <full-backup-content>
     <include domain="file" path="datastore/user_preferences.preferences_pb" />
     <include domain="database" path="podcasts.db" />

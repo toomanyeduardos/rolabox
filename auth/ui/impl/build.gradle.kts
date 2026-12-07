@@ -15,14 +15,14 @@ dependencies {
     implementation(project(":auth:data:api"))
     implementation(project(":auth:ui:api"))
     implementation(project(":common:storage:api"))
-    // Deleting the account can fail in the cloud, with sync's RemoteError (ADR-037).
+    // Deleting the account can fail in the cloud, with sync's RemoteError.
     implementation(project(":common:sync:api"))
     implementation(project(":common:userdata:api"))
 
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
-    // Google sign-in through Credential Manager (ADR-009).
+    // Google sign-in through Credential Manager.
     implementation(libs.androidx.credentials)
     implementation(libs.androidx.credentials.play.services.auth)
     implementation(libs.google.id)

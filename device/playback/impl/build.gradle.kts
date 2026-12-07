@@ -16,21 +16,21 @@ android {
 dependencies {
     // The application scope the clock runs in.
     implementation(project(":common:util"))
-    // The notification's small icon, a brand asset (ADR-015, rule 1).
+    // The notification's small icon, a brand asset.
     implementation(project(":common:designsystem"))
     implementation(platform(libs.androidx.compose.bom)) // required by the design system's Compose, with no version
     implementation(project(":device:library:api"))
     implementation(project(":device:playback:api"))
-    // An episode's audio URL, its names and its position, and its artwork (ADR-031, The layout).
+    // An episode's audio URL, its names and its position, and its artwork.
     implementation(project(":device:podcasts:api"))
-    // What is restored after the app is killed (ADR-023, rule 11).
+    // What is restored after the app is killed.
     implementation(project(":device:playback:local:api"))
     implementation(project(":common:storage:api")) // required by its errors
-    // The Shuffle and Repeat settings, which playback reads itself (ADR-028, rule 1).
+    // The Shuffle and Repeat settings, which playback reads itself.
     implementation(project(":common:userdata:api"))
     // Stores when the app goes to the background, and restores when it comes back.
     implementation(libs.androidx.lifecycle.process)
-    // The engine, its session and the service (ADR-023). Only this module may depend on Media3 (rule 9).
+    // The engine, its session and the service. Only this module may depend on Media3.
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
     // Media3 is called on the main thread, and connecting the controller answers with a ListenableFuture.
@@ -44,7 +44,7 @@ dependencies {
     testImplementation(project(":device:podcasts:testing"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    // A real ExoPlayer on the JVM, with Media3's fake clock, playing library/02's fixtures (ADR-023).
+    // A real ExoPlayer on the JVM, with Media3's fake clock, playing library/02's fixtures.
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.media3.test.utils)

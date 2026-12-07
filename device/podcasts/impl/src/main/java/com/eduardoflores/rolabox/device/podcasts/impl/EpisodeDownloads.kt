@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /**
- * The download of each episode, which is playback's (ADR-031, Downloads). An episode missing from the map isn't
+ * The download of each episode, which is playback's. An episode missing from the map isn't
  * downloaded.
  */
 internal interface EpisodeDownloads {
@@ -21,7 +21,7 @@ internal interface EpisodeDownloads {
 /**
  * Playback's downloads, as the episodes' own state: waiting and running are [DownloadState.Downloading], with what they
  * have so far, done is [DownloadState.Downloaded], and a download that failed is none, so its row shows the arrow again
- * and playing it adds it again (ADR-031, Downloads).
+ * and playing it adds it again.
  */
 internal class PlaybackEpisodeDownloads @Inject constructor(private val downloads: ItemDownloads) : EpisodeDownloads {
     override fun observe(): Flow<Map<EpisodeId, DownloadState>> = downloads.observe()

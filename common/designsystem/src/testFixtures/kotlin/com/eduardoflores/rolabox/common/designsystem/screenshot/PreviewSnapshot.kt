@@ -42,7 +42,7 @@ class PreviewCase internal constructor(
  * Every `@Preview` under [packages], including `private` ones, at the font scale it declares. For
  * `@PreviewLightDark` that is light, dark and light at 1.5x. A composable whose previews declare no
  * font scale (a bare `@Preview`) gets its light previews again at 1.5x, so every composable has the
- * three renders of ADR-016. Fails if there are none.
+ * three renders the screenshot tests need. Fails if there are none.
  */
 fun previewCases(vararg packages: String): List<PreviewCase> = AndroidComposablePreviewScanner()
     .scanPackageTrees(*packages)
@@ -78,7 +78,7 @@ fun previewCases(vararg packages: String): List<PreviewCase> = AndroidComposable
 private fun AndroidPreviewInfo.isNight() = uiMode and UI_MODE_NIGHT_MASK == UI_MODE_NIGHT_YES
 
 /**
- * Base of a module's screenshot test (ADR-016). The module's test subclasses it, runs with
+ * Base of a module's screenshot test. The module's test subclasses it, runs with
  * `Parameterized`, and returns [previewCases] for its packages:
  *
  * ```

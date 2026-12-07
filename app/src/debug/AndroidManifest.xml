@@ -9,7 +9,7 @@
             android:exported="false" />
 
         <!--
-            Debug builds don't start Crashlytics (ADR-030 rule 7). With collection off, it would still save each
+            Debug builds don't start Crashlytics. With collection off, it would still save each
             crash on the phone, and a release build installed over this one would send them. Without its registrars,
             Firebase never creates it, so nothing is saved. :common:crashreporting:impl binds NonFatalReport to
             logcat in debug, so nothing asks for it either. The service is Firebase's, which :app reaches only

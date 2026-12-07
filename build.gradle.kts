@@ -1,5 +1,6 @@
 plugins {
     base
+    id("rolabox.adrs")
     id("rolabox.module.graph")
 }
 
@@ -39,11 +40,11 @@ val checkTextStyling by tasks.registering {
     }
 }
 
-// The unit tests of Rolabox's detekt rules (ADR-017). build-logic is an included build, so its tests
+// The unit tests of Rolabox's detekt rules. build-logic is an included build, so its tests
 // only run when a task of this build asks for them.
 val detektRulesTest = gradle.includedBuild("build-logic").task(":detekt-rules:test")
 
-// The unit tests of the module rules (ADR-020), for the same reason.
+// The unit tests of the module rules, for the same reason.
 val moduleRulesTest = gradle.includedBuild("build-logic").task(":convention:test")
 
 tasks.register("unitTest") {

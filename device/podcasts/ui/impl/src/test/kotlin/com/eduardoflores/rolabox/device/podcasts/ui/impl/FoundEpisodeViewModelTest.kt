@@ -177,7 +177,7 @@ class FoundEpisodeViewModelTest {
         assertEquals(listOf(EpisodeRow.Play), observedViewModel(episodeKeyOf(show, battery)).content().rows)
     }
 
-    // ADR-031, rule 9: no byte of an episode over mobile data while Use Mobile Data is off.
+    // ADR-007, rule 9: no byte of an episode over mobile data while Use Mobile Data is off.
     @Test
     fun whileEpisodesNeedWifi_nothingIsChecked_untilTheNetworkAllowsIt_thenOnce() = runTest {
         network.needsWifi.value = true

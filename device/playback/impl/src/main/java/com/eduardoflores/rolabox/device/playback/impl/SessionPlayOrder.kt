@@ -15,9 +15,9 @@ import com.eduardoflores.rolabox.device.podcasts.api.EpisodeId
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * Gives the player the play order of ADR-028, as the media IDs of its items in the order they play. Only an `ExoPlayer`
+ * Gives the player the queue's play order, as the media IDs of its items in the order they play. Only an `ExoPlayer`
  * takes a [ShuffleOrder], and a `MediaController` has no way to set one, so Rolabox's controller sends it to the
- * session in the extras of the playlist's metadata, which only that controller may set (ADR-028, rule 8). It is a
+ * session in the extras of the playlist's metadata, which only that controller may set. It is a
  * player command, so the session runs it in turn with the seeks and the items sent before it: a custom command would
  * run first, and a ⏮ or ⏭ already sent would then follow the new order. The tests' player is the `ExoPlayer` itself,
  * with no session between, and takes it as the session would.
@@ -44,7 +44,7 @@ internal val PlaybackItemId.mediaId: String
         is PlaybackItemId.Episode -> "$EPISODE_MEDIA_ID_PREFIX${id.value}"
     }
 
-/** Whether a media ID names an episode, which the session's player can tell from it alone (ADR-031, rule 11). */
+/** Whether a media ID names an episode, which the session's player can tell from it alone. */
 internal fun String.isEpisodeMediaId(): Boolean = startsWith(EPISODE_MEDIA_ID_PREFIX)
 
 /** The episode a media ID names, or `null` for a song's. */
@@ -103,7 +103,7 @@ private fun Player.shuffledOrder(): List<Int> {
 }
 
 /**
- * A [ShuffleOrder] that is the order it is given (ADR-028, rule 6). Media3 asks it for the next and the previous item,
+ * A [ShuffleOrder] that is the order it is given. Media3 asks it for the next and the previous item,
  * and keeps it as the playlist changes: an item removed leaves it, and the others keep their order. Items added go
  * right after the item before them in the playlist, so an item that Media3 replaces, adding the new one after it and
  * then removing it, keeps its place.

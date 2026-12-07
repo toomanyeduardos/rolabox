@@ -15,7 +15,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowNetworkCapabilities
 
-/** Whether the phone is connected, from the platform's default network, as search reads it (ADR-031, Search). */
+/** Whether the phone is connected, from the platform's default network, as search reads it. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 class ConnectivityConnectionNetworkDataSourceTest {

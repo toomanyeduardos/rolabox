@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import com.eduardoflores.rolabox.device.library.api.Progress
 import kotlinx.coroutines.flow.StateFlow
 
-/** What Music shows: its menu, or why there is no menu to show (ADR-024). */
+/** What Music shows: its menu, or why there is no menu to show. */
 internal sealed interface MusicMenuUiState {
     data object Loading : MusicMenuUiState
 
@@ -28,8 +28,8 @@ internal sealed interface MusicMenuUiState {
 }
 
 /**
- * The state of the Music menu (ADR-021). [MusicMenuViewModelImpl] implements it. Whether Android can still
- * ask needs an Activity, so the route finds out and reports it here as `canAskAgain` (ADR-009).
+ * The state of the Music menu. [MusicMenuViewModelImpl] implements it. Whether Android can still
+ * ask needs an Activity, so the route finds out and reports it here as `canAskAgain`.
  */
 internal abstract class MusicMenuViewModel : ViewModel() {
     abstract val uiState: StateFlow<MusicMenuUiState>

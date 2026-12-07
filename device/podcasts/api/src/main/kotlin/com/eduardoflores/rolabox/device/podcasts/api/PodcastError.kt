@@ -2,7 +2,7 @@ package com.eduardoflores.rolabox.device.podcasts.api
 
 import com.eduardoflores.rolabox.common.storage.api.StorageError
 
-/** What a call of the podcasts part can end in (ADR-031, Errors). No results is an empty answer, not an error. */
+/** What a call of the podcasts part can end in. No results is an empty answer, not an error. */
 sealed interface PodcastError {
     /** There is no connection to ask the directory or a feed. */
     data object NoConnection : PodcastError
@@ -18,7 +18,7 @@ sealed interface PodcastError {
 
     /**
      * The publisher's server refuses the episode's audio, with a 401, 403 or 410, as it does a paid episode kept in a
-     * public feed (ADR-031, Search).
+     * public feed.
      */
     data object AudioRefused : PodcastError
 

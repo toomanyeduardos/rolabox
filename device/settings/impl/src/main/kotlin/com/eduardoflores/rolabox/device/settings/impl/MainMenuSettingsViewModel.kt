@@ -12,7 +12,7 @@ internal data class MainMenuSettingsUiState(
     val saveFailed: Boolean = false,
 )
 
-/** What Main Menu shows, and what the wheel does on it (ADR-021). [MainMenuSettingsViewModelImpl] implements it. */
+/** What Main Menu shows, and what the wheel does on it. [MainMenuSettingsViewModelImpl] implements it. */
 internal abstract class MainMenuSettingsViewModel : ViewModel() {
     abstract val uiState: StateFlow<MainMenuSettingsUiState>
 

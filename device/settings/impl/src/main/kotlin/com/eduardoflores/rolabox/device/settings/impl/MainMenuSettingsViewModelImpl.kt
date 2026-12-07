@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** Each row is a preference of its own, stored by `:common:userdata` (ADR-011, rule 9). */
+/** Each row is a preference of its own, stored by `:common:userdata`. */
 @HiltViewModel
 internal class MainMenuSettingsViewModelImpl @Inject constructor(private val userDataRepository: UserDataRepository) :
     MainMenuSettingsViewModel() {

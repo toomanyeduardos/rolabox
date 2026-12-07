@@ -23,8 +23,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The settings are preferences, stored by `:common:userdata` (ADR-011), and the library's setting of the covers it
- * downloads, which stays on this phone (ADR-027): Settings stores nothing of its own.
+ * The settings are preferences, stored by `:common:userdata`, and the library's setting of the covers it
+ * downloads, which stays on this phone: Settings stores nothing of its own.
  */
 @HiltViewModel
 internal class SettingsViewModelImpl @Inject constructor(
@@ -59,7 +59,7 @@ internal class SettingsViewModelImpl @Inject constructor(
         initialValue = SettingsUiState(),
     )
 
-    // Playback reads them itself (ADR-028), so Settings only stores them, as it does Clicker.
+    // Playback reads them itself, so Settings only stores them, as it does Clicker.
     override fun onShuffleChange() {
         val shuffle = uiState.value.shuffle ?: return
         save { userDataRepository.setShuffle(shuffle.next()) }

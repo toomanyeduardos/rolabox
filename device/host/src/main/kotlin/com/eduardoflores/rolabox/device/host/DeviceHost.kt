@@ -33,20 +33,20 @@ import com.eduardoflores.rolabox.common.designsystem.component.Wheel
 import com.eduardoflores.rolabox.common.designsystem.wheel.WheelEvent
 
 /**
- * The device (ADR-019): the body, the display with its screen stack, and the wheel. It runs the
+ * The device: the body, the display with its screen stack, and the wheel. It runs the
  * stack and routes the wheel's events, and knows nothing about the screens it shows.
  *
  * The caller gives it the screens as [entryProvider], and pushes on [stack] in response to the exits
  * they report. The host pops. [onPlaybackEvent] receives ⏮, ⏭ and their holds, which are the same on
- * every screen, and ⏯ unless the top screen plays its highlighted row with it (ADR-018, rule 5). A top
+ * every screen, and ⏯ unless the top screen plays its highlighted row with it. A top
  * screen in a mode of its own is told of them first, with [ObservePlaybackButtons].
  *
  * The header shows the title that the top screen gives with [ScreenTitle], and none until it has. Its
  * record is playback state, which the host can't see, so the caller says whether an item is loaded,
- * [isItemLoaded], and whether it is playing, [isItemPlaying] (ADR-019, rule 9). Whether the wheel clicks,
+ * [isItemLoaded], and whether it is playing, [isItemPlaying]. Whether the wheel clicks,
  * [clicks], is a setting, which the caller reads for it too.
  *
- * While the top screen's [TypingField] is typing (ADR-032), the wheel sends nothing, and a touch anywhere in the
+ * While the top screen's [TypingField] is typing, the wheel sends nothing, and a touch anywhere in the
  * device only ends typing. The phone's keyboard is drawn over the wheel, and when it would cover the display,
  * the device moves up just enough to keep the display above it.
  */
@@ -85,7 +85,7 @@ fun DeviceHost(
         }
         if (inputs.isTyping(stack.top)) {
             val top = stack.top
-            // Over the whole device, so a touch outside the keyboard only ends typing (ADR-032, rule 3).
+            // Over the whole device, so a touch outside the keyboard only ends typing.
             Box(Modifier.matchParentSize().pointerInput(top) { endTypingOnTouch { inputs.endTyping(top) } })
         }
     }
@@ -105,7 +105,7 @@ private class DisplayPlacement {
 }
 
 /**
- * The top of the keyboard in the window, from its inset, which only the host reads (ADR-032, rule 2). It is the
+ * The top of the keyboard in the window, from its inset, which only the host reads. It is the
  * window's bottom while there is no keyboard, and follows the keyboard as it opens and closes.
  */
 @Composable

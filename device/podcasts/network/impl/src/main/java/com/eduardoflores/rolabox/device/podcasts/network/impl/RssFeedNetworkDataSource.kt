@@ -25,7 +25,7 @@ private const val HTTP_MOVED_PERMANENTLY = 301
 private const val HTTP_PERMANENT_REDIRECT = 308
 
 /**
- * Feeds over OkHttp, read with the platform's pull parser as they stream in (ADR-031, Feeds). Redirects are followed,
+ * Feeds over OkHttp, read with the platform's pull parser as they stream in. Redirects are followed,
  * and the first of them that are permanent move the feed. The validators of the last answer are sent back, and a 304
  * is "nothing new".
  */

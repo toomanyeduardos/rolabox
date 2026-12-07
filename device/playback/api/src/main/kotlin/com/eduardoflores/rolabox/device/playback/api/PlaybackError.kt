@@ -7,7 +7,7 @@ sealed interface PlaybackError {
     /** The list to play couldn't be read from the library. */
     data class Library(val cause: LibraryError) : PlaybackError
 
-    /** The episode to play, its show or its position couldn't be read from the podcasts (ADR-031). */
+    /** The episode to play, its show or its position couldn't be read from the podcasts. */
     data class Podcasts(val cause: PodcastError) : PlaybackError
 
     /** The item to start from isn't in the list it was supposed to be selected from. */
@@ -21,13 +21,13 @@ sealed interface PlaybackError {
 
     /**
      * The episode isn't downloaded, and the phone hasn't room for it: less free space than its size, as its feed gives
-     * it, plus a margin (ADR-031, Downloads). Nothing is downloaded or loaded.
+     * it, plus a margin. Nothing is downloaded or loaded.
      */
     data object StorageFull : PlaybackError
 
     /**
-     * What an episode that ran out of bytes waits for, reported by [PlaybackState.waitingFor] (ADR-031, Stream while
-     * downloading). [MobileDataOff] is also what [PlaybackController.play] returns for an episode with no download
+     * What an episode that ran out of bytes waits for, reported by [PlaybackState.waitingFor].
+     * [MobileDataOff] is also what [PlaybackController.play] returns for an episode with no download
      * while episodes need Wi-Fi ([EpisodeNetwork]).
      */
     sealed interface Waiting : PlaybackError
@@ -40,7 +40,7 @@ sealed interface PlaybackError {
 
     /**
      * Why the engine couldn't play an item. No call returns these: [PlaybackState] reports them as they happen, since
-     * they come while the queue plays (ADR-023).
+     * they come while the queue plays.
      */
     sealed interface Unplayable : PlaybackError {
         /** The file is no longer where the library said it was. */
@@ -60,7 +60,7 @@ sealed interface PlaybackError {
 
         /**
          * The server refused the audio, with a 401, 403 or 410, as a publisher does a paid episode kept in its public
-         * feed (ADR-031, Errors). It is the publisher's choice, not a bug.
+         * feed. It is the publisher's choice, not a bug.
          */
         data object Refused : Unplayable
 

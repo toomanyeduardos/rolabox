@@ -17,7 +17,7 @@ import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxType
 
 /**
  * A "Prompt? Action" line, with the action in the accent color, for the foot of a screen. The action
- * goes under the prompt when the two don't fit on one line (ADR-017).
+ * goes under the prompt when the two don't fit on one line.
  */
 @Composable
 fun FooterLink(prompt: String, action: String, onClick: () -> Unit, modifier: Modifier = Modifier) {

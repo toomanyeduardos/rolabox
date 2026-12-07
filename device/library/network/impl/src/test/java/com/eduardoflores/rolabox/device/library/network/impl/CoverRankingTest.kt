@@ -6,7 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Pass 2 of the match (ADR-027, How a match is judged): its candidates, and each hint of their ranking. */
+/** Pass 2 of the match: its candidates, and each hint of their ranking. */
 class CoverRankingTest {
     private val artist = CoverArtist.Named("Band")
     private val credit = listOf(Credit("Band", "", "band", "Band"))

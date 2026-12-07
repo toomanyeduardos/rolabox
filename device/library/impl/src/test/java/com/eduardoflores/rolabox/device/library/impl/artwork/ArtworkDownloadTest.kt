@@ -40,7 +40,7 @@ import org.junit.Test
 private val Live2012 = CoverQuery("Live 2012", CoverArtist.Named("Coldplay"))
 private val Jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte())
 
-/** The pass after a scan, the download, and what starts and stops them (ADR-027). */
+/** The pass after a scan, the download, and what starts and stops them. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ArtworkDownloadTest {
     private val albums = FakeAlbumArtworkLocalDataSource()
@@ -250,7 +250,7 @@ class ArtworkDownloadTest {
         assertEquals(listOf(CoverQuery("Hits", CoverArtist.Various)), source.requests)
     }
 
-    // What the match reads of the songs goes with the album (ADR-027, How a match is judged).
+    // What the match reads of the songs goes with the album.
     @Test
     fun anAlbum_isAskedForWithWhatItsSongsSay() = runTest {
         albums.albums = listOf(

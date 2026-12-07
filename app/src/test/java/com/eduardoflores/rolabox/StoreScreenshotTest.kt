@@ -9,7 +9,7 @@ import androidx.compose.ui.res.painterResource
 import com.eduardoflores.rolabox.common.designsystem.screenshot.StoreScreenshot
 import org.junit.Test
 
-/** Play's 512 × 512 icon, from the launcher icon's own layers (ADR-041 rule 2). */
+/** Play's 512 × 512 icon, from the launcher icon's own layers (ADR-008 rule 22). */
 class StoreScreenshotTest : StoreScreenshot() {
     // The full 108 dp canvas, edge to edge, as Android Studio's Play Store icon export draws it.
     // Play adds its own mask. Play asks for a 32-bit PNG, so it keeps its alpha.

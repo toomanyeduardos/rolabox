@@ -23,7 +23,7 @@ internal sealed interface ListUiState<out T> {
     /** A show or an episode from search, read from its feed, and there is no connection (frame 33's words). */
     data object NoConnection : ListUiState<Nothing>
 
-    /** A show from search whose feed couldn't be read (ADR-031, Search). */
+    /** A show from search whose feed couldn't be read. */
     data object FeedUnreadable : ListUiState<Nothing>
 
     /** An episode from search that its show's feed no longer lists. */

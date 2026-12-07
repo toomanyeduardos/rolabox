@@ -1,11 +1,14 @@
 # ADR-NNN: Title in the imperative or as a noun phrase
 
+<!-- A new ADR is only for a new area, or a cross-cutting decision no ADR owns (ADR-000, "When to
+write what"). A change to an existing area is a revision of its ADR. Product behaviour goes in
+docs/features/. -->
+
 - **Status:** Accepted
 - **Date:** YYYY-MM-DD
 - **Author:** Name
 - **Reviewers:** Names, or "AI-assisted review"
-- **Supersedes:** ADR-NNN (optional; remove the line if not used)
-- **Revised YYYY-MM-DD:** What changed and why (added by each in-place revision before 1.0; see ADR-000)
+- **Revised YYYY-MM-DD:** What changed and why (one line per revision, newest last; see ADR-000)
 
 ## Context
 
@@ -28,7 +31,9 @@ What becomes easier, what becomes harder, and the costs we are knowingly accepti
 
 ## Rules
 
-Short, checkable statements that reviewers and tools apply to code. Tag each one:
+Short, checkable statements that reviewers and tools apply to code. Numbers are stable: append new
+rules at the end, and keep a rule that is no longer in force as `N. (Removed YYYY-MM-DD: why)`.
+Tag each one:
 
 - `[enforced]` the build fails when it is broken
 - `[planned]` will be enforced by the build; link the ticket that tracks it

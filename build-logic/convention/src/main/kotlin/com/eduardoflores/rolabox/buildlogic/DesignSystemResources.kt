@@ -26,7 +26,7 @@ private val COLOR_VALUE = Regex("""<color\s""")
 private val STYLE_VALUE = Regex("""<style\s""")
 
 /**
- * Checks the resource rules of ADR-015. It runs before every build of the module (`preBuild`), and
+ * Checks the resource rules of ADR-004. It runs before every build of the module (`preBuild`), and
  * reads the resource folders in a task rather than while configuring, so it doesn't invalidate the
  * configuration cache.
  */
@@ -34,7 +34,7 @@ internal fun Project.registerDesignSystemResourceCheck() {
     val projectPath = path
     val check = tasks.register(TASK_NAME, CheckDesignSystemResourcesTask::class.java) {
         group = "verification"
-        description = "Checks that Rolabox's visual resources live only in $DESIGNSYSTEM_PATH (ADR-015)."
+        description = "Checks that Rolabox's visual resources live only in $DESIGNSYSTEM_PATH (ADR-004)."
         modulePath.set(projectPath)
         resources.from(fileTree("src") { include("*/res/**") })
         marker.set(layout.buildDirectory.file("intermediates/$TASK_NAME/ok"))
@@ -68,21 +68,21 @@ internal abstract class CheckDesignSystemResourcesTask : DefaultTask() {
         marker.get().asFile.writeText("ok")
     }
 
-    // ADR-015 rules 2 and 3: fonts, colors and styles are the design system's.
+    // ADR-004 rules 2 and 3: fonts, colors and styles are the design system's.
     private fun ownershipViolations(module: String, file: File): List<String> {
         val folder = file.parentFile.name
         return when {
             folder == "font" || folder.startsWith("font-") ->
-                listOf("${file.relative()}: ADR-015 rule 2: fonts live only in $DESIGNSYSTEM_PATH")
+                listOf("${file.relative()}: ADR-004 rule 2: fonts live only in $DESIGNSYSTEM_PATH")
 
             folder.isValuesFolder() -> buildList {
                 val text = file.readText()
                 if (COLOR_VALUE.containsMatchIn(text)) {
-                    add("${file.relative()}: ADR-015 rule 2: color resources live only in $DESIGNSYSTEM_PATH")
+                    add("${file.relative()}: ADR-004 rule 2: color resources live only in $DESIGNSYSTEM_PATH")
                 }
                 if (module != APP_PATH && STYLE_VALUE.containsMatchIn(text)) {
                     add(
-                        "${file.relative()}: ADR-015 rule 3: styles live only in $DESIGNSYSTEM_PATH, " +
+                        "${file.relative()}: ADR-004 rule 3: styles live only in $DESIGNSYSTEM_PATH, " +
                             "and the window themes in $APP_PATH",
                     )
                 }
@@ -92,17 +92,17 @@ internal abstract class CheckDesignSystemResourcesTask : DefaultTask() {
         }
     }
 
-    // ADR-015 rule 7: every design system resource starts with ds_, so no other module overrides it by accident.
+    // ADR-004 rule 7: every design system resource starts with ds_, so no other module overrides it by accident.
     private fun prefixViolations(file: File): List<String> {
         val folder = file.parentFile.name
         return if (folder.isValuesFolder()) {
             NAMED_VALUE.findAll(file.readText())
                 .map { it.groupValues[2] }
                 .filterNot { it.startsWith(DESIGNSYSTEM_PREFIX) }
-                .map { "${file.relative()}: '$it': ADR-015 rule 7: design system resources start with $DESIGNSYSTEM_PREFIX" }
+                .map { "${file.relative()}: '$it': ADR-004 rule 7: design system resources start with $DESIGNSYSTEM_PREFIX" }
                 .toList()
         } else if (!file.name.startsWith(DESIGNSYSTEM_PREFIX)) {
-            listOf("${file.relative()}: ADR-015 rule 7: design system resources start with $DESIGNSYSTEM_PREFIX")
+            listOf("${file.relative()}: ADR-004 rule 7: design system resources start with $DESIGNSYSTEM_PREFIX")
         } else {
             emptyList()
         }

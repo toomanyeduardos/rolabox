@@ -5,7 +5,7 @@ plugins {
     id("rolabox.android.compose")
     id("rolabox.hilt")
     id("rolabox.navigation")
-    // Only for the Play icon, rendered from the launcher icon by ./gradlew storeScreenshots (ADR-041).
+    // Only for the Play icon, rendered from the launcher icon by ./gradlew storeScreenshots.
     id("rolabox.android.paparazzi")
 }
 
@@ -14,14 +14,14 @@ android {
 
     defaultConfig {
         applicationId = "com.eduardoflores.rolabox"
-        // versionCode and versionName come from rolabox.versionName in gradle.properties (ADR-035).
+        // versionCode and versionName come from rolabox.versionName in gradle.properties.
 
         testInstrumentationRunner = "com.eduardoflores.rolabox.common.testing.RolaboxTestRunner"
     }
 }
 
 dependencies {
-    // Every :impl, so Hilt can assemble the graph (ADR-020). :app's code uses none of them.
+    // Every :impl, so Hilt can assemble the graph. :app's code uses none of them.
     implementation(project(":auth:data:impl"))
     implementation(project(":auth:settings:impl"))
     implementation(project(":auth:ui:impl"))
@@ -79,10 +79,10 @@ dependencies {
     // The podcasts test brings its own podcasts, and reads the rows it expects from them.
     androidTestImplementation(project(":device:podcasts:testing"))
     androidTestImplementation(project(":device:podcasts:api"))
-    // Tests may also name the :api of a part whose assembly they assert or whose fake they use (ADR-020, rule 13).
+    // Tests may also name the :api of a part whose assembly they assert or whose fake they use.
     // The back test loads items into the fake playback, and checks on it that nothing was sought.
     androidTestImplementation(project(":device:playback:api"))
-    // The test of the assembled graph names the contract a section is contributed through (ADR-020, rule 20).
+    // The test of the assembled graph names the contract a section is contributed through.
     androidTestImplementation(project(":device:settings:api"))
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

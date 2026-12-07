@@ -37,7 +37,7 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
-/** MediaStore's audio collection, on every volume at once. Only this module knows its columns (ADR-024, rule 2). */
+/** MediaStore's audio collection, on every volume at once. Only this module knows its columns. */
 internal class MediaStoreAudioFilesLocalDataSource @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val preferences: PreferencesStore,
@@ -109,7 +109,7 @@ internal class MediaStoreAudioFilesLocalDataSource @Inject constructor(
 }
 
 // The value is when this install was made: the preferences are backed up and restored to another install, or
-// another phone, where Android has never asked (ADR-036, rule 4). The key is stored on users' devices, so it
+// another phone, where Android has never asked. The key is stored on users' devices, so it
 // doesn't change.
 private const val PERMISSION_ASKED_KEY = "library_audio_permission_asked"
 
@@ -130,7 +130,7 @@ internal fun musicSelection(sdk: Int): String = buildList {
 }.joinToString(" AND ")
 
 // The columns that exist on every API this app runs on, then those added later. The genre is one of those: on API 29
-// it is only in MediaStore's table of genres, which isn't read, so a song's genre there is its tags' (ADR-024, Genre).
+// it is only in MediaStore's table of genres, which isn't read, so a song's genre there is its tags'.
 private val BaseColumns = listOf(
     AudioColumns._ID,
     AudioColumns.VOLUME_NAME,
@@ -233,7 +233,7 @@ private fun Cursor.long(column: String): Long? =
     getColumnIndex(column).takeIf { it >= 0 && !isNull(it) }?.let(::getLong)
 
 internal fun toLibraryError(error: Throwable, report: NonFatalReport): LibraryError? = when (error) {
-    // The permission went away: the user's choice, so it isn't reported (ADR-030).
+    // The permission went away: the user's choice, so it isn't reported.
     is SecurityException -> LibraryError.Storage(StorageError.Unavailable)
 
     // MediaStore's database failed, or it didn't answer.

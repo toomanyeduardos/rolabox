@@ -9,8 +9,8 @@ import androidx.compose.ui.platform.LocalContext
 
 /**
  * A change that couldn't be saved says so, once, in a toast, and then calls [onShow]: the value on the
- * row stays what it was, and a failed action is never silent (ADR-007). A toast is the system's and is
- * drawn over the device, as for a song that can't play (ADR-018).
+ * row stays what it was, and a failed action is never silent. A toast is the system's and is
+ * drawn over the device, as for a song that can't play.
  */
 @Composable
 internal fun SaveFailureToast(saveFailed: Boolean, onShow: () -> Unit) {

@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** ADR-030: what the library reports when it fails, and what it doesn't, since it's the phone's state. */
+/** What the library reports when it fails, and what it doesn't, since it's the phone's state. */
 @RunWith(RobolectricTestRunner::class)
 class LibraryErrorReportsTest {
     private val report = FakeNonFatalReport()

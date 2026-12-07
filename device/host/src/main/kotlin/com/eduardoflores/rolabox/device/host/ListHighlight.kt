@@ -10,7 +10,7 @@ import androidx.compose.runtime.setValue
 
 /**
  * The highlight of a device screen's list: the index of the row the wheel is on. It belongs to the
- * screen that remembers it, and never leaves it (ADR-018, rule 7).
+ * screen that remembers it, and never leaves it.
  */
 @Stable
 class ListHighlight internal constructor(index: Int, started: Boolean = false) {
@@ -21,9 +21,9 @@ class ListHighlight internal constructor(index: Int, started: Boolean = false) {
     private var started = started
 
     /**
-     * Puts the highlight on [index], where the list opens, such as a show's next episode (ADR-043), the first time its
-     * rows are known. Afterwards it does nothing: coming back to the list keeps the row the user left (ADR-018,
-     * rule 7).
+     * Puts the highlight on [index], where the list opens, such as a show's next episode, the first time its
+     * rows are known. Afterwards it does nothing: coming back to the list keeps the row the user
+     * left.
      */
     fun startAt(index: Int) {
         if (started) return
@@ -54,8 +54,8 @@ class ListHighlight internal constructor(index: Int, started: Boolean = false) {
     }
 
     internal companion object {
-        // Saved as the index and whether it started. A version before ADR-043 saved the index alone: that list was
-        // already shown, so it has started.
+        // Saved as the index and whether it started. A version before episode orders saved the index alone: that list
+        // was already shown, so it has started.
         val Saver = Saver<ListHighlight, Any>(
             save = { intArrayOf(it.index, if (it.started) 1 else 0) },
             restore = { saved ->

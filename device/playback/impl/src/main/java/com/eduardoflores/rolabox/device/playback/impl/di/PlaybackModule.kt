@@ -42,12 +42,12 @@ abstract class PlaybackModule {
     @Binds
     internal abstract fun bindsSessionResumption(playback: MediaPlayback): SessionResumption
 
-    /** The app coming to the front loads what was stored (ADR-045, ADR-025). */
+    /** The app coming to the front loads what was stored. */
     @Binds
     @IntoSet
     internal abstract fun bindsRestoreOnForeground(task: RestoreOnForeground): ProcessStartTask
 
-    /** Episodes download into the cache the player reads (ADR-031, Downloads). */
+    /** Episodes download into the cache the player reads. */
     @Binds
     internal abstract fun bindsItemDownloads(downloads: MediaDownloads): ItemDownloads
 
@@ -57,7 +57,7 @@ abstract class PlaybackModule {
     @Binds
     internal abstract fun bindsEpisodeNetwork(policy: EpisodeNetworkPolicy): EpisodeNetwork
 
-    /** Each start of the process makes the download manager, which resumes what a kill stopped (ADR-025). */
+    /** Each start of the process makes the download manager, which resumes what a kill stopped. */
     @Binds
     @IntoSet
     internal abstract fun bindsResumeDownloadsOnProcessStart(task: ResumeDownloadsOnProcessStart): ProcessStartTask
@@ -76,7 +76,7 @@ abstract class PlaybackServiceModule {
     @BindsOptionalOf
     internal abstract fun optionalPodcastArtworkRepository(): PodcastArtworkRepository
 
-    /** The network the service's player follows for episodes (ADR-031, rule 9). */
+    /** The network the service's player follows for episodes. */
     @Binds
     internal abstract fun bindsPhoneNetwork(network: ConnectivityPhoneNetwork): PhoneNetwork
 

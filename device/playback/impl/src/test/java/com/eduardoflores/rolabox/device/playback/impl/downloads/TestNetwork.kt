@@ -10,7 +10,7 @@ import org.robolectric.shadows.ShadowNetworkInfo
 
 /**
  * The phone's network on Robolectric, which has one that isn't validated unless told. Media3's downloads wait for a
- * validated network, and Mobile Data looks at whether it is metered (ADR-031).
+ * validated network, and Mobile Data looks at whether it is metered.
  */
 internal object TestNetwork {
     /** An unmetered, validated network: Wi-Fi. */

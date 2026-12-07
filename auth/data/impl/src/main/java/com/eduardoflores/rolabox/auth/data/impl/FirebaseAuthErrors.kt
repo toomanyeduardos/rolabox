@@ -14,7 +14,7 @@ private const val USER_DISABLED = "ERROR_USER_DISABLED"
 private const val INVALID_EMAIL = "ERROR_INVALID_EMAIL"
 
 /**
- * Names the Firebase Auth exceptions that become errors (ADR-007). Returns null for anything else,
+ * Names the Firebase Auth exceptions that become errors. Returns null for anything else,
  * which the caller rethrows.
  */
 internal fun Throwable.asAuthError(): AuthError? = when (this) {

@@ -8,9 +8,9 @@ import org.w3c.dom.Document
 import org.w3c.dom.Element
 
 /**
- * ADR-034 rule 1: plain HTTP is allowed by default, for podcast hosts, and forbidden for the domains of every service
- * Rolabox talks to, with their subdomains. [SERVICE_DOMAINS] is ADR-034's table: a new service is added there, in
- * the config, and here, in one change (rule 2).
+ * ADR-007 rule 16: plain HTTP is allowed by default, for podcast hosts, and forbidden for the domains of every service
+ * Rolabox talks to, with their subdomains. [SERVICE_DOMAINS] is ADR-007's table: a new service is added there, in
+ * the config, and here, in one change (rule 17).
  */
 class NetworkSecurityConfigTest {
     @Test
@@ -103,7 +103,7 @@ class NetworkSecurityConfigTest {
         const val MANIFEST = "src/main/AndroidManifest.xml"
         const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
 
-        /** ADR-034's table of service domains. */
+        /** ADR-007's table of service domains. */
         val SERVICE_DOMAINS = setOf(
             "googleapis.com",
             "google.com",

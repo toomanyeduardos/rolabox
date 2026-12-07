@@ -214,7 +214,7 @@ class TagParserTest {
         assertTrue("Read $read bytes", read < 1_000)
     }
 
-    // ADR-024, Reading the tags: an iTunes Store purchase's audio is FairPlay's `drms`, which Android can't play.
+    // An iTunes Store purchase's audio is FairPlay's `drms`, which Android can't play.
     @Test
     fun anMp4WithFairPlayAudio_isProtected_andItsTagsAreStillRead() {
         val protected = FixtureContent.M4a(Tags(title = "Bought"), AacStream(fairPlay = true)).bytes()
@@ -440,7 +440,7 @@ class TagParserTest {
         }
     }
 
-    // Genres (ADR-024, Genre)
+    // Genres
 
     private fun genresOf(name: String) = parse(fixture(broken, name))!!.genres
 

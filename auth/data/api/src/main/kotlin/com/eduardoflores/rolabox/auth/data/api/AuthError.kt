@@ -1,7 +1,7 @@
 package com.eduardoflores.rolabox.auth.data.api
 
 /**
- * Signing in, signing up or deleting the account failed (ADR-007). After the UI step (ADR-009), errors of the UI step
+ * Signing in, signing up or deleting the account failed. After the UI step, errors of the UI step
  * itself, such as the user closing the account picker, are handled by the screen.
  */
 sealed interface AuthError {
@@ -25,13 +25,13 @@ sealed interface AuthError {
 
     /**
      * The backend refused to delete the account because the user didn't sign in recently enough. Re-authenticating,
-     * then retrying, works (ADR-037).
+     * then retrying, works.
      */
     data object RequiresRecentLogin : AuthError
 
     /**
      * Sign-out: the phone's saved sign-in state (Credential Manager's) couldn't be cleared, so the user wasn't signed
-     * out (ADR-009, rule 6). Retrying may work.
+     * out. Retrying may work.
      */
     data object CredentialStateNotCleared : AuthError
 
@@ -40,7 +40,7 @@ sealed interface AuthError {
 
     /**
      * The backend answered with an auth error we don't have a case for. It's a named Firebase
-     * response, not a bug: anything that isn't one still crashes (ADR-007).
+     * response, not a bug: anything that isn't one still crashes.
      */
     data object Unknown : AuthError
 }

@@ -1,7 +1,7 @@
 package com.eduardoflores.rolabox.common.crashreporting.impl
 
 /**
- * What Crashlytics records for a non-fatal error (ADR-030 rule 5): the kind as its message, and the stack trace of the
+ * What Crashlytics records for a non-fatal error: the kind as its message, and the stack trace of the
  * exception that caused it, copied. The cause itself isn't attached, so its message and its own causes, which can hold
  * the uid, a path or a song's name, never leave the phone.
  */

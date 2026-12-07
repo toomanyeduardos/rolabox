@@ -31,10 +31,10 @@ import kotlinx.coroutines.launch
 
 /**
  * A show opened from search (frame 32): its whole [feed], and the show as the library has it, [inLibrary], when it
- * does, with Follow Off, since one with Follow On opens the library's own screen (ADR-031, Search).
+ * does, with Follow Off, since one with Follow On opens the library's own screen.
  *
  * Its episodes are listed in [order]: the library's, with the user's choice, when the library has the show, else the
- * one the feed asks for (ADR-043). [listed] is that order, as indices into the feed's episodes, and
+ * one the feed asks for. [listed] is that order, as indices into the feed's episodes, and
  * [startingEpisode] the position in it of the episode the list opens on, or `null` to open on its first row.
  */
 internal data class FoundShowContent(val feed: ShowFeed, val inLibrary: ShowInLibrary?) {
@@ -59,14 +59,14 @@ internal sealed interface FoundEpisodeTarget {
 }
 
 /**
- * What a show opened from search shows (frame 32): Follow, then every episode of its feed, in its order (ADR-021,
- * ADR-043).
+ * What a show opened from search shows (frame 32): Follow, then every episode of its feed, in its
+ * order.
  * [FoundShowViewModelImpl] implements it.
  */
 internal abstract class FoundShowViewModel : ViewModel() {
     abstract val uiState: StateFlow<ListUiState<FoundShowContent>>
 
-    /** Follow couldn't be changed. The row keeps its value, and the screen says so once (ADR-007). */
+    /** Follow couldn't be changed. The row keeps its value, and the screen says so once. */
     abstract val followFailed: StateFlow<Boolean>
 
     /**
@@ -112,7 +112,7 @@ internal class FoundShowViewModelImpl @AssistedInject constructor(
         viewModelScope.launch {
             val followed = content.inLibrary?.show?.takeIf { it.isFollowed }
             // On always adds the feed, whether or not the library has the show: one there with Follow Off has only
-            // what was played of it, and following lists the rest (ADR-031, Search). Off is the switch alone.
+            // what was played of it, and following lists the rest. Off is the switch alone.
             val changed = if (followed == null) {
                 podcastsRepository.follow(content.feed)
             } else {

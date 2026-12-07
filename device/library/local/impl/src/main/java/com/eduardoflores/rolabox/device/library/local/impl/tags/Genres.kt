@@ -42,7 +42,7 @@ private val ID3V1_GENRES = listOf(
 internal fun id3v1Genre(number: Int): String? = ID3V1_GENRES.getOrNull(number)
 
 /**
- * The genres a genre text holds, in its order and each once (ADR-024, Genre). Only the standard forms hold several:
+ * The genres a genre text holds, in its order and each once. Only the standard forms hold several:
  * ID3v2.4's values separated by nulls, and ID3v2.3's references, `(17)` or `(17)(13)`, with `(RX)` and `(CR)` for
  * Remix and Cover, and maybe a name after them. A bare number is ID3v1's too. Any other text is one genre, so
  * "Rock; Pop" and "R&B/Soul" aren't split. A number that names no genre is none.

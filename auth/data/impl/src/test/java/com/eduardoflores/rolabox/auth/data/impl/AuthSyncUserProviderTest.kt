@@ -16,7 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-// ADR-008 rule 6: the part of "offline mode makes no Firebase requests" that auth answers for sync.
+// ADR-003 rule 6: the part of "offline mode makes no Firebase requests" that auth answers for sync.
 class AuthSyncUserProviderTest {
     private val authRepository = FakeAuthRepository()
     private val userDataRepository = FakeUserDataRepository()

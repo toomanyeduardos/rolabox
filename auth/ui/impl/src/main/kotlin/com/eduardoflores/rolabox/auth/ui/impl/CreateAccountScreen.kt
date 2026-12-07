@@ -32,8 +32,8 @@ import com.eduardoflores.rolabox.common.designsystem.component.TextAction
 import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxTheme
 
 /**
- * Connects [CreateAccountScreen] to its ViewModel, which the entry creates (ADR-021). The exits are reported to
- * `:app` (ADR-012).
+ * Connects [CreateAccountScreen] to its ViewModel, which the entry creates. The exits are reported to
+ * `:app`.
  */
 @Composable
 internal fun CreateAccountRoute(

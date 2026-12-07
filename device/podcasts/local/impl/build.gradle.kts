@@ -12,11 +12,11 @@ android {
 dependencies {
     implementation(project(":device:podcasts:api"))
     implementation(project(":device:podcasts:local:api"))
-    // ArtworkImage, the pixels the artwork files are read as (ADR-031, rule 12).
+    // ArtworkImage, the pixels the artwork files are read as.
     implementation(project(":device:library:api"))
     implementation(project(":common:storage:api"))
     implementation(project(":common:util"))
-    // The follows are synced, and resolved with LastWriteWins as they are applied (ADR-011, rule 3).
+    // The follows are synced, and resolved with LastWriteWins as they are applied.
     implementation(project(":common:sync:api"))
 
     testImplementation(project(":device:podcasts:testing"))
@@ -24,7 +24,7 @@ dependencies {
     testImplementation(project(":common:sync:testing"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    // The database runs on the JVM, in memory and from its exported schemas (ADR-031).
+    // The database runs on the JVM, in memory and from its exported schemas.
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
 }

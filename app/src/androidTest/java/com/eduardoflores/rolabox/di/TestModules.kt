@@ -48,7 +48,7 @@ import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 
 // These replace production Hilt modules, so they need the :impl modules, and :app is the only module that
-// may depend on those (ADR-020). The fakes they bind live in each part's :testing module.
+// may depend on those. The fakes they bind live in each part's :testing module.
 //
 // AuthUseCasesModule isn't replaced: the real use cases, and what auth tells sync, run on the fake repositories.
 
@@ -74,7 +74,7 @@ object TestDispatchersModule {
 }
 
 // The device's tests check what the wheel asks of playback, and set what playback reports. The real player
-// plays in real time, and is tested in :device:playback:impl, on the JVM and on a device (ADR-023).
+// plays in real time, and is tested in :device:playback:impl, on the JVM and on a device.
 @Module
 @TestInstallIn(components = [SingletonComponent::class], replaces = [PlaybackModule::class])
 abstract class TestPlaybackModule {
@@ -84,7 +84,7 @@ abstract class TestPlaybackModule {
     @Binds
     abstract fun bindsPlaybackController(fake: FakePlayback): PlaybackController
 
-    // The downloads and the network of episodes, which the podcasts' rows and Episode screen read (ADR-031).
+    // The downloads and the network of episodes, which the podcasts' rows and Episode screen read.
     @Binds
     abstract fun bindsItemDownloads(fake: FakeItemDownloads): ItemDownloads
 
@@ -104,7 +104,7 @@ object TestLibraryModule {
         songs = TestLibrary.songs
     }
 
-    // No song of the tests' library has a cover, so Now Playing shows the placeholder (ADR-026).
+    // No song of the tests' library has a cover, so Now Playing shows the placeholder.
     @Provides
     fun providesArtworkRepository(fake: FakeArtworkRepository): ArtworkRepository = fake
 }
@@ -123,7 +123,7 @@ abstract class TestPodcastsModule {
     @Binds
     abstract fun bindsPodcastDirectory(fake: FakePodcastDirectory): PodcastDirectory
 
-    // No episode of the tests has artwork, so Now Playing shows the placeholder, and nothing is downloaded (ADR-031).
+    // No episode of the tests has artwork, so Now Playing shows the placeholder, and nothing is downloaded.
     @Binds
     abstract fun bindsPodcastArtworkRepository(fake: FakePodcastArtworkRepository): PodcastArtworkRepository
 }

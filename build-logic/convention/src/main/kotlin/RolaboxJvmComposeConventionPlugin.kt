@@ -5,7 +5,7 @@ import org.gradle.kotlin.dsl.dependencies
 
 /**
  * For the JVM `:api` of a part with screens whose contract carries something composable, such as the
- * row of a settings section (ADR-020). It adds the Compose compiler and the runtime's JVM variant,
+ * row of a settings section (ADR-001). It adds the Compose compiler and the runtime's JVM variant,
  * and nothing of Android's.
  */
 class RolaboxJvmComposeConventionPlugin : Plugin<Project> {

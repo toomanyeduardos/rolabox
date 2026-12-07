@@ -6,7 +6,7 @@ import com.eduardoflores.rolabox.device.podcasts.api.DirectoryId
 import com.eduardoflores.rolabox.device.podcasts.api.EpisodeOrderChoice
 import com.eduardoflores.rolabox.device.podcasts.api.SyncedEpisodeOrders
 
-// The user's choices of episode order as stored, and as sync speaks them (ADR-043).
+// The user's choices of episode order as stored, and as sync speaks them.
 
 /** The choice a stored name is, or `null` for none, or a name this version doesn't know. */
 internal fun episodeOrderChoiceOf(name: String?): EpisodeOrderChoice? =

@@ -68,7 +68,7 @@ class AppNavigatorTest {
         assertEquals(listOf<NavKey>(DeviceKey), navigator.currentBackStack.toList())
     }
 
-    // The generic exit (ADR-020): a full screen the device asked for goes on top of it, and back leaves it.
+    // The generic exit: a full screen the device asked for goes on top of it, and back leaves it.
     @Test
     fun aFullScreenOpenedFromTheDevice_isPushedOverItAndPoppedBack() {
         val navigator = navigator(NavigationFlow.Main)

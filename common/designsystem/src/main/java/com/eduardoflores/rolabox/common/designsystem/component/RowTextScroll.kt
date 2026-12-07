@@ -17,7 +17,7 @@ private const val NANOS_PER_MILLI = 1_000_000f
 private const val MILLIS_PER_SECOND = 1_000f
 
 /**
- * Scrolls a row's text that is [overflow] px wider than its row (ADR-018, rule 14): it rests at its
+ * Scrolls a row's text that is [overflow] px wider than its row: it rests at its
  * start, moves at [pxPerSecond] until its end meets the row's end, rests there, jumps back to its
  * start, and goes around again until it is cancelled. [onOffset] gets how far the text is moved, 0 at
  * its start. A text that fits doesn't move, and nothing is reported for it.

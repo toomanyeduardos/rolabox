@@ -29,14 +29,14 @@ class FirestoreErrorsTest {
             .forEach { assertEquals(it.name, RemoteError.Unavailable, firestoreException(it).asRemoteError()) }
     }
 
-    // ADR-007: anything not named is a bug, and is rethrown.
+    // anything not named is a bug, and is rethrown.
     @Test
     fun otherCodesAndExceptions_areNotConverted() {
         assertNull(firestoreException(Code.INTERNAL).asRemoteError())
         assertNull(IllegalStateException().asRemoteError())
     }
 
-    // ADR-030: a rejected request is a bug or a setup mistake, and is reported with its code.
+    // a rejected request is a bug or a setup mistake, and is reported with its code.
     @Test
     fun rejected_isReportedWithItsCode() {
         val report = FakeNonFatalReport()

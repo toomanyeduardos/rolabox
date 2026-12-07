@@ -13,7 +13,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 
-/** Asking for the audio permission, which needs an Activity (ADR-009). The library only checks the result. */
+/** Asking for the audio permission, which needs an Activity. The library only checks the result. */
 internal class AudioPermissionStep(
     private val activity: Activity?,
     private val launcher: ActivityResultLauncher<String>,

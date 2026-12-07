@@ -19,12 +19,11 @@ import kotlinx.coroutines.tasks.await
 
 /**
  * A collection of the user's documents, `users/{uid}/[collection]/{showKey}`, one per show, named by its directory id,
- * each a value synced with last-write-wins as a whole: the follows (ADR-031) and the choices of episode order
- * (ADR-043). [read] is a document's value, or `null` when it isn't there or has fields this version can't read, and
- * [write] the document of a value. Sync never deletes a document: only deleting the account does, every one
- * (ADR-037).
+ * each a value synced with last-write-wins as a whole: the follows and the choices of episode order.
+ * [read] is a document's value, or `null` when it isn't there or has fields this version can't read, and
+ * [write] the document of a value. Sync never deletes a document: only deleting the account does, every one.
  *
- * Firestore is created on the first call, never before, so no-account mode never creates it (ADR-008, rule 8).
+ * Firestore is created on the first call, never before, so no-account mode never creates it.
  */
 internal class ShowDocuments<T>(
     private val firestore: Lazy<FirebaseFirestore>,
@@ -64,7 +63,7 @@ internal class ShowDocuments<T>(
     }
 
     // Listed from the server, so offline fails here and deletes nothing. Each batch waits for the server too:
-    // offline, Firestore would queue it and never fail it, which would read as done (ADR-037, rule 4).
+    // offline, Firestore would queue it and never fail it, which would read as done.
     suspend fun delete(userId: String): Either<RemoteError, Unit> = catchNamed({ it.asLoggedRemoteError(report) }) {
         val db = firestore.get()
         val documents = db.collection(USERS).document(userId).collection(collection)

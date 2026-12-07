@@ -4,7 +4,7 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 
 /**
- * What a module needs to declare Navigation 3 keys and entries (ADR-012): the runtime, and
+ * What a module needs to declare Navigation 3 keys and entries (ADR-004): the runtime, and
  * kotlinx-serialization for the `@Serializable` keys. `:app` adds the UI on top.
  */
 class RolaboxNavigationConventionPlugin : Plugin<Project> {

@@ -33,8 +33,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Episode downloads with Media3's real `DownloadManager`, into a real cache, from [FakeEpisodeServer] on the loopback
- * (ADR-031, Downloads). There is no service on the JVM, so starting it resumes the manager, as the service does.
+ * Episode downloads with Media3's real `DownloadManager`, into a real cache, from [FakeEpisodeServer] on the loopback.
+ * There is no service on the JVM, so starting it resumes the manager, as the service does.
  */
 @RunWith(RobolectricTestRunner::class)
 @OptIn(UnstableApi::class)

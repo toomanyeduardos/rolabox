@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.psi.KtNamedFunction
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 
 /**
- * ADR-016 rule 10: a preview is in the file that creates what it shows, so no file holds previews alone.
+ * ADR-004 rule 19: a preview is in the file that creates what it shows, so no file holds previews alone.
  *
  * It reports a file named `*Previews.kt`, and each preview in a file that creates no screen or component.
  * A preview is a function with an annotation whose name starts with `Preview` (`@Preview`,
@@ -32,7 +32,7 @@ class PreviewOutsideItsFile(config: Config) :
             report(
                 Finding(
                     Entity.atPackageOrFirstDecl(file),
-                    "ADR-016 rule 10: `${file.name}` is a file of previews. Move each preview into the file " +
+                    "ADR-004 rule 19: `${file.name}` is a file of previews. Move each preview into the file " +
                         "that creates the screen or component it shows, and delete this file.",
                 ),
             )
@@ -44,7 +44,7 @@ class PreviewOutsideItsFile(config: Config) :
             report(
                 Finding(
                     Entity.atName(preview),
-                    "ADR-016 rule 10: `${preview.name}` is in a file that creates no screen or component. " +
+                    "ADR-004 rule 19: `${preview.name}` is in a file that creates no screen or component. " +
                         "Move it into the file of the composable it shows.",
                 ),
             )

@@ -52,7 +52,7 @@ import org.robolectric.RobolectricTestRunner
 private const val BLUE = 0xFF0000FF.toInt()
 
 /**
- * The real player's item while its cover arrives (ADR-027): the notification and the lock screen load it again through
+ * The real player's item while its cover arrives: the notification and the lock screen load it again through
  * a new artwork URI, and the music doesn't stop.
  */
 @RunWith(RobolectricTestRunner::class)

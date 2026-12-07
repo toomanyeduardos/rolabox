@@ -3,8 +3,8 @@ package com.eduardoflores.rolabox.device.podcasts.network.api
 import arrow.core.Either
 
 /**
- * Whether the publisher's server gives an episode's audio, asked before an episode from search is offered for play
- * (ADR-031, Search). It goes to the publisher, not to Apple's directory, and nothing is sent but the request itself.
+ * Whether the publisher's server gives an episode's audio, asked before an episode from search is offered for play.
+ * It goes to the publisher, not to Apple's directory, and nothing is sent but the request itself.
  */
 interface AudioNetworkDataSource {
     /**
@@ -15,7 +15,7 @@ interface AudioNetworkDataSource {
     suspend fun check(url: String): Either<AudioNetworkError, Unit>
 }
 
-/** Why the audio isn't known to be there (ADR-007). */
+/** Why the audio isn't known to be there. */
 sealed interface AudioNetworkError {
     /** No network, a connection that failed, or a timeout. */
     data object Unreachable : AudioNetworkError

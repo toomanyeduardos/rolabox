@@ -35,29 +35,29 @@ import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxType
 
 // Google's Sign in with Google button specs (developers.google.com/identity/branding-guidelines). The
 // button doesn't use the app's theme: it takes Google's Light or Dark theme, whichever matches the app.
-// These are Google's brand, not Rolabox's, so they stay here instead of in the design system (ADR-015 rule 6).
+// These are Google's brand, not Rolabox's, so they stay here instead of in the design system.
 private const val DISABLED_ALPHA = 0.38f
 
 // Google's spec for Android: 40 high, 12 before the "G", a 20 "G", 10 after it, 12 after the label,
 // which is Google Sans Medium 14/20 (the design system's brandButtonLabel).
 private val GoogleButtonHeight = 40.dp
 
-@Suppress("ForbiddenMethodCall") // ADR-015 rule 6: Google's brand colors.
+@Suppress("ForbiddenMethodCall") // ADR-004 rule 6: Google's brand colors.
 private val GoogleLightFill = Color(0xFFFFFFFF)
 
-@Suppress("ForbiddenMethodCall") // ADR-015 rule 6: Google's brand colors.
+@Suppress("ForbiddenMethodCall") // ADR-004 rule 6: Google's brand colors.
 private val GoogleLightStroke = Color(0xFF747775)
 
-@Suppress("ForbiddenMethodCall") // ADR-015 rule 6: Google's brand colors.
+@Suppress("ForbiddenMethodCall") // ADR-004 rule 6: Google's brand colors.
 private val GoogleLightText = Color(0xFF1F1F1F)
 
-@Suppress("ForbiddenMethodCall") // ADR-015 rule 6: Google's brand colors.
+@Suppress("ForbiddenMethodCall") // ADR-004 rule 6: Google's brand colors.
 private val GoogleDarkFill = Color(0xFF131314)
 
-@Suppress("ForbiddenMethodCall") // ADR-015 rule 6: Google's brand colors.
+@Suppress("ForbiddenMethodCall") // ADR-004 rule 6: Google's brand colors.
 private val GoogleDarkStroke = Color(0xFF8E918F)
 
-@Suppress("ForbiddenMethodCall") // ADR-015 rule 6: Google's brand colors.
+@Suppress("ForbiddenMethodCall") // ADR-004 rule 6: Google's brand colors.
 private val GoogleDarkText = Color(0xFFE3E3E3)
 
 /**
@@ -67,7 +67,7 @@ private val GoogleDarkText = Color(0xFFE3E3E3)
  *
  * Google's rules allow one way to make the button bigger: scaling all of it, in proportion. So at a
  * larger font scale the "G", the gaps and the height grow by the same factor as the label, and the
- * label stays on one line. Google's rules come before ADR-017 rule 5 (ADR-000 rule 5), which would
+ * label stays on one line. Google's rules come before ADR-004 rule 24 (ADR-000 rule 5), which would
  * wrap it.
  */
 @Composable
@@ -78,7 +78,7 @@ internal fun GoogleButton(onClick: () -> Unit, modifier: Modifier = Modifier, en
     val text = if (dark) GoogleDarkText else GoogleLightText
     val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
 
-    @Suppress("ForbiddenMethodCall") // ADR-015 rule 6: Google's spec makes the button a pill.
+    @Suppress("ForbiddenMethodCall") // ADR-004 rule 6: Google's spec makes the button a pill.
     val shape = RoundedCornerShape(percent = 50)
     Row(
         modifier = modifier
@@ -104,7 +104,7 @@ internal fun GoogleButton(onClick: () -> Unit, modifier: Modifier = Modifier, en
             style = RolaboxType.styles.brandButtonLabel,
             // Google's spec sets this color, not the theme.
             color = text,
-            // ADR-000 rule 5 over ADR-017 rule 5: Google's spec has a one-line label, so it doesn't wrap.
+            // ADR-000 rule 5 over ADR-004 rule 24: Google's spec has a one-line label, so it doesn't wrap.
             maxLines = 1,
         )
     }

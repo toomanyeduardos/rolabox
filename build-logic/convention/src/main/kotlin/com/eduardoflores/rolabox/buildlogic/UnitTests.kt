@@ -4,7 +4,7 @@ import org.gradle.api.Project
 
 private const val UNIT_TEST_TASK = "unitTest"
 
-/** The debug unit tests. There are no product flavors (ADR-008), so this is the same in every module. */
+/** The debug unit tests. There are no product flavors (ADR-003), so this is the same in every module. */
 internal const val DEFAULT_ANDROID_UNIT_TEST_TASK = "testDebugUnitTest"
 
 /**

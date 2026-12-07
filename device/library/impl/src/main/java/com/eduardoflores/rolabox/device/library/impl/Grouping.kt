@@ -43,7 +43,7 @@ internal data class SongDraft(
 )
 
 /**
- * The grouping rules (ADR-024, Grouping), over the whole library since what an album is depends on all its songs. The
+ * The grouping rules, over the whole library since what an album is depends on all its songs. The
  * writes are in the order of [drafts]. The result depends only on the songs, so a rescan of the same songs changes
  * nothing, and a key that stays keeps its id.
  */
@@ -85,7 +85,7 @@ internal fun groupSongs(drafts: List<SongDraft>): List<SongWrite> {
 
 private data class Placed(val draft: SongDraft, val artist: ArtistGroup, val album: AlbumGroup)
 
-/** Lower case and single spaces, which is all that makes two names one (ADR-024, Grouping). Blank is no name. */
+/** Lower case and single spaces, which is all that makes two names one. Blank is no name. */
 private fun normalized(name: String?): String? = name?.let(::cleaned)?.lowercase(Locale.ROOT)?.ifEmpty { null }
 
 private fun cleaned(name: String): String = name.trim().replace(WHITESPACE, " ")

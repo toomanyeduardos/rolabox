@@ -12,12 +12,12 @@ android {
     }
 }
 
-// Provides Firestore once, and turns its exceptions into RemoteError, for every :network:impl (ADR-033).
+// Provides Firestore once, and turns its exceptions into RemoteError, for every :network:impl.
 dependencies {
     // RemoteError is in the public signature of the conversion. Its users declare :common:sync:api themselves.
     implementation(project(":common:sync:api"))
     implementation(project(":common:util"))
-    // Firestore is a dependency of :network:impl modules and this one only (ADR-033, rule 3).
+    // Firestore is a dependency of :network:impl modules and this one only.
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.firestore)
     testImplementation(project(":common:testing"))

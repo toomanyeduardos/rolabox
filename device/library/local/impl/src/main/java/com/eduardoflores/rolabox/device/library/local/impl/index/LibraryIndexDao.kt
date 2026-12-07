@@ -15,18 +15,18 @@ import kotlinx.coroutines.flow.Flow
 private const val SONG_COLUMNS =
     "s.id, s.albumId, s.artistId, s.title, s.trackNumber, s.durationMillis, s.uri, s.discNumber, s.isProtected"
 
-// A title without a leading "The", as the artists' sortName and the fast-scroll letter (ADR-024): "The Wall" is with
+// A title without a leading "The", as the artists' sortName and the fast-scroll letter: "The Wall" is with
 // the W's. A title of only "The" sorts by that. LIKE ignores the case of ASCII letters.
 private const val SONG_SORT_TITLE = "CASE WHEN s.title LIKE 'the %' THEN substr(s.title, 5) ELSE s.title END"
 private const val ALBUM_SORT_TITLE = "CASE WHEN a.title LIKE 'the %' THEN substr(a.title, 5) ELSE a.title END"
 
-// A missing value sorts last, as a value of its own (ADR-024). The id settles what is otherwise equal.
+// A missing value sorts last, as a value of its own. The id settles what is otherwise equal.
 private const val BY_TITLE = "ORDER BY s.title IS NULL, $SONG_SORT_TITLE COLLATE NOCASE, s.id"
 private const val BY_ALBUM_TITLE = "ORDER BY a.title IS NULL, $ALBUM_SORT_TITLE COLLATE NOCASE, a.id"
 private const val BY_YEAR = "ORDER BY year IS NULL, year, title IS NULL, title COLLATE NOCASE, id"
 
 // The id of the song whose cover stands for album `a`: the first, in track order, whose tags have a picture, or else
-// the first song (ADR-026). A duplicate comes last, and an album always has a song, since one without is deleted.
+// the first song. A duplicate comes last, and an album always has a song, since one without is deleted.
 internal const val ARTWORK_SONG_OF_ALBUM = "(SELECT s.id FROM songs s WHERE s.albumId = a.id " +
     "ORDER BY s.hasEmbeddedPicture IS NOT 1, s.isDuplicate, s.discNumber IS NULL, s.discNumber, " +
     "s.trackNumber IS NULL, s.trackNumber, s.title IS NULL, s.title COLLATE NOCASE, s.id LIMIT 1)"
@@ -78,7 +78,7 @@ internal interface LibraryIndexDao {
     @Query("SELECT $SONG_COLUMNS FROM songs s WHERE s.albumId = :albumId AND s.isDuplicate = 0 $BY_DISC_AND_TRACK")
     fun observeSongsByAlbum(albumId: Long): Flow<List<SongRow>>
 
-    // Unknown Genre, the one with no name, sorts last (ADR-024, Genre).
+    // Unknown Genre, the one with no name, sorts last.
     @Query("SELECT * FROM genres ORDER BY name IS NULL, name COLLATE NOCASE, id")
     fun observeGenres(): Flow<List<GenreEntity>>
 

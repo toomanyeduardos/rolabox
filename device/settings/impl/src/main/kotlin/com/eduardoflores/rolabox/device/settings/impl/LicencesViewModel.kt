@@ -18,12 +18,12 @@ internal sealed interface LicencesUiState<out T> {
 
     data class Loaded<T>(val value: T) : LicencesUiState<T>
 
-    /** The list can't be read, or has no such library, and the screen says so (ADR-018). */
+    /** The list can't be read, or has no such library, and the screen says so. */
     data object Unavailable : LicencesUiState<Nothing>
 }
 
 /**
- * What Open-Source Licences shows: the libraries the app ships, by name (ADR-021). [LicencesViewModelImpl] implements
+ * What Open-Source Licences shows: the libraries the app ships, by name. [LicencesViewModelImpl] implements
  * it.
  */
 internal abstract class LicencesViewModel : ViewModel() {
@@ -37,7 +37,7 @@ internal class LicencesViewModelImpl @Inject constructor(licences: Licences) : L
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), LicencesUiState.Loading)
 }
 
-/** What a library's licence shows (ADR-021). [LicenceViewModelImpl] implements it. */
+/** What a library's licence shows. [LicenceViewModelImpl] implements it. */
 internal abstract class LicenceViewModel : ViewModel() {
     abstract val uiState: StateFlow<LicencesUiState<Licence>>
 }

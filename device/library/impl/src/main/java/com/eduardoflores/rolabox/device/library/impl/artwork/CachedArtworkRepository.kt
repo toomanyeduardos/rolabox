@@ -32,8 +32,8 @@ import kotlinx.coroutines.sync.withLock
 internal const val CACHED_ARTWORK = 4
 
 /**
- * The covers, through the index, which knows where each song's file is, the system's thumbnail of it (ADR-026), and
- * the record of its album's downloaded cover (ADR-027). What is on the phone always wins: each load asks for the
+ * The covers, through the index, which knows where each song's file is, the system's thumbnail of it, and
+ * the record of its album's downloaded cover. What is on the phone always wins: each load asks for the
  * thumbnail first, and one that finds it records the album as on the phone, deleting a downloaded file.
  *
  * The last few are kept in memory, each for one version of its file and of its album's record, so a file that
@@ -61,7 +61,7 @@ internal class CachedArtworkRepository @Inject constructor(
     override fun observeArtwork(ref: ArtworkRef): Flow<Either<LibraryError, ArtworkImage?>> =
         artworkOf(ref, wantIt = true)
 
-    // What is shown is observed, so an album observed with no cover is the one downloaded next (ADR-027, The work).
+    // What is shown is observed, so an album observed with no cover is the one downloaded next.
     private fun artworkOf(ref: ArtworkRef, wantIt: Boolean): Flow<Either<LibraryError, ArtworkImage?>> = flow {
         val (file, album) = either {
             val file = index.getSongFile(ref.song).bind() ?: return@either null
@@ -117,7 +117,7 @@ internal class CachedArtworkRepository @Inject constructor(
         return image
     }
 
-    // A cover on the phone replaces a downloaded one, also when it appears later (ADR-027, rule 1).
+    // A cover on the phone replaces a downloaded one, also when it appears later.
     private suspend fun Raise<LibraryError>.recordOnPhone(key: String, record: ArtworkRecord?) {
         if (record == ArtworkRecord.OnPhone) return
         if (record is ArtworkRecord.Found) albums.deleteCover(record.fileName).bind()
@@ -130,7 +130,7 @@ internal class CachedArtworkRepository @Inject constructor(
             ?: null.also { albums.setRecord(key, ArtworkRecord.Pending).bind() }
 
     // This song has no cover of its own, which doesn't mean its album has none: another of its songs can. Only when the
-    // song that stands for the album has none either is the album queued again (ADR-027, When).
+    // song that stands for the album has none either is the album queued again.
     private suspend fun Raise<LibraryError>.checkStillOnPhone(file: SongFile, album: ArtworkAlbum) {
         val albumHasOne = album.artworkSongUri != file.uri && artwork.loadArtwork(album.artworkSongUri).bind() != null
         if (!albumHasOne) albums.setRecord(album.key, ArtworkRecord.Pending).bind()
@@ -138,7 +138,7 @@ internal class CachedArtworkRepository @Inject constructor(
 
     /**
      * Makes [album] the one downloaded next, when it is queued, or has no record yet and no cover on the phone: it is
-     * queued then. An album found, on the phone, or not found and waiting its turn is left as it is (ADR-027, rule 5).
+     * queued then. An album found, on the phone, or not found and waiting its turn is left as it is.
      * The work is enqueued only while downloading is allowed, and a request in flight isn't cancelled.
      */
     private suspend fun Raise<LibraryError>.want(file: SongFile, album: ArtworkAlbum, record: ArtworkRecord?) {

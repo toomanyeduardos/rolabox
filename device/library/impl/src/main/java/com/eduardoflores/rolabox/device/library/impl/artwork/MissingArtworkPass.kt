@@ -10,7 +10,7 @@ import java.time.Clock
 import javax.inject.Inject
 
 /**
- * The pass after a scan (ADR-027, When): each album with no record, that the source can be asked for, is looked at
+ * The pass after a scan: each album with no record, that the source can be asked for, is looked at
  * once, through the thumbnail of the song that stands for it, one song per album. One with a cover is on the phone,
  * and one without is queued.
  */

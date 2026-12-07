@@ -15,9 +15,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /**
- * The account section of the device's settings (ADR-020): the Account row, which leaves the display
- * for a full screen of auth's own area (ADR-018, rule 11). Signed out, which includes using the app
- * without an account (ADR-008), it opens Sign in. Signed in, it opens Sign out, where the user
+ * The account section of the device's settings: the Account row, which leaves the display
+ * for a full screen of auth's own area. Signed out, which includes using the app
+ * without an account, it opens Sign in. Signed in, it opens Sign out, where the user
  * confirms leaving.
  */
 internal class AccountSettingsSection @Inject constructor(private val authRepository: AuthRepository) :

@@ -67,11 +67,11 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /**
- * The real player (ADR-023): a real [ExoPlayer] with Media3's fake clock, playing MP3s of library/02's fixtures,
+ * The real player: a real [ExoPlayer] with Media3's fake clock, playing MP3s of library/02's fixtures,
  * behind [MediaPlayback]. The coroutines, the ticks and the holds run on the test's clock, and the player plays on
  * its own, so a test lets the player play with [playTo] and then lets a [Tick] read it.
  */
-// One test for each behavior of ADR-023 the engine has, and the helpers that drive the player.
+// One test for each behavior of ADR-006 the engine has, and the helpers that drive the player.
 @Suppress("LargeClass")
 @RunWith(RobolectricTestRunner::class)
 @OptIn(UnstableApi::class)

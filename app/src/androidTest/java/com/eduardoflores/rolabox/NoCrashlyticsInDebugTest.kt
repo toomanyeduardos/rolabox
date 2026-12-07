@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * ADR-030 rule 7: a debug build doesn't start Crashlytics, so it saves no crash for a release build to send later.
+ * ADR-002 rule 35: a debug build doesn't start Crashlytics, so it saves no crash for a release build to send later.
  * Firebase creates only the products whose registrars its discovery service lists, and instrumented tests run on
  * the debug build.
  */

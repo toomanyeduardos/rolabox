@@ -62,7 +62,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** What is stored as the real player plays, and what a new process makes of it (ADR-023). */
+/** What is stored as the real player plays, and what a new process makes of it. */
 @RunWith(RobolectricTestRunner::class)
 @OptIn(UnstableApi::class)
 class ResumeWhereYouLeftOffTest {
@@ -284,7 +284,7 @@ class ResumeWhereYouLeftOffTest {
         assertTrue(runCatching { resumed.get() }.exceptionOrNull()?.cause is UnsupportedOperationException)
     }
 
-    // ADR-028, rule 9: a shuffled queue's order and what shuffled it are stored, and the point's index is into it.
+    // ADR-006, rule 41: a shuffled queue's order and what shuffled it are stored, and the point's index is into it.
     @Test
     fun aShuffledPlay_storesItsOrder_andThePointsIndexIsIntoIt() = scope.runTest {
         userData.setShuffle(Shuffle.SONGS)
@@ -307,7 +307,7 @@ class ResumeWhereYouLeftOffTest {
         assertNull(local.order)
     }
 
-    // ADR-028: the order is written when it changes, and not every few seconds as the point is.
+    // the order is written when it changes, and not every few seconds as the point is.
     @Test
     fun theOrder_isNotWrittenWhileItPlays() = scope.runTest {
         userData.setShuffle(Shuffle.SONGS)
@@ -361,7 +361,7 @@ class ResumeWhereYouLeftOffTest {
         assertTrue(playback.isShuffled.first())
     }
 
-    // ADR-028: the settings are read as they are, so Shuffle Off brings the list's order back, at the stored song.
+    // the settings are read as they are, so Shuffle Off brings the list's order back, at the stored song.
     @Test
     fun aStoredShuffledQueue_withShuffleOff_comesBackInTheListsOrder() = scope.runTest {
         local.point = point(song = 3, index = 1, position = 4.seconds)
@@ -391,7 +391,7 @@ class ResumeWhereYouLeftOffTest {
         assertEquals(4.seconds, playback.position.first())
     }
 
-    // ADR-028: a song that is gone leaves the stored order, and the song now at its place loads.
+    // a song that is gone leaves the stored order, and the song now at its place loads.
     @Test
     fun aStoredSongThatIsGone_leavesTheOrder_andTheOneAtItsPlaceLoads() = scope.runTest {
         userData.setShuffle(Shuffle.SONGS)

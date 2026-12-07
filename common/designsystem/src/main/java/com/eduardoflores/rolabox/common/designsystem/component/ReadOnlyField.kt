@@ -22,7 +22,7 @@ private val ReadOnlyShape = RoundedCornerShape(12.dp)
 
 /**
  * A labelled value that can't be edited, such as the address a link was sent to. It's outlined, not
- * recessed. A value that doesn't fit on one line wraps, so it can be read in full (ADR-017).
+ * recessed. A value that doesn't fit on one line wraps, so it can be read in full.
  *
  * The label and the value are one node for accessibility services, so they are read together.
  */

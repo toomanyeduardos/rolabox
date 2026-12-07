@@ -2,7 +2,7 @@ package com.eduardoflores.rolabox.device.library.local.api
 
 import com.eduardoflores.rolabox.device.library.api.SongId
 
-/** Where a field's value came from, strongest first (ADR-024, Metadata). */
+/** Where a field's value came from, strongest first. */
 enum class FieldSource { Tags, MediaStore, Folder, FileName, Unknown }
 
 /** A field's value and its source. [value] is null exactly when [source] is [FieldSource.Unknown]. */
@@ -51,7 +51,7 @@ data class AudioFileChanges(val changed: List<AudioFile>, val presentIds: Set<Lo
 /**
  * What a file's tags say. A value they don't have is null, and [genres] is empty when they have none.
  * [hasEmbeddedPicture] is null when the format isn't one the parser reads, so nobody knows. [isProtected] is an MP4
- * whose audio is FairPlay's, which Android can't play (ADR-024, Reading the tags).
+ * whose audio is FairPlay's, which Android can't play.
  */
 data class FileTags(
     val title: String? = null,
@@ -85,7 +85,7 @@ data class SongMetadata(
 /**
  * An artist as the index finds it: by [key], which keeps its id across rescans. [sortName] is what the list sorts by,
  * and is null only for the unknown artist. [isVarious] is the row of Various Artists, whose [name] is null too: the
- * screens give both names (ADR-024, Grouping).
+ * screens give both names.
  */
 data class ArtistGroup(
     val key: String,
@@ -96,7 +96,7 @@ data class ArtistGroup(
 
 /**
  * A genre as the index finds it: by [key], which keeps its id across rescans. [name] is null only for the genre of
- * songs with none, which the screens call Unknown Genre (ADR-024, Genre).
+ * songs with none, which the screens call Unknown Genre.
  */
 data class GenreGroup(val key: String, val name: String?)
 

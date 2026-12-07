@@ -28,8 +28,8 @@ import androidx.compose.ui.unit.dp
 import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxTheme
 
 /**
- * The label of a [DeviceList] row, on one line, ending in an ellipsis when it doesn't fit (ADR-017,
- * rule 12). The highlighted row scrolls it instead, or wraps it where the system's animations are off.
+ * The label of a [DeviceList] row, on one line, ending in an ellipsis when it doesn't fit.
+ * The highlighted row scrolls it instead, or wraps it where the system's animations are off.
  */
 @Composable
 internal fun RowLabel(

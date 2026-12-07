@@ -23,7 +23,7 @@ class CleartextUrlOutsidePodcastsTest {
         )
 
         assertEquals(listOf(2, 3, 4, 5), findings.map { it.entity.location.source.line })
-        assertTrue(findings.all { it.message.startsWith("ADR-034 rule 3:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-007 rule 18:") })
     }
 
     @Test

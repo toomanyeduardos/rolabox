@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * Offline mode is already off for a signed-in user (ADR-008, rule 7), so signing out leaves the user
+ * Offline mode is already off for a signed-in user, so signing out leaves the user
  * signed out and not offline: the next start is Sign in, not Home.
  */
 @HiltViewModel

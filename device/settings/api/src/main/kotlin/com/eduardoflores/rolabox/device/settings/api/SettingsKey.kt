@@ -3,7 +3,7 @@ package com.eduardoflores.rolabox.device.settings.api
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
-// The keys of the settings screens on the screen stack inside the display (ADR-018, rule 11). They
+// The keys of the settings screens on the screen stack inside the display. They
 // are device screens: only a contributed section's row leaves the display.
 
 /** The settings list. */
@@ -15,7 +15,7 @@ data object SettingsKey : NavKey
 data object MainMenuSettingsKey : NavKey
 
 /**
- * The podcasts' settings: Use Mobile Data (ADR-031, frame 35). The Episode screen opens it too, from an episode that
+ * The podcasts' settings: Use Mobile Data. The Episode screen opens it too, from an episode that
  * needs Wi-Fi (frame 36).
  */
 @Serializable

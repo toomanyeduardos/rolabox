@@ -15,7 +15,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// A missing or doubled contribution doesn't fail the build (ADR-020), so the slots are tested here
+// A missing or doubled contribution doesn't fail the build, so the slots are tested here
 // with fake sections, and the real graph in :app.
 class SettingsSectionsTest {
     @Test
@@ -39,11 +39,11 @@ class SettingsSectionsTest {
         val error = assertThrows(IllegalStateException::class.java) { arrangeSections(sections) }
 
         assertTrue(error.message, error.message!!.contains("Account"))
-        assertTrue(error.message, error.message!!.contains("ADR-020 rule 16"))
+        assertTrue(error.message, error.message!!.contains("ADR-001 rule 16"))
     }
 
     // The settings screens are in the display, and only a section's own screens are full screens
-    // (ADR-018, rule 11, and ADR-020, rule 17). A key with no entry throws.
+    // (ADR-005, rule 11, and ADR-001, rule 17). A key with no entry throws.
     @Test
     fun screenStackEntries_areTheSettingsScreens() {
         val settingsEntries = SettingsEntriesImpl(setOf(FakeSection(SettingsSlot.Account)))

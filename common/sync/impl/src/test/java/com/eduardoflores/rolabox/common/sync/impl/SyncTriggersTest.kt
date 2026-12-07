@@ -18,7 +18,7 @@ import org.junit.Test
 
 class SyncTriggersTest {
     // What a SyncUserProvider emits: the user to sync for, or null for nobody. Auth decides it, from
-    // the auth state and the offline-mode choice, and tests that in :auth:data:impl (ADR-020, rule 18).
+    // the auth state and the offline-mode choice, and tests that in :auth:data:impl.
     private val syncUser = MutableStateFlow<String?>(null)
     private val localChanges = MutableSharedFlow<Unit>()
     private val foreground = MutableSharedFlow<Unit>()
@@ -108,7 +108,7 @@ class SyncTriggersTest {
         assertEquals(2, requests.size)
     }
 
-    // What signing out and choosing offline mode are to sync (ADR-008 rule 6).
+    // What signing out and choosing offline mode are to sync (ADR-003 rule 6).
     @Test
     fun noLongerAnyoneToSyncFor_stopsRequests() = runTest {
         syncUser.value = ALICE
@@ -135,7 +135,7 @@ class SyncTriggersTest {
         assertEquals(1, requests.size)
     }
 
-    // ADR-037: while a user's data is deleted, sync has nobody to request work for, and nothing is
+    // while a user's data is deleted, sync has nobody to request work for, and nothing is
     // observed. It comes back when the pause is lifted.
     @Test
     fun pausedForTheUser_requestsNothing_untilResumed() = runTest {

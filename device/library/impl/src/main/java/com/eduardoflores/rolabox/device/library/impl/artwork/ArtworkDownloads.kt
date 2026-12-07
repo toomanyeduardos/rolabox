@@ -25,7 +25,7 @@ internal interface ArtworkDownloadScheduler {
 }
 
 /**
- * Starts the download when a scan ends (ADR-027, When): the pass looks at the albums with no record, and the work is
+ * Starts the download when a scan ends: the pass looks at the albums with no record, and the work is
  * enqueued when one is due. While downloading isn't allowed, nothing is looked at, and the work is cancelled.
  */
 @Singleton
@@ -49,7 +49,7 @@ internal class ArtworkDownloads @Inject constructor(
                     when {
                         !allowed -> scheduler.cancel()
 
-                        // A pass that fails loses nothing: the next scan's pass looks again (ADR-007, rule 7).
+                        // A pass that fails loses nothing: the next scan's pass looks again.
                         scanned -> pass.run().onRight { due -> if (due) scheduler.enqueue() }
                     }
                 }

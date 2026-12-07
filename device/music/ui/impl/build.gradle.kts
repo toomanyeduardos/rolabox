@@ -10,10 +10,10 @@ android {
 dependencies {
     implementation(project(":device:music:ui:api"))
     implementation(project(":device:host"))
-    // The data of the screens (ADR-020: a part with screens reaches data through a data part's :api).
+    // The data of the screens (a part with screens reaches data through a data part's :api).
     implementation(project(":device:library:api"))
 
-    // Asking for the audio permission needs an Activity (ADR-009).
+    // Asking for the audio permission needs an Activity.
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.runtime.compose)

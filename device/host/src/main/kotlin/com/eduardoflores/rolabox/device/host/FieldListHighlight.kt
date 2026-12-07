@@ -5,7 +5,7 @@ import com.eduardoflores.rolabox.common.designsystem.component.DeviceListEntry
 import com.eduardoflores.rolabox.common.designsystem.component.isSelectable
 
 /*
- * The highlight of a list with a field (ADR-032, rule 5). The field is the list's first row, so in the screen's
+ * The highlight of a list with a field. The field is the list's first row, so in the screen's
  * ListHighlight it is index 0, and the list's rows follow it from index 1. The wheel reaches the field like any
  * row, and skips the rows that can't be selected, such as section labels.
  */
@@ -33,7 +33,7 @@ fun ListHighlight.highlightField() {
 }
 
 /**
- * MENU for a screen with a field (ADR-032, rule 5): on a row it highlights the field, and on the field it is the
+ * MENU for a screen with a field: on a row it highlights the field, and on the field it is the
  * host's, and goes back one screen. A screen with a field calls this in place of [HandleMenu].
  */
 @Composable

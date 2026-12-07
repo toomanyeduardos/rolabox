@@ -12,7 +12,7 @@ import java.util.concurrent.atomic.AtomicLong
 
 /**
  * An HTTP server on the loopback that serves [bytes] as an episode's enclosure, with range requests, as a podcast's
- * host does. It is the JDK's own server: OkHttp's MockWebServer belongs to `:network:impl` modules (ADR-027, rule 7).
+ * host does. It is the JDK's own server: OkHttp's MockWebServer belongs to `:network:impl` modules.
  *
  * [missing] answers 404. [offline] refuses every request as a lost connection does, and [stallAfter] sends that many
  * bytes of the next answer and then waits, until [release] or [dropConnections]. The answers after it aren't stalled.

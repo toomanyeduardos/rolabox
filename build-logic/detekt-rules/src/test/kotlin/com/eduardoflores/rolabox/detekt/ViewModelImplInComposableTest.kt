@@ -21,7 +21,7 @@ class ViewModelImplInComposableTest {
         )
 
         assertEquals(1, findings.size)
-        assertTrue(findings.single().message.startsWith("ADR-021 rule 2:"))
+        assertTrue(findings.single().message.startsWith("ADR-001 rule 43:"))
         assertEquals(2, findings.single().entity.location.source.line)
     }
 

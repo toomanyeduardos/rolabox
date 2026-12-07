@@ -17,9 +17,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /**
- * The foreground service of type `dataSync` that holds the process while an episode downloads (ADR-031, Downloads),
+ * The foreground service of type `dataSync` that holds the process while an episode downloads,
  * with the manager of [MediaDownloads]. Its notification shows the progress where notifications are allowed, and
- * `POST_NOTIFICATIONS` is never asked for (ADR-023, rule 8). It has no `Scheduler`: starting a foreground service from
+ * `POST_NOTIFICATIONS` is never asked for. It has no `Scheduler`: starting a foreground service from
  * the background is restricted from Android 12, so a download stopped by a kill goes on at the next start of the app.
  */
 @OptIn(UnstableApi::class)

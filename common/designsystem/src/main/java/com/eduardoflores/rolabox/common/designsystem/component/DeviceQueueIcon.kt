@@ -25,7 +25,7 @@ import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxMetal
 import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxTheme
 import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxType
 
-/** How the queue plays, which Now Playing shows after its place in the queue (ADR-028). Off shows nothing. */
+/** How the queue plays, which Now Playing shows after its place in the queue. Off shows nothing. */
 enum class DeviceQueueIcon { Shuffle, Repeat, RepeatOne }
 
 /** The height of the icons, in dp so they stay the same at every font scale: they are symbols, not text. */

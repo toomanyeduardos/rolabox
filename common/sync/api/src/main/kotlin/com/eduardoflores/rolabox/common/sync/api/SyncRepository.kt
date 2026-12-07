@@ -3,12 +3,12 @@ package com.eduardoflores.rolabox.common.sync.api
 import arrow.core.Either
 
 /**
- * Keeps the user's synced data in step with the cloud (ADR-011). Local storage stays the source of
+ * Keeps the user's synced data in step with the cloud. Local storage stays the source of
  * truth: sync runs in the background, and nothing waits on it. While the user is signed out, or has
- * chosen offline mode, it does nothing, and makes no Firebase requests (ADR-008).
+ * chosen offline mode, it does nothing, and makes no Firebase requests.
  *
- * It also deletes the synced data in the cloud when an account is deleted (ADR-037). Only
- * `DeleteAccountUseCase` calls [deleteRemoteData] (ADR-037, rule 2).
+ * It also deletes the synced data in the cloud when an account is deleted. Only
+ * `DeleteAccountUseCase` calls [deleteRemoteData].
  */
 interface SyncRepository {
     /**

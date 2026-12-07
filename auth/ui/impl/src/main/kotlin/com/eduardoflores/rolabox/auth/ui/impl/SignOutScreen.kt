@@ -20,8 +20,8 @@ import com.eduardoflores.rolabox.common.designsystem.component.UnderlinedLink
 import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxTheme
 
 /**
- * Connects [SignOutScreen] to its ViewModel, which the entry creates (ADR-021). The exits are
- * reported to `:app` (ADR-012).
+ * Connects [SignOutScreen] to its ViewModel, which the entry creates. The exits are
+ * reported to `:app`.
  */
 @Composable
 internal fun SignOutRoute(
@@ -60,7 +60,7 @@ internal fun SignOutScreen(
         onBack = onCancelClick,
         title = stringResource(R.string.account_sign_out_title),
         subtitle = stringResource(R.string.account_sign_out_subtitle),
-        // Deleting the account is the screen's quiet way out: it opens a screen of its own that confirms it (ADR-037).
+        // Deleting the account is the screen's quiet way out: it opens a screen of its own that confirms it.
         footer = {
             UnderlinedLink(
                 text = stringResource(R.string.account_sign_out_delete_account),

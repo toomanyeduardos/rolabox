@@ -18,8 +18,8 @@ import kotlinx.coroutines.flow.stateIn
 internal data class OwnerTitle(val name: String?)
 
 /**
- * What an owner's screen shows (frame 24): its shows A to Z, as the repository sorts them, even when it has one
- * (ADR-021). [OwnerViewModelImpl] implements it.
+ * What an owner's screen shows (frame 24): its shows A to Z, as the repository sorts them, even when it has one.
+ * [OwnerViewModelImpl] implements it.
  */
 internal abstract class OwnerViewModel : ViewModel() {
     abstract val uiState: StateFlow<ListUiState<List<Show>>>

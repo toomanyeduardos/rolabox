@@ -13,7 +13,7 @@ private const val HTTPS = "https"
 
 /**
  * Opens an `http://` enclosure on the default port as `https://` first, and as given only when that fails: the
- * connection or the TLS handshake fails, or the answer isn't a success (ADR-034, rule 4). Many podcast hosts serve
+ * connection or the TLS handshake fails, or the answer isn't a success. Many podcast hosts serve
  * HTTPS but kept an old URL in the feed. A thread interrupted while opening, a load that was cancelled, isn't retried.
  *
  * It wraps the episodes' HTTP, so the download and the stream both go through it. Only the first request is upgraded:

@@ -28,12 +28,11 @@ import kotlin.enums.EnumEntries
 import kotlinx.coroutines.tasks.await
 
 /**
- * Stores the preferences in `users/{uid}/settings/preferences` (ADR-011), one map per field:
+ * Stores the preferences in `users/{uid}/settings/preferences`, one map per field:
  * `{ value: <enum name>, updatedAt: <timestamp> }`. The field names and values are checked by
  * `firebase/firestore.rules`, so they change only together with the rules.
  *
- * Firestore is created on the first sync, never before, so no-account mode never creates it (ADR-008
- * rule 8).
+ * Firestore is created on the first sync, never before, so no-account mode never creates it.
  */
 internal class FirestorePreferencesNetworkDataSource @Inject constructor(
     private val firestore: Lazy<FirebaseFirestore>,
@@ -105,7 +104,7 @@ private val ClickerField = RemoteField("clicker", Clicker.entries, Clicker.ON)
 private val ShuffleField = RemoteField("shuffle", Shuffle.entries, Shuffle.OFF)
 private val RepeatField = RemoteField("repeat", Repeat.entries, Repeat.OFF)
 
-// Each row is a field of its own (ADR-011, rule 9). The names are written out, not derived from the
+// Each row is a field of its own. The names are written out, not derived from the
 // enum, since the rules check them and renaming a row in code must never move its field.
 private val MainMenuRowFields = MainMenuRow.entries.associateWith { row ->
     val name = when (row) {

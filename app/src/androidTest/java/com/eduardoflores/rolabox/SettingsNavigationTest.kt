@@ -29,12 +29,12 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The round trip through Settings (ADR-018, rule 11): the main menu's Settings row pushes the settings
+ * The round trip through Settings (ADR-005, rule 11): the main menu's Settings row pushes the settings
  * list in the display, and its Account row leaves the display for a full screen on the app stack through
  * the generic exit. Back from there, the screen's own or the system's, returns to the device on the
  * settings list, and MENU goes back to the main menu, each with its highlight as it was (rule 7). The
  * stack is the saveable one the app uses, so recreating the activity restores it as it does after the
- * process is killed (ADR-012).
+ * process is killed.
  */
 @HiltAndroidTest
 class SettingsNavigationTest {
@@ -87,7 +87,7 @@ class SettingsNavigationTest {
     fun mainMenuToSettingsToAccount_backAndMenu_restoreEachHighlight() {
         openAccount()
 
-        // A full screen, so back is the app stack's (ADR-018, rule 9), and it stays in the app.
+        // A full screen, so back is the app stack's, and it stays in the app.
         Espresso.pressBack()
 
         assertDeviceIsShownOn("Account")

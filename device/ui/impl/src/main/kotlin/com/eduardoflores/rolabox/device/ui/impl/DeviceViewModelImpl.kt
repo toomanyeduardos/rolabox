@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Observes the playback state and acts on it, and owns none of it (ADR-018, rule 10). The ends of the
+ * Observes the playback state and acts on it, and owns none of it. The ends of the
  * queue and nothing being loaded are the controller's to handle, so the buttons only ask.
  */
 @HiltViewModel
@@ -33,8 +33,7 @@ internal class DeviceViewModelImpl @Inject constructor(
     private val playbackController: PlaybackController,
     userDataRepository: UserDataRepository,
 ) : DeviceViewModel() {
-    // User data that can't be read leaves the defaults below: the device still works, so nothing is told (ADR-007,
-    // rule 7).
+    // User data that can't be read leaves the defaults below: the device still works, so nothing is told.
     private val userData = userDataRepository.observeUserData().map { it.getOrNull() }
 
     override val hasLoadedSong: StateFlow<Boolean> = playbackState.currentItem

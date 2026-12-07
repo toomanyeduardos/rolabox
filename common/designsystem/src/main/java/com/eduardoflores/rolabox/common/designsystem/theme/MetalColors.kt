@@ -49,7 +49,7 @@ data class MetalColors(
     val onError: Color = Color.White,
     /**
      * The fill of an action that destroys the user's data, and its label. The same on both finishes: [error] is light
-     * on the dark one, where a white label wouldn't read on it (ADR-017).
+     * on the dark one, where a white label wouldn't read on it.
      */
     val destructive: Color = Color(0xFFB3261E),
     val onDestructive: Color = Color.White,

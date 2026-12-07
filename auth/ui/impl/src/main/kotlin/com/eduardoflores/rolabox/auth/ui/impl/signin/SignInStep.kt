@@ -12,12 +12,12 @@ import com.eduardoflores.rolabox.auth.ui.impl.signin.google.GoogleSignInStep
 
 /**
  * A provider's account picker is due. A screen's ViewModel asks for it in its UI state, with the
- * configuration it injected, since this package injects nothing (ADR-014, rule 5).
+ * configuration it injected, since this package injects nothing.
  */
 internal data class SignInRequest(val provider: SignInProvider, val config: SignInConfig)
 
 /**
- * What the UI step of a sign-in provider produced (ADR-009). Only [Credential] goes on, to the
+ * What the UI step of a sign-in provider produced. Only [Credential] goes on, to the
  * sign-in use case. The rest are outcomes of the step itself, which are not `AuthError`s.
  */
 internal sealed interface SignInStepResult {
@@ -33,7 +33,7 @@ internal sealed interface SignInStepResult {
     data object Failed : SignInStepResult
 }
 
-/** Shows a provider's account picker, which needs an `Activity` (ADR-009). One per provider. */
+/** Shows a provider's account picker, which needs an `Activity`. One per provider. */
 internal fun interface SignInStep {
     suspend fun request(): SignInStepResult
 }

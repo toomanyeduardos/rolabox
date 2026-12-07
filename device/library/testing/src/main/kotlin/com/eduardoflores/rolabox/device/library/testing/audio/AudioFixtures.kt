@@ -4,7 +4,7 @@ import com.eduardoflores.rolabox.device.library.testing.audio.FixtureContent.M4a
 import com.eduardoflores.rolabox.device.library.testing.audio.FixtureContent.Mp3
 
 /**
- * The library's audio fixtures (ADR-024): generated MP3 and M4A files of silence, with clean and
+ * The library's audio fixtures: generated MP3 and M4A files of silence, with clean and
  * broken tags. Every artist, album and title is made up.
  *
  * - [clean]: full tags, laid out as `Artist/Album/NN - Title.ext`, with an album on two discs.

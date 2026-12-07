@@ -23,7 +23,7 @@ internal data class ResetPasswordUiState(
 }
 
 /**
- * What the Reset password screen shows, and what the user does on it (ADR-021).
+ * What the Reset password screen shows, and what the user does on it.
  * [ResetPasswordViewModelImpl] implements it.
  */
 internal abstract class ResetPasswordViewModel : ViewModel() {

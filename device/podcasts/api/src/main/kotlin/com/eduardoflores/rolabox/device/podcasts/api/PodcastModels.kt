@@ -4,22 +4,22 @@ import java.time.Instant
 import kotlin.time.Duration
 
 /**
- * An owner is the grouping key of its shows, their owner's name ignoring case and whitespace (ADR-031, The database).
+ * An owner is the grouping key of its shows, their owner's name ignoring case and whitespace.
  * The key of shows with no owner is empty.
  */
 @JvmInline
 value class OwnerId(val value: String)
 
-/** The podcasts database's own id of a show (ADR-031). */
+/** The podcasts database's own id of a show. */
 @JvmInline
 value class ShowId(val value: Long)
 
-/** The podcasts database's own id of an episode (ADR-031). */
+/** The podcasts database's own id of an episode. */
 @JvmInline
 value class EpisodeId(val value: Long)
 
 /**
- * A show's identity in the directory: its `collectionId` as `itunes-<id>` (ADR-031, The directory). It names the
+ * A show's identity in the directory: its `collectionId` as `itunes-<id>`. It names the
  * show across phones, which the database's [ShowId] doesn't.
  */
 @JvmInline
@@ -29,16 +29,16 @@ value class DirectoryId(val value: String) {
     }
 }
 
-/** An owner of shows. [name] is `null` for the shows with no owner, whose words are the screens' (ADR-031). */
+/** An owner of shows. [name] is `null` for the shows with no owner, whose words are the screens'. */
 data class Owner(val id: OwnerId, val name: String?)
 
 /**
  * A show of the library. [ownerName] is the show's own spelling of its owner, or `null` when it has none. [isFollowed]
- * is its Follow switch, Off for a show added by playing one of its episodes (ADR-031). No model holds an image or an
+ * is its Follow switch, Off for a show added by playing one of its episodes. No model holds an image or an
  * image URL: artwork comes from the podcasts' artwork repository.
  *
  * [episodeOrder] is the order its episodes are listed in: the user's choice, else the one its feed asks for, which is
- * [feedEpisodeOrder] (ADR-043).
+ * [feedEpisodeOrder].
  */
 data class Show(
     val id: ShowId,
@@ -51,7 +51,7 @@ data class Show(
     val feedEpisodeOrder: EpisodeOrder = EpisodeOrder.Newest,
 )
 
-/** The order of a show's episodes (ADR-043). In both, the episodes with no date are last. */
+/** The order of a show's episodes. In both, the episodes with no date are last. */
 enum class EpisodeOrder {
     /** Newest first, for a show whose latest episode matters most. */
     Newest,
@@ -60,17 +60,17 @@ enum class EpisodeOrder {
     Oldest,
 }
 
-/** What a feed's `itunes:type` says a show is (ADR-043). */
+/** What a feed's `itunes:type` says a show is. */
 enum class ShowKind {
     Episodic,
     Serial,
 }
 
-/** The order a show's feed asks for: [EpisodeOrder.Oldest] for a serial show, else [EpisodeOrder.Newest] (ADR-043). */
+/** The order a show's feed asks for: [EpisodeOrder.Oldest] for a serial show, else [EpisodeOrder.Newest]. */
 val ShowKind?.episodeOrder: EpisodeOrder
     get() = if (this == ShowKind.Serial) EpisodeOrder.Oldest else EpisodeOrder.Newest
 
-/** Where the user is in an episode (ADR-031, Played, partly played and unplayed). */
+/** Where the user is in an episode. */
 enum class PlayedState {
     /** Never started: a full dot. */
     Unplayed,
@@ -82,7 +82,7 @@ enum class PlayedState {
     Played,
 }
 
-/** Whether an episode's audio is on the phone (ADR-031, Downloads). Failed reads as [NotDownloaded]. */
+/** Whether an episode's audio is on the phone. Failed reads as [NotDownloaded]. */
 sealed interface DownloadState {
     data object NotDownloaded : DownloadState
 
@@ -112,7 +112,7 @@ data class Episode(
 )
 
 /**
- * A show as the directory answers it (ADR-031, The directory). [creator] is the directory's `artistName`, which is
+ * A show as the directory answers it. [creator] is the directory's `artistName`, which is
  * the show's owner until its feed is read. A show with no feed URL isn't one, since it can't be played.
  */
 data class DirectoryShow(val directoryId: DirectoryId, val title: String, val creator: String?, val feedUrl: String)
@@ -133,11 +133,11 @@ data class DirectoryEpisode(
     val audioType: String? = null,
 )
 
-/** An episode a search found, with the show it is of, which playing it from search adds with it (ADR-031). */
+/** An episode a search found, with the show it is of, which playing it from search adds with it. */
 data class FoundEpisode(val show: DirectoryShow, val episode: DirectoryEpisode)
 
 /**
- * The directory's answer to a search (ADR-031, The directory): Shows, matching by name or creator, then Episodes,
+ * The directory's answer to a search: Shows, matching by name or creator, then Episodes,
  * matching by title or description, each in the directory's order. Both are empty when nothing matches.
  */
 data class DirectoryResults(val shows: List<DirectoryShow>, val episodes: List<FoundEpisode>) {
@@ -152,7 +152,7 @@ data class DirectoryResults(val shows: List<DirectoryShow>, val episodes: List<F
  * A show opened from search, as its feed has it (frame 32). [show] is the one opened, with the feed URL the feed moved
  * to, if it did. [ownerName] is the feed's owner, else the directory's creator, else `null`. [episodes] are every
  * episode of the feed with audio, newest first, and those with no date last: a screen lists them in the order in
- * effect (ADR-043). [kind] is the feed's `itunes:type`, or `null` when it says none.
+ * effect. [kind] is the feed's `itunes:type`, or `null` when it says none.
  */
 data class ShowFeed(
     val show: DirectoryShow,
@@ -162,7 +162,7 @@ data class ShowFeed(
 )
 
 /**
- * A show opened from search that is in the library (ADR-031, Search): the library's [show], with its Follow switch, and
+ * A show opened from search that is in the library: the library's [show], with its Follow switch, and
  * for each episode of the feed, in the feed's order, the library's episode, or `null` when the library hasn't it.
  */
 data class ShowInLibrary(val show: Show, val episodes: List<Episode?>)

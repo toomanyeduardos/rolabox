@@ -22,7 +22,7 @@ class DeviceComponentOutsideDesignSystemTest {
         )
 
         assertEquals(listOf(1, 5), findings.map { it.entity.location.source.line })
-        assertTrue(findings.all { it.message.startsWith("ADR-018 rule 12:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-005 rule 12:") })
     }
 
     @Test

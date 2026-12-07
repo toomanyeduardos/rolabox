@@ -9,7 +9,7 @@ import com.eduardoflores.rolabox.device.library.local.api.SongMetadata
 import com.eduardoflores.rolabox.device.library.local.api.Sourced
 
 /**
- * Pass 1: each field takes the best value that doesn't need the file opened (ADR-024, rule 7). When a file has no
+ * Pass 1: each field takes the best value that doesn't need the file opened. When a file has no
  * tag, MediaStore makes its title the file's name and its album the folder's. Those are the weaker sources wearing
  * its name, so they count as nothing here, and the folder and the name are read by their own rules.
  */
@@ -50,7 +50,7 @@ private fun <T : Any> firstOf(vararg candidates: Pair<T?, FieldSource>): Sourced
 
 /**
  * What a read of the tags makes of [this] song's values: a tag replaces any other source, and a missing tag leaves
- * what's there. Duration is a property of the audio, so MediaStore's stays over the parser's (rule 7).
+ * what's there. Duration is a property of the audio, so MediaStore's stays over the parser's.
  */
 internal fun SongMetadata.withTags(tags: FileTags) = SongMetadata(
     title = title.orTag(tags.title),

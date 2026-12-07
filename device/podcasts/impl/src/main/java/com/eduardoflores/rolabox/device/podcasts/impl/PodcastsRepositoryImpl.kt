@@ -36,7 +36,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformWhile
 
-/** The podcasts as the database holds them (ADR-031, rule 4), with each episode's download from playback. */
+/** The podcasts as the database holds them, with each episode's download from playback. */
 @Suppress("TooManyFunctions") // One for each function of the repository.
 internal class PodcastsRepositoryImpl @Inject constructor(
     private val local: PodcastsLocalDataSource,
@@ -66,7 +66,7 @@ internal class PodcastsRepositoryImpl @Inject constructor(
                 list.mapNotNull { record ->
                     val episode = record.toEpisode(downloaded[record.id])
                     // Follow Off, and an episode that left its feed, list only what has a download, done or in
-                    // progress (ADR-031, The database).
+                    // progress.
                     val listedWithoutDownload = found.isFollowed && record.leftFeedAt == null
                     episode.takeIf { listedWithoutDownload || it.download != DownloadState.NotDownloaded }
                 }
@@ -86,11 +86,11 @@ internal class PodcastsRepositoryImpl @Inject constructor(
 
     override suspend fun setFollowed(showId: ShowId, followed: Boolean): Either<PodcastError, Unit> =
         local.setFollow(showId, followed, clock.instant()).onRight {
-            // Turning Follow On reads the show's feed at once, so its new episodes show (ADR-031, Follow checks).
+            // Turning Follow On reads the show's feed at once, so its new episodes show.
             if (followed) local.getShow(showId).getOrNull()?.let { show -> followCheck.checkShow(show.directoryId) }
         }
 
-    // The feed's order clears the choice, so a show whose feed changes its kind follows it (ADR-043). Either is a
+    // The feed's order clears the choice, so a show whose feed changes its kind follows it. Either is a
     // choice the user made now, to sync.
     override suspend fun setEpisodeOrder(showId: ShowId, order: EpisodeOrder): Either<PodcastError, Unit> =
         local.getShow(showId).flatMap { show ->
@@ -103,12 +103,12 @@ internal class PodcastsRepositoryImpl @Inject constructor(
             local.setEpisodeOrder(showId, choice, clock.instant())
         }
 
+    // Until its feed is read, a show's owner is the directory's creator.
     override suspend fun addEpisode(
         show: DirectoryShow,
         episode: DirectoryEpisode,
         kind: ShowKind?,
     ): Either<PodcastError, EpisodeId> =
-        // Until its feed is read, a show's owner is the directory's creator (ADR-031, The directory).
         local.addEpisode(show.toWrite(owner = show.creator, kind = kind), episode.toWrite(), clock.instant())
 
     override suspend fun follow(feed: ShowFeed): Either<PodcastError, ShowId> = local.follow(

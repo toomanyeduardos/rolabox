@@ -15,7 +15,7 @@ import javax.inject.Inject
 
 /**
  * The entries of the podcasts screens. This is the one place that names their concrete ViewModels, since Hilt creates
- * a ViewModel by its class. The routes take the abstract ones (ADR-021). A ViewModel that needs the id of its key gets
+ * a ViewModel by its class. The routes take the abstract ones. A ViewModel that needs the id of its key gets
  * it here, from the key.
  */
 internal class PodcastsEntriesImpl @Inject constructor() : PodcastsEntries {
@@ -73,7 +73,7 @@ internal class PodcastsEntriesImpl @Inject constructor() : PodcastsEntries {
     }
 }
 
-/** The entries of Search and of a show and an episode opened from it (ADR-031, Search). */
+/** The entries of Search and of a show and an episode opened from it. */
 @Suppress("LongParameterList") // The exits of the three screens, as the contract names them.
 private fun EntryProviderScope<NavKey>.searchEntries(
     onShowClick: (showId: Long) -> Unit,

@@ -6,7 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** ADR-030 rule 5: a report holds its kind and the cause's stack trace, and none of the cause's text. */
+/** ADR-002 rule 33: a report holds its kind and the cause's stack trace, and none of the cause's text. */
 class ReportedErrorTest {
     private val cause = IllegalStateException(
         "users/uid-123/settings/preferences",

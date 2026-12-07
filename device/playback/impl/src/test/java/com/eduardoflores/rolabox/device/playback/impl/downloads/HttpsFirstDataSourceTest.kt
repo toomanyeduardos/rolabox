@@ -17,7 +17,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** ADR-034, rule 4, for the episodes' HTTP: [Host] answers each URL as a host would, with no network. */
+/** ADR-007, rule 19, for the episodes' HTTP: [Host] answers each URL as a host would, with no network. */
 @RunWith(RobolectricTestRunner::class)
 @OptIn(UnstableApi::class)
 class HttpsFirstDataSourceTest {

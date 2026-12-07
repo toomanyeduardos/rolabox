@@ -22,16 +22,16 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
 /**
- * A podcasts list on the display, driven by the wheel (ADR-018): turning moves the highlight, which stops at the first
+ * A podcasts list on the display, driven by the wheel: turning moves the highlight, which stops at the first
  * and last rows, and center reports the index of the highlighted row to [onCenter]. [message] is shown under the rows.
  *
- * The highlight is saved with the entry that calls this (ADR-018, rule 7), and belongs to the host's holder.
+ * The highlight is saved with the entry that calls this, and belongs to the host's holder.
  *
  * [sortedFrom] is the index of the first row of a list sorted by its labels, after the rows that come first, such as
  * Search: while it is turned fast, the first letter of the highlighted row is shown over it. `null` for a list that
  * isn't sorted by name, such as a show's episodes.
  *
- * [startIndex] is the row the list opens on, such as a show's next episode (ADR-043), `null` while its rows aren't
+ * [startIndex] is the row the list opens on, such as a show's next episode, `null` while its rows aren't
  * known. The first one given moves the highlight, once: coming back to the list keeps the row the user left.
  */
 @Composable
@@ -65,7 +65,7 @@ internal fun PodcastsWheelList(
 }
 
 /**
- * The stateless list that previews and screenshot tests call (ADR-021, rule 4). [letter] is shown over the rows while
+ * The stateless list that previews and screenshot tests call. [letter] is shown over the rows while
  * the list is turned fast, and null shows none. While it loads, Loading is shown once [loadingDelay] has passed.
  */
 @Composable
@@ -118,7 +118,7 @@ internal fun PodcastsLoading(delay: Duration = LoadingDelay) {
     if (shown) DeviceMessage(stringResource(R.string.podcasts_loading))
 }
 
-/** Why a show or an episode from search, read from its feed, can't be shown (ADR-031, Search). */
+/** Why a show or an episode from search, read from its feed, can't be shown. */
 @Composable
 internal fun FromSearchMessage(state: ListUiState<*>) {
     val (title, body) = when (state) {

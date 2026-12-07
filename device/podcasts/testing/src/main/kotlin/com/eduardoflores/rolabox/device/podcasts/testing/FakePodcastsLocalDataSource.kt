@@ -72,7 +72,7 @@ class FakePodcastsLocalDataSource @Inject constructor() :
     val showFeedUrls: Map<DirectoryId, String>
         get() = state.value.shows.associate { it.write.directoryId to it.write.feedUrl }
 
-    /** Stores a follow of a show that may not be in the library, as sync would (ADR-031, Syncing follows). */
+    /** Stores a follow of a show that may not be in the library, as sync would. */
     fun storeFollow(directoryId: DirectoryId, feedUrl: String, followed: Boolean, updatedAt: Instant) {
         state.update {
             it.copy(
@@ -122,7 +122,7 @@ class FakePodcastsLocalDataSource @Inject constructor() :
     override fun observeEpisodesByShow(showId: ShowId): Flow<Either<PodcastError, List<EpisodeRecord>>> =
         read { stored ->
             // Newest first, those with no date last, and the last added first among the same date. Oldest first is
-            // its reverse for the dated ones, and the undated ones stay last, as newest first lists them (ADR-043).
+            // its reverse for the dated ones, and the undated ones stay last, as newest first lists them.
             val newestFirst = stored.episodes.filter { it.showId == showId }
                 .sortedWith(
                     compareBy<StoredEpisode> { it.write.publishedAt == null }
@@ -162,7 +162,7 @@ class FakePodcastsLocalDataSource @Inject constructor() :
         Unit.right()
     }
 
-    /** Stores a choice of a show's order that may not be in the library, as sync would (ADR-043). */
+    /** Stores a choice of a show's order that may not be in the library, as sync would. */
     fun storeEpisodeOrder(directoryId: DirectoryId, choice: EpisodeOrderChoice, updatedAt: Instant) {
         state.update {
             it.copy(orders = it.orders + (directoryId to SyncedValue(choice, SyncTimestamp(updatedAt.toEpochMilli()))))
@@ -210,7 +210,7 @@ class FakePodcastsLocalDataSource @Inject constructor() :
         var followed = ShowId(0)
         state.update { stored ->
             val existingShow = stored.shows.firstOrNull { it.write.directoryId == show.directoryId }
-            // The feed was just read whole, so a show already there takes its kind (ADR-043).
+            // The feed was just read whole, so a show already there takes its kind.
             val storedShow = existingShow?.let { it.copy(write = it.write.copy(kind = show.kind)) }
                 ?: StoredShow(ShowId(stored.shows.size + 1L), show)
             followed = storedShow.id

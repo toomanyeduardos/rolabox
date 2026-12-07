@@ -31,7 +31,7 @@ import androidx.compose.ui.text.input.ImeAction
 import com.eduardoflores.rolabox.common.designsystem.component.DeviceTextField
 
 /**
- * Whether the device is typing into a screen's field, or is on the wheel (ADR-032). The host owns it: a screen
+ * Whether the device is typing into a screen's field, or is on the wheel. The host owns it: a screen
  * starts typing with [start], and typing ends when the keyboard goes, which only the host sees. A screen reads
  * [isTyping] to draw nothing highlighted while typing, and is told when typing ends by [TypingField].
  */
@@ -56,7 +56,7 @@ class DeviceTyping internal constructor(typing: Boolean) {
 
 /**
  * Whether the device is typing into the field of the screen that calls this, saved with its entry, so the
- * keyboard comes back after a configuration change or process death (ADR-032, rule 6). [typeWhenShown] starts
+ * keyboard comes back after a configuration change or process death. [typeWhenShown] starts
  * the screen typing, such as Search, which opens with the keyboard up.
  */
 @Composable
@@ -70,7 +70,7 @@ enum class TypingAction(internal val imeAction: ImeAction) {
 }
 
 /**
- * The field of a device screen (ADR-032): a screen places it as the `field` of its `DeviceList`, with its text
+ * The field of a device screen: a screen places it as the `field` of its `DeviceList`, with its text
  * [state], which it owns and saves, its [hint] and the [shortHint] that replaces it when it doesn't fit. The
  * host does the rest: it gives the field focus while [typing], which shows the keyboard, stops the wheel, and
  * ends typing when the keyboard goes, whatever made it go. With a hardware keyboard, Enter and Esc end it.

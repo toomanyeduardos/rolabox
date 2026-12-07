@@ -29,7 +29,7 @@ class PreviewOutsideItsFileTest {
         )
 
         assertEquals(1, findings.size)
-        assertTrue(findings.single().message.startsWith("ADR-016 rule 10:"))
+        assertTrue(findings.single().message.startsWith("ADR-004 rule 19:"))
     }
 
     @Test
@@ -58,7 +58,7 @@ class PreviewOutsideItsFileTest {
         )
 
         assertEquals(listOf(13, 17), findings.map { it.entity.location.source.line })
-        assertTrue(findings.all { it.message.startsWith("ADR-016 rule 10:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-004 rule 19:") })
     }
 
     @Test

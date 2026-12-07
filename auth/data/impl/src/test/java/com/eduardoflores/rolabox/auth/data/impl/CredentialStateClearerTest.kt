@@ -28,8 +28,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
-// ADR-009, rule 6: the session's end clears Credential Manager's saved state. ADR-007: only Credential Manager's own
-// exceptions become an error. ADR-030, rule 6: only the ones that mean something is broken are reported.
+// ADR-001, rule 64: the session's end clears Credential Manager's saved state. ADR-002: only Credential Manager's own
+// exceptions become an error. ADR-002, rule 34: only the ones that mean something is broken are reported.
 class CredentialStateClearerTest {
     private val credentialManager = FakeCredentialManager()
     private val reports = FakeNonFatalReport()

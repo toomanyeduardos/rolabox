@@ -4,7 +4,7 @@ import com.eduardoflores.rolabox.device.library.api.ArtworkImage
 import com.eduardoflores.rolabox.device.playback.api.RepeatMode
 import kotlin.time.Duration
 
-/** What the bar of Now Playing shows (ADR-018, rule 8). Scrub is a mode of the screen, not a destination. */
+/** What the bar of Now Playing shows. Scrub is a mode of the screen, not a destination. */
 internal enum class NowPlayingMode {
     /** The time of the song. */
     Time,
@@ -16,14 +16,14 @@ internal enum class NowPlayingMode {
     Volume,
 }
 
-/** Why a song was skipped, in the words the screen has for it (ADR-007, rule 8). */
+/** Why a song was skipped, in the words the screen has for it. */
 internal enum class SkipReason { Missing, Damaged, Unsupported, Protected, Unreadable, Refused, Unknown }
 
 /** The songs skipped in a run: [title] is the last one's, [others] how many came before it, [reason] why it failed. */
 internal data class SkippedSongs(val title: String?, val others: Int, val reason: SkipReason)
 
 /**
- * What the corner of an episode's Now Playing says in the time look (ADR-031, frames 28 and 37): that it is still
+ * What the corner of an episode's Now Playing says in the time look: that it is still
  * downloading, with the [Downloading.percent] downloaded, or what it waits for once it ran out of bytes.
  */
 internal sealed interface EpisodeTag {
@@ -53,12 +53,12 @@ internal sealed interface NowPlayingUiState {
      * song is. [mode] says what the bar and the corner of the screen show, and [volume] is
      * the level from 0 to 100 that the bar shows in [NowPlayingMode.Volume]. [skipped] is what was just skipped
      * to get here, which takes the cover art's place for a moment. [artwork] is the song's cover, `null` while it loads
-     * and when it has none, which the placeholder stands for (ADR-026). [shuffled] and [repeat] are how the queue
-     * plays, which icons after its place show (ADR-028). [isEpisode] is an episode, which is queued alone and never
-     * shuffled or repeated, so neither its place nor the icons are shown (ADR-031, frame 27). [downloaded] is how much
+     * and when it has none, which the placeholder stands for. [shuffled] and [repeat] are how the queue
+     * plays, which icons after its place show. [isEpisode] is an episode, which is queued alone and never
+     * shuffled or repeated, so neither its place nor the icons are shown. [downloaded] is how much
      * of an episode is on the phone, the lighter part of the bar, and `null` for a song and an episode with no
      * download. [tag] says it downloads or waits, and [downloadFailed] that its download just failed, which takes the
-     * cover art's place for a moment as a skip does (ADR-031, Errors).
+     * cover art's place for a moment as a skip does.
      */
     data class Playing(
         val title: String?,

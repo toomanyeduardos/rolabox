@@ -43,7 +43,7 @@ class FirebaseAuthErrorsTest {
         assertEquals(AuthError.InvalidCredential, error.asAuthError())
     }
 
-    // A kind of FirebaseAuthException, so it must come before the catch-all Unknown (ADR-037).
+    // A kind of FirebaseAuthException, so it must come before the catch-all Unknown.
     @Test
     fun recentLoginRequired_isRequiresRecentLogin() {
         val error = FirebaseAuthRecentLoginRequiredException("ERROR_REQUIRES_RECENT_LOGIN", "sign in again")

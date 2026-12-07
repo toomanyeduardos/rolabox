@@ -13,7 +13,7 @@ internal sealed interface ArtistsSource {
 }
 
 /**
- * What an Artists screen shows, whichever its [ArtistsSource] (ADR-021). [ArtistsViewModelImpl] implements it. It has
+ * What an Artists screen shows, whichever its [ArtistsSource]. [ArtistsViewModelImpl] implements it. It has
  * no actions: the wheel is the screen's.
  */
 internal abstract class ArtistsViewModel : ViewModel() {

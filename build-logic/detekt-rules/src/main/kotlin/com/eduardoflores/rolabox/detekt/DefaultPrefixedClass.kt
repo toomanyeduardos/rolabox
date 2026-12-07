@@ -7,7 +7,7 @@ import dev.detekt.api.Rule
 import org.jetbrains.kotlin.psi.KtClassOrObject
 
 /**
- * ADR-050 rule 1: no class or object that Rolabox declares is named `Default…`. "Default" suggests a
+ * ADR-001 rule 69: no class or object that Rolabox declares is named `Default…`. "Default" suggests a
  * fallback among several implementations, and Rolabox has one: the class that implements an
  * interface is `<Interface>Impl`, unless its name says which backend or role it is.
  *
@@ -26,7 +26,7 @@ class DefaultPrefixedClass(config: Config) :
         report(
             Finding(
                 Entity.atName(classOrObject),
-                "ADR-050 rule 1: `$name` is named Default…. Name it `${name.removePrefix("Default")}Impl`, or " +
+                "ADR-001 rule 69: `$name` is named Default…. Name it `${name.removePrefix("Default")}Impl`, or " +
                     "after the backend or role it implements.",
             ),
         )

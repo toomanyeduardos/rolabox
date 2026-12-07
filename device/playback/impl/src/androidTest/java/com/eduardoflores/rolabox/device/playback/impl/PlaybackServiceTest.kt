@@ -59,7 +59,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The service on a device (ADR-023): a `MediaController` connects to its session, as the device's playback and
+ * The service on a device: a `MediaController` connects to its session, as the device's playback and
  * the system's controls do, and what it asks for plays. An item carries its URI only in its request metadata,
  * as an item from another process does, so the session's callback is what gives the player its audio.
  *
@@ -69,7 +69,7 @@ import org.junit.runner.RunWith
  * That the service stops when the app is dismissed from recents isn't here: a test of this module has no task to
  * dismiss. That is checked by hand on a device.
  */
-// ADR-005 rule 5 lets tests replace a dispatcher. This test has nothing to replace it with: Media3 runs on the
+// ADR-001 rule 40 lets tests replace a dispatcher. This test has nothing to replace it with: Media3 runs on the
 // device's real main thread here.
 @Suppress("InjectDispatcher")
 @HiltAndroidTest

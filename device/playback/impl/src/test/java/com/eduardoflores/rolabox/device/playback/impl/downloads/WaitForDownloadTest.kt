@@ -43,7 +43,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The player waiting for the download of the episode it plays rather than fetching the same bytes (ADR-046), on the
+ * The player waiting for the download of the episode it plays rather than fetching the same bytes, on the
  * networks that matter: slow, stalled, cut off, and a seek ahead of the download. A real [ExoPlayer] or the player's
  * own data source, a real download, and [FakeEpisodeServer] on the loopback, a minute of audio in several pieces.
  */

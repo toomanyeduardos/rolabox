@@ -29,7 +29,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The podcasts as the device assembles them, with the wheel as the only input (ADR-018, ADR-031): the main menu's
+ * The podcasts as the device assembles them, with the wheel as the only input: the main menu's
  * Podcasts row opens Podcasts, an owner opens its shows, and a show its Follow and episodes, each coming back on its
  * row with MENU. The podcasts are [PodcastSamples], in [FakePodcastsRepository], which each test fills before the
  * device starts.

@@ -44,7 +44,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The device as it is assembled, with the wheel as the only input (ADR-018): from the main menu down
+ * The device as it is assembled, with the wheel as the only input: from the main menu down
  * to a list of songs and back with MENU, checking that each level comes back on the row the user left,
  * and playing a song, Now Playing and the playback buttons.
  * The library is the tests' own, so the rows are read from it and not repeated here. Playback is
@@ -317,7 +317,7 @@ class DeviceNavigationTest {
         }
     }
 
-    /** The rows the library has. A library that fails is a failed test, not an empty list (ADR-007, rule 7). */
+    /** The rows the library has. A library that fails is a failed test, not an empty list. */
     private fun <T> Flow<Either<LibraryError, List<T>>>.rows(): List<T> =
         runBlocking { first().getOrElse { error -> throw AssertionError("The library failed: $error") } }
 

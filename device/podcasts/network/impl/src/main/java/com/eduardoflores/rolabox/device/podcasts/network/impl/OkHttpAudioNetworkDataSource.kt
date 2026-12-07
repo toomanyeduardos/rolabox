@@ -23,11 +23,11 @@ private val REFUSALS = setOf(401, 403, 410)
 
 /**
  * The longest the check may take, redirects included. The screen offers nothing until it answers, so a slow server
- * gets Play after this, as if it had answered (ADR-031, Search).
+ * gets Play after this, as if it had answered.
  */
 internal val AUDIO_CHECK_TIMEOUT = 10.seconds
 
-/** The audio check over OkHttp, the podcasts' client (ADR-031, Search). Redirects are followed, with the range. */
+/** The audio check over OkHttp, the podcasts' client. Redirects are followed, with the range. */
 internal class OkHttpAudioNetworkDataSource @Inject constructor(
     @param:PodcastsClient private val client: Lazy<OkHttpClient>,
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,

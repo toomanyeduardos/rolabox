@@ -29,22 +29,22 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 
-/** How many searches' answers are kept in memory (ADR-031, The directory). */
+/** How many searches' answers are kept in memory. */
 internal const val REMEMBERED_SEARCHES = 20
 
-/** How many shows' feeds are kept in memory (ADR-042): fewer than searches, since a feed can be long. */
+/** How many shows' feeds are kept in memory: fewer than searches, since a feed can be long. */
 internal const val REMEMBERED_FEEDS = 5
 
-/** How long a feed kept in memory is used before it is read again (ADR-042), so a new episode shows up soon. */
+/** How long a feed kept in memory is used before it is read again, so a new episode shows up soon. */
 internal val FEED_MEMORY_TIME = 5.minutes
 
 private val Whitespace = Regex("\\s+")
 
 /**
- * The directory and the feeds of the shows it finds, read from the network and never written to the database
- * (ADR-031, rule 4). The answers to the last [REMEMBERED_SEARCHES] texts are kept, so deleting a letter doesn't ask
+ * The directory and the feeds of the shows it finds, read from the network and never written to the database.
+ * The answers to the last [REMEMBERED_SEARCHES] texts are kept, so deleting a letter doesn't ask
  * again. A failed search isn't kept: asking again asks the directory. The feeds of the last [REMEMBERED_FEEDS] shows
- * are kept too (ADR-042), for [FEED_MEMORY_TIME], so an episode opened from a show's screen, or the show's screen
+ * are kept too, for [FEED_MEMORY_TIME], so an episode opened from a show's screen, or the show's screen
  * coming back, doesn't read the whole feed again. A feed is kept by its URL, however the show was found, and a feed
  * that couldn't be read isn't kept.
  */
@@ -116,7 +116,7 @@ private data class FeedRead(
 ) {
     fun feedOf(show: DirectoryShow) = ShowFeed(
         show = movedTo?.let { show.copy(feedUrl = it) } ?: show,
-        // The feed's owner, then the directory's creator (ADR-031, Feeds).
+        // The feed's owner, then the directory's creator.
         ownerName = ownerName ?: show.creator,
         episodes = episodes,
         kind = kind,

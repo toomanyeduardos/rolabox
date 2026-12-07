@@ -8,8 +8,8 @@ import okhttp3.Callback
 import okhttp3.Response
 
 /**
- * Runs the call, and cancels it when the coroutine is cancelled, so a search the user typed past stops its request
- * (ADR-031, The directory). A connection that failed, or a timeout, is an [IOException]. The caller closes the
+ * Runs the call, and cancels it when the coroutine is cancelled, so a search the user typed past stops its request.
+ * A connection that failed, or a timeout, is an [IOException]. The caller closes the
  * response.
  */
 internal suspend fun Call.await(): Response = suspendCancellableCoroutine { continuation ->

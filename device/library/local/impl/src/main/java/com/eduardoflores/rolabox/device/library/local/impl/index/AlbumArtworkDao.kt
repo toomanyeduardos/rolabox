@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 internal const val SONG_ARTIST_SEPARATOR = '\u001F'
 
 // An album `a`, its artist, the file of the song whose cover stands for it, and its record, if it has one. Then what
-// the match reads of its songs (ADR-027): their distinct artists, their highest track number, and their year when
+// the match reads of its songs: their distinct artists, their highest track number, and their year when
 // every song that has one has the same.
 private const val ARTWORK_ALBUMS = "SELECT a.groupKey AS albumKey, a.title AS title, ar.name AS artistName, " +
     "ar.isVarious AS isVarious, " +
@@ -23,7 +23,7 @@ private const val ARTWORK_ALBUMS = "SELECT a.groupKey AS albumKey, a.title AS ti
     "WHERE so.albumId = a.id AND so.year IS NOT NULL) AS year " +
     "FROM albums a JOIN artists ar ON ar.id = a.artistId LEFT JOIN album_artwork w ON w.albumKey = a.groupKey"
 
-/** The records of the covers the library downloads, with the albums of the index they are for (ADR-027). */
+/** The records of the covers the library downloads, with the albums of the index they are for. */
 @Dao
 internal interface AlbumArtworkDao {
     @Query("$ARTWORK_ALBUMS ORDER BY a.id")

@@ -11,7 +11,7 @@ dependencies {
     implementation(project(":device:playback:local:api"))
     implementation(project(":device:playback:api"))
     implementation(project(":device:library:api"))
-    // An episode's id, in a stored point (ADR-031).
+    // An episode's id, in a stored point.
     implementation(project(":device:podcasts:api"))
     implementation(project(":common:storage:api"))
     testImplementation(project(":common:storage:testing"))

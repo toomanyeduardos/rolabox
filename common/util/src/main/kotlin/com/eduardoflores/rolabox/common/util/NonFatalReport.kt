@@ -1,7 +1,7 @@
 package com.eduardoflores.rolabox.common.util
 
 /**
- * Reports an error that means something is broken, without crashing (ADR-030). It's called where the exception
+ * Reports an error that means something is broken, without crashing. It's called where the exception
  * becomes a typed error, and only for errors that aren't expected outcomes: no connection, a deleted file or a wrong
  * password are never reported.
  *

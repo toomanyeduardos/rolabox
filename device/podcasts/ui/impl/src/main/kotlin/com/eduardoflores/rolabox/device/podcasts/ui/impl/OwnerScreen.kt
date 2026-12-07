@@ -15,7 +15,7 @@ import com.eduardoflores.rolabox.device.host.DeviceScreen
 import com.eduardoflores.rolabox.device.host.ScreenTitle
 
 /**
- * Connects an owner's shows to its ViewModel, which the entry creates (ADR-021). The title is the owner's name, and
+ * Connects an owner's shows to its ViewModel, which the entry creates. The title is the owner's name, and
  * center on a show reports [onShowClick] with its id (frame 24).
  */
 @Composable

@@ -21,7 +21,7 @@ private val RunsOfSpaces = Regex("[ \\t]{2,}")
 private val ThreeOrMoreNewlines = Regex("\\n{3,}")
 
 /**
- * [html] as plain text, with paragraph breaks as blank lines (ADR-031, Feeds). Links keep their text and lose their
+ * [html] as plain text, with paragraph breaks as blank lines. Links keep their text and lose their
  * address, and images are dropped: the display can't open either. `null` when nothing is left.
  */
 internal fun plainTextOf(html: String): String? {

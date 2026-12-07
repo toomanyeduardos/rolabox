@@ -71,7 +71,7 @@ internal class FirebaseAuthRepository @Inject constructor(
     }
 
     // With email enumeration protection on, Firebase succeeds for an unknown email. Without it, it fails
-    // with an invalid-user error, which is swallowed here so that both answer the same (ADR-013).
+    // with an invalid-user error, which is swallowed here so that both answer the same.
     override suspend fun sendPasswordResetEmail(email: String): Either<AuthError, Unit> =
         catchNamed(Throwable::asAuthError) {
             try {
@@ -82,7 +82,7 @@ internal class FirebaseAuthRepository @Inject constructor(
             Unit
         }
 
-    // Credential Manager's saved state is cleared first (ADR-009, rule 6), because that can fail and Firebase's
+    // Credential Manager's saved state is cleared first, because that can fail and Firebase's
     // sign-out can't: it's synchronous, from its local state. A failed clear leaves the user signed in, to retry.
     override suspend fun signOut(): Either<AuthError, Unit> = credentialStateClearer.clear().map {
         firebaseAuth.signOut()

@@ -12,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The orders of ADR-028, rules 2 and 3, as indices into the list, over many seeds of the random source: each rule holds
+ * The orders of ADR-006, as indices into the list, over many seeds of the random source: each rule holds
  * for every order, whichever it is.
  */
 class PlayOrdersTest {

@@ -132,7 +132,7 @@ class UnplayableFilesTest {
         assertNull(playback.unplayableQueue.first())
     }
 
-    // ADR-030: a file the engine couldn't play is reported, with Media3's code.
+    // a file the engine couldn't play is reported, with Media3's code.
     @Test
     fun aBadFile_isReported() = scope.runTest {
         songs(GOOD, TEXT, GOOD)
@@ -160,7 +160,7 @@ class UnplayableFilesTest {
         untilPlaying(2)
 
         assertEquals(PlaybackError.Unplayable.Missing, playback.skipped.first()?.error)
-        // A deleted file is the phone's state, not a bug (ADR-030).
+        // A deleted file is the phone's state, not a bug.
         assertEquals(emptyList<String>(), report.kinds)
     }
 
@@ -197,7 +197,7 @@ class UnplayableFilesTest {
         assertTrue(playback.isPlaying.first())
     }
 
-    // ADR-023: a song that fails leaves the queue, so the count is of songs that play.
+    // a song that fails leaves the queue, so the count is of songs that play.
     @Test
     fun aBadFile_leavesTheQueue_soTheCountDrops() = scope.runTest {
         songs(GOOD, TEXT, GOOD)
@@ -209,7 +209,7 @@ class UnplayableFilesTest {
         assertEquals(2, player.mediaItemCount)
     }
 
-    // ADR-023: ⏮ after a skip goes to the song before the bad one, which isn't in the queue any more.
+    // ⏮ after a skip goes to the song before the bad one, which isn't in the queue any more.
     @Test
     fun previousAfterASkip_goesBackPastTheBadFile() = scope.runTest {
         songs(GOOD, TEXT, GOOD)
@@ -224,7 +224,7 @@ class UnplayableFilesTest {
         assertEquals(1L, playback.currentItem.first()?.number)
     }
 
-    // ADR-023: the library knows a protected song, and no queue holds it: no skip, and a count of the songs that play.
+    // the library knows a protected song, and no queue holds it: no skip, and a count of the songs that play.
     @Test
     fun protectedSongs_neverEnterTheQueue() = scope.runTest {
         songs(GOOD, GOOD, GOOD, GOOD)
@@ -267,7 +267,7 @@ class UnplayableFilesTest {
         assertEquals(3, stopped?.count)
     }
 
-    // ADR-028, rule 5: Shuffle Songs shuffles only the songs that can be played.
+    // `docs/features/playback.md`: Shuffle Songs shuffles only the songs that can be played.
     @Test
     fun shuffleSongs_leavesProtectedSongsOut() = scope.runTest {
         songs(GOOD, GOOD, GOOD, GOOD, GOOD)
@@ -363,7 +363,7 @@ class UnplayableFilesTest {
         assertEquals(2L, playback.unplayableQueue.first()?.last?.number)
     }
 
-    // ADR-028: under Repeat All the skip wraps, from the last song of the play order to its first.
+    // under Repeat All the skip wraps, from the last song of the play order to its first.
     @Test
     fun underRepeatAll_aBadLastFile_wrapsToTheFirst() = scope.runTest {
         userData.setRepeat(Repeat.ALL)
@@ -375,7 +375,7 @@ class UnplayableFilesTest {
         assertNull(playback.unplayableQueue.first())
     }
 
-    // ADR-028: the wrapping search still stops when every song has failed.
+    // the wrapping search still stops when every song has failed.
     @Test
     fun underRepeatAll_everyFileBad_stillStops() = scope.runTest {
         userData.setRepeat(Repeat.ALL)
@@ -387,7 +387,7 @@ class UnplayableFilesTest {
         assertEquals(3, playback.unplayableQueue.first()?.count)
     }
 
-    // ADR-028: a song that fails under Repeat One is skipped as without repeat, never started again.
+    // a song that fails under Repeat One is skipped as without repeat, never started again.
     @Test
     fun underRepeatOne_aBadFile_isSkippedToTheNext() = scope.runTest {
         userData.setRepeat(Repeat.ONE)
@@ -398,7 +398,7 @@ class UnplayableFilesTest {
         assertEquals(2L, playback.skipped.first()?.last?.number)
     }
 
-    // ADR-028: a shuffled queue skips to the next song in the play order, not in the list's.
+    // a shuffled queue skips to the next song in the play order, not in the list's.
     @Test
     fun shuffled_aBadFile_isSkippedToTheNextInThePlayOrder() = scope.runTest {
         userData.setShuffle(Shuffle.SONGS)
@@ -408,7 +408,7 @@ class UnplayableFilesTest {
         untilPlaying(next)
 
         assertEquals(1L, playback.skipped.first()?.last?.number)
-        // The bad file left the queue and its place in the order: the next one is first, of 4 (ADR-028).
+        // The bad file left the queue and its place in the order: the next one is first, of 4.
         assertEquals(0, playback.queueIndex.first())
         assertEquals(4, playback.queue.first().size)
     }
@@ -501,7 +501,7 @@ class UnplayableFilesTest {
         assertEquals(PlaybackError.Unplayable.Unreadable, httpError(500).toUnplayable())
     }
 
-    // ADR-030, rule 6: the publisher's choice, not a bug.
+    // ADR-002, rule 34: the publisher's choice, not a bug.
     @Test
     fun refusedAudio_isNotReported() {
         val error = httpError(403)
@@ -525,7 +525,7 @@ class UnplayableFilesTest {
         return PlaybackException("", cause, PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS)
     }
 
-    /** The library says the songs [numbers] are protected, and no other (ADR-024). */
+    /** The library says the songs [numbers] are protected, and no other. */
     private fun protect(vararg numbers: Long) {
         library.songs = library.songs.map { it.copy(isProtected = it.id.value in numbers) }
     }

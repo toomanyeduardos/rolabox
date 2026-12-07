@@ -556,7 +556,7 @@ abstract class PodcastsLocalContract {
         assertEquals(emptySet<DirectoryId>().right(), turnedOn)
     }
 
-    // ADR-043: the order of a show's episodes is the user's choice, else its feed's.
+    // the order of a show's episodes is the user's choice, else its feed's.
     private suspend fun titlesOf(showId: ShowId) = episodesOf(showId).map { it.title }
 
     private suspend fun showWithDatedEpisodes(kind: ShowKind?): ShowId {

@@ -77,7 +77,7 @@ class ModuleRulesTest {
     }
 
     @Test
-    fun `ADR-018 rule 15 - the playback screens do not see the playback impl or testing`() {
+    fun `ADR-005 rule 15 - the playback screens do not see the playback impl or testing`() {
         assertViolatesAdr018Rule15(":device:playback:ui:impl", ":device:playback:impl")
         assertViolatesAdr018Rule15(":device:playback:ui:api", ":device:playback:impl", TEST)
         assertViolatesAdr018Rule15(":device:playback:ui:impl", ":device:playback:testing")
@@ -101,12 +101,12 @@ class ModuleRulesTest {
     }
 
     @Test
-    fun `ADR-022 rule 1 - a sub-part's api is seen only from inside its part`() {
-        assertViolatesRule("ADR-022 rule 1", ":device:settings:impl", ":common:userdata:local:api")
-        assertViolatesRule("ADR-022 rule 1", ":auth:data:impl", ":common:userdata:network:api")
-        assertViolatesRule("ADR-022 rule 1", ":common:userdata:network:impl", ":common:userdata:local:api")
-        assertViolatesRule("ADR-022 rule 1", ":common:userdata:api", ":common:userdata:local:api")
-        assertViolatesRule("ADR-022 rule 1", ":app", ":common:userdata:network:api", ANDROID_TEST)
+    fun `ADR-001 rule 51 - a sub-part's api is seen only from inside its part`() {
+        assertViolatesRule("ADR-001 rule 51", ":device:settings:impl", ":common:userdata:local:api")
+        assertViolatesRule("ADR-001 rule 51", ":auth:data:impl", ":common:userdata:network:api")
+        assertViolatesRule("ADR-001 rule 51", ":common:userdata:network:impl", ":common:userdata:local:api")
+        assertViolatesRule("ADR-001 rule 51", ":common:userdata:api", ":common:userdata:local:api")
+        assertViolatesRule("ADR-001 rule 51", ":app", ":common:userdata:network:api", ANDROID_TEST)
         assertAllowed(":common:userdata:impl", ":common:userdata:local:api")
         assertAllowed(":common:userdata:impl", ":common:userdata:network:api")
         assertAllowed(":common:userdata:testing", ":common:userdata:local:api")
@@ -117,37 +117,37 @@ class ModuleRulesTest {
     }
 
     @Test
-    fun `ADR-030 rule 2 - Crashlytics only in the crash reporting impl`() {
-        assertTrue(crashlyticsViolation(":app")!!.contains("ADR-030 rule 2"))
-        assertTrue(crashlyticsViolation(":common:util")!!.contains("ADR-030 rule 2"))
-        assertTrue(crashlyticsViolation(":device:playback:impl")!!.contains("ADR-030 rule 2"))
+    fun `ADR-002 rule 30 - Crashlytics only in the crash reporting impl`() {
+        assertTrue(crashlyticsViolation(":app")!!.contains("ADR-002 rule 30"))
+        assertTrue(crashlyticsViolation(":common:util")!!.contains("ADR-002 rule 30"))
+        assertTrue(crashlyticsViolation(":device:playback:impl")!!.contains("ADR-002 rule 30"))
         assertNull(crashlyticsViolation(":common:crashreporting:impl"))
     }
 
     @Test
-    fun `ADR-048 rule 2 - App Check only in the App Check impl`() {
-        assertTrue(appCheckViolation(":app", "firebase-appcheck")!!.contains("ADR-048 rule 2"))
-        assertTrue(appCheckViolation(":auth:data:impl", "firebase-appcheck-playintegrity")!!.contains("ADR-048 rule 2"))
-        assertTrue(appCheckViolation(":common:firestore", "firebase-appcheck-debug", "debugImplementation")!!.contains("ADR-048 rule 2"))
+    fun `ADR-003 rule 45 - App Check only in the App Check impl`() {
+        assertTrue(appCheckViolation(":app", "firebase-appcheck")!!.contains("ADR-003 rule 45"))
+        assertTrue(appCheckViolation(":auth:data:impl", "firebase-appcheck-playintegrity")!!.contains("ADR-003 rule 45"))
+        assertTrue(appCheckViolation(":common:firestore", "firebase-appcheck-debug", "debugImplementation")!!.contains("ADR-003 rule 45"))
         assertNull(appCheckViolation(":common:appcheck:impl", "firebase-appcheck"))
         assertNull(appCheckViolation(":common:appcheck:impl", "firebase-appcheck-playintegrity", "releaseImplementation"))
     }
 
     @Test
-    fun `ADR-048 rule 2 - the App Check debug provider only in debug builds`() {
-        assertTrue(appCheckViolation(":common:appcheck:impl", "firebase-appcheck-debug")!!.contains("ADR-048 rule 2"))
+    fun `ADR-003 rule 45 - the App Check debug provider only in debug builds`() {
+        assertTrue(appCheckViolation(":common:appcheck:impl", "firebase-appcheck-debug")!!.contains("ADR-003 rule 45"))
         assertTrue(
             appCheckViolation(":common:appcheck:impl", "firebase-appcheck-debug", "releaseImplementation")!!
-                .contains("ADR-048 rule 2"),
+                .contains("ADR-003 rule 45"),
         )
         assertNull(appCheckViolation(":common:appcheck:impl", "firebase-appcheck-debug", "debugImplementation"))
     }
 
     @Test
-    fun `ADR-033 rule 3 - Firestore only in a network impl and the shared Firestore module`() {
-        assertTrue(firestoreViolation(":common:sync:impl")!!.contains("ADR-033 rule 3"))
-        assertTrue(firestoreViolation(":common:userdata:impl")!!.contains("ADR-033 rule 3"))
-        assertTrue(firestoreViolation(":app")!!.contains("ADR-033 rule 3"))
+    fun `ADR-001 rule 53 - Firestore only in a network impl and the shared Firestore module`() {
+        assertTrue(firestoreViolation(":common:sync:impl")!!.contains("ADR-001 rule 53"))
+        assertTrue(firestoreViolation(":common:userdata:impl")!!.contains("ADR-001 rule 53"))
+        assertTrue(firestoreViolation(":app")!!.contains("ADR-001 rule 53"))
         assertNull(firestoreViolation(":common:userdata:network:impl"))
         assertNull(firestoreViolation(":device:podcasts:network:impl"))
         assertNull(firestoreViolation(":common:firestore"))
@@ -156,33 +156,33 @@ class ModuleRulesTest {
     }
 
     @Test
-    fun `ADR-033 rule 2 - only a network impl depends on the shared Firestore module`() {
-        assertViolatesRule("ADR-033 rule 2", ":common:userdata:impl", ":common:firestore")
-        assertViolatesRule("ADR-033 rule 2", ":device:podcasts:local:impl", ":common:firestore")
-        assertViolatesRule("ADR-033 rule 2", ":common:sync:impl", ":common:firestore")
-        assertViolatesRule("ADR-033 rule 2", ":app", ":common:firestore")
-        assertViolatesRule("ADR-033 rule 2", ":device:podcasts:api", ":common:firestore")
+    fun `ADR-001 rule 72 - only a network impl depends on the shared Firestore module`() {
+        assertViolatesRule("ADR-001 rule 72", ":common:userdata:impl", ":common:firestore")
+        assertViolatesRule("ADR-001 rule 72", ":device:podcasts:local:impl", ":common:firestore")
+        assertViolatesRule("ADR-001 rule 72", ":common:sync:impl", ":common:firestore")
+        assertViolatesRule("ADR-001 rule 72", ":app", ":common:firestore")
+        assertViolatesRule("ADR-001 rule 72", ":device:podcasts:api", ":common:firestore")
         assertAllowed(":common:userdata:network:impl", ":common:firestore")
         assertAllowed(":device:podcasts:network:impl", ":common:firestore")
     }
 
     @Test
-    fun `ADR-023 rule 9 - Media3 only in the playback impl`() {
-        assertTrue(media3Violation(":app")!!.contains("ADR-023 rule 9"))
-        assertTrue(media3Violation(":device:playback:api")!!.contains("ADR-023 rule 9"))
-        assertTrue(media3Violation(":device:playback:ui:impl")!!.contains("ADR-023 rule 9"))
-        assertTrue(media3Violation(":device:playback:testing")!!.contains("ADR-023 rule 9"))
+    fun `ADR-006 rule 9 - Media3 only in the playback impl`() {
+        assertTrue(media3Violation(":app")!!.contains("ADR-006 rule 9"))
+        assertTrue(media3Violation(":device:playback:api")!!.contains("ADR-006 rule 9"))
+        assertTrue(media3Violation(":device:playback:ui:impl")!!.contains("ADR-006 rule 9"))
+        assertTrue(media3Violation(":device:playback:testing")!!.contains("ADR-006 rule 9"))
         assertNull(media3Violation(":device:playback:impl"))
         assertNull(externalDependencyViolation(":device:playback:impl", "androidx.media3", "media3-test-utils", false))
     }
 
     @Test
-    fun `ADR-024 rule 4 - Room and SQLite only in a local impl`() {
-        assertTrue(databaseViolation(":device:library:impl", "androidx.room", "room-runtime")!!.contains("ADR-024 rule 4"))
-        assertTrue(databaseViolation(":device:library:local:api", "androidx.room", "room-common")!!.contains("ADR-024 rule 4"))
-        assertTrue(databaseViolation(":device:library:testing", "androidx.room", "room-testing")!!.contains("ADR-024 rule 4"))
-        assertTrue(databaseViolation(":common:storage:impl", "androidx.sqlite", "sqlite-bundled")!!.contains("ADR-024 rule 4"))
-        assertTrue(databaseViolation(":app", "androidx.room", "room-runtime")!!.contains("ADR-024 rule 4"))
+    fun `ADR-006 rule 15 - Room and SQLite only in a local impl`() {
+        assertTrue(databaseViolation(":device:library:impl", "androidx.room", "room-runtime")!!.contains("ADR-006 rule 15"))
+        assertTrue(databaseViolation(":device:library:local:api", "androidx.room", "room-common")!!.contains("ADR-006 rule 15"))
+        assertTrue(databaseViolation(":device:library:testing", "androidx.room", "room-testing")!!.contains("ADR-006 rule 15"))
+        assertTrue(databaseViolation(":common:storage:impl", "androidx.sqlite", "sqlite-bundled")!!.contains("ADR-006 rule 15"))
+        assertTrue(databaseViolation(":app", "androidx.room", "room-runtime")!!.contains("ADR-006 rule 15"))
         assertNull(databaseViolation(":device:library:local:impl", "androidx.room", "room-runtime"))
         assertNull(databaseViolation(":device:library:local:impl", "androidx.room", "room-compiler"))
         assertNull(databaseViolation(":device:library:local:impl", "androidx.sqlite", "sqlite-bundled"))
@@ -190,7 +190,7 @@ class ModuleRulesTest {
     }
 
     @Test
-    fun `ADR-026 rule 4 - no image-loading library anywhere`() {
+    fun `ADR-006 rule 27 - no image-loading library anywhere`() {
         listOf(
             ":device:playback:ui:impl" to "io.coil-kt.coil3",
             ":common:designsystem" to "io.coil-kt",
@@ -198,20 +198,20 @@ class ModuleRulesTest {
             ":app" to "com.squareup.picasso",
             ":device:music:ui:impl" to "com.facebook.fresco",
         ).forEach { (module, group) ->
-            assertTrue(externalDependencyViolation(module, group, "any", true)!!.contains("ADR-026 rule 4"))
+            assertTrue(externalDependencyViolation(module, group, "any", true)!!.contains("ADR-006 rule 27"))
         }
         assertNull(externalDependencyViolation(":device:playback:impl", "androidx.media3", "media3-datasource", true))
     }
 
     @Test
-    fun `ADR-027 rule 7 - OkHttp and kotlinx-serialization-json only in a network impl`() {
+    fun `ADR-006 rule 36 - OkHttp and kotlinx-serialization-json only in a network impl`() {
         listOf(
             Triple(":device:library:impl", "com.squareup.okhttp3", "okhttp"),
             Triple(":device:library:network:api", "com.squareup.okhttp3", "okhttp"),
             Triple(":device:library:local:impl", "org.jetbrains.kotlinx", "kotlinx-serialization-json"),
             Triple(":app", "org.jetbrains.kotlinx", "kotlinx-serialization-json-okio"),
         ).forEach { (module, group, name) ->
-            assertTrue(externalDependencyViolation(module, group, name, false)!!.contains("ADR-027 rule 7"))
+            assertTrue(externalDependencyViolation(module, group, name, false)!!.contains("ADR-006 rule 36"))
         }
         assertNull(externalDependencyViolation(":device:library:network:impl", "com.squareup.okhttp3", "okhttp", false))
         assertNull(
@@ -227,11 +227,11 @@ class ModuleRulesTest {
     }
 
     @Test
-    fun `ADR-022 rule 4 - sync depends on no userdata module`() {
-        assertViolatesRule("ADR-022 rule 4", ":common:sync:impl", ":common:userdata:api")
-        assertViolatesRule("ADR-022 rule 4", ":common:sync:api", ":common:userdata:api")
-        assertViolatesRule("ADR-022 rule 4", ":common:sync:impl", ":common:userdata:network:api")
-        assertViolatesRule("ADR-022 rule 4", ":common:sync:impl", ":common:userdata:testing", TEST)
+    fun `ADR-001 rule 54 - sync depends on no userdata module`() {
+        assertViolatesRule("ADR-001 rule 54", ":common:sync:impl", ":common:userdata:api")
+        assertViolatesRule("ADR-001 rule 54", ":common:sync:api", ":common:userdata:api")
+        assertViolatesRule("ADR-001 rule 54", ":common:sync:impl", ":common:userdata:network:api")
+        assertViolatesRule("ADR-001 rule 54", ":common:sync:impl", ":common:userdata:testing", TEST)
         assertAllowed(":common:userdata:impl", ":common:sync:api")
         assertAllowed(":common:sync:impl", ":common:storage:api")
     }
@@ -242,25 +242,25 @@ class ModuleRulesTest {
     }
 
     @Test
-    fun `ADR-005 rule 3 - an api has no Hilt`() {
-        assertTrue(externalDependencyViolation(":auth:data:api", "com.google.dagger", "hilt-android", false)!!.contains("ADR-005 rule 3"))
+    fun `ADR-001 rule 38 - an api has no Hilt`() {
+        assertTrue(externalDependencyViolation(":auth:data:api", "com.google.dagger", "hilt-android", false)!!.contains("ADR-001 rule 38"))
         assertNull(externalDependencyViolation(":auth:data:impl", "com.google.dagger", "hilt-android", false))
         assertNull(externalDependencyViolation(":auth:data:api", "javax.inject", "javax.inject", false))
     }
 
     @Test
-    fun `ADR-016 rule 1 - Paparazzi only with its plugin`() {
-        assertTrue(externalDependencyViolation(":auth:ui:impl", "app.cash.paparazzi", "paparazzi", false)!!.contains("ADR-016 rule 1"))
+    fun `ADR-004 rule 10 - Paparazzi only with its plugin`() {
+        assertTrue(externalDependencyViolation(":auth:ui:impl", "app.cash.paparazzi", "paparazzi", false)!!.contains("ADR-004 rule 10"))
         assertNull(externalDependencyViolation(":auth:ui:impl", "app.cash.paparazzi", "paparazzi", true))
     }
 
     private fun assertViolates(rule: String, module: String, dependency: String, configuration: String = MAIN) {
         val violation = projectDependencyViolation(module, dependency, configuration)
-        assertTrue("$module -> $dependency should violate $rule, but was: $violation", violation?.contains("ADR-020 $rule:") == true)
+        assertTrue("$module -> $dependency should violate $rule, but was: $violation", violation?.contains("ADR-001 $rule:") == true)
     }
 
     private fun assertViolatesAdr018Rule15(module: String, dependency: String, configuration: String = MAIN) =
-        assertViolatesRule("ADR-018 rule 15", module, dependency, configuration)
+        assertViolatesRule("ADR-005 rule 15", module, dependency, configuration)
 
     private fun assertViolatesRule(rule: String, module: String, dependency: String, configuration: String = MAIN) {
         val violation = projectDependencyViolation(module, dependency, configuration)

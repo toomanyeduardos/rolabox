@@ -66,10 +66,10 @@ internal fun NetworkCapabilities.kind(): NetworkKind = when {
 
 /** The network now, and the Use Mobile Data setting, which together decide whether an episode's bytes may come. */
 internal data class EpisodeNetworkState(val kind: NetworkKind, val mobileData: Boolean) {
-    /** Use Mobile Data is Off on a metered network (ADR-031, Mobile data). */
+    /** Use Mobile Data is Off on a metered network. */
     val needsWifi: Boolean get() = kind == NetworkKind.Metered && !mobileData
 
-    /** What an episode that ran out of bytes waits for now, or `null` when they may come (ADR-031, rule 15). */
+    /** What an episode that ran out of bytes waits for now, or `null` when they may come. */
     val waitsFor: PlaybackError.Waiting?
         get() = when {
             kind == NetworkKind.None -> PlaybackError.NoConnection
@@ -79,7 +79,7 @@ internal data class EpisodeNetworkState(val kind: NetworkKind, val mobileData: B
 }
 
 /**
- * Whether an episode's bytes may be fetched now (ADR-031, rule 9): the phone's network and the Use Mobile Data setting.
+ * Whether an episode's bytes may be fetched now: the phone's network and the Use Mobile Data setting.
  * The download's requirements, the player's stream and `play` all follow it, so the rule is in one place. A setting
  * that can't be read is its default, On.
  */

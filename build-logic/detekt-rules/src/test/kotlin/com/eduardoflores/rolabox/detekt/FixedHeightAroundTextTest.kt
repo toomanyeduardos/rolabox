@@ -78,7 +78,7 @@ class FixedHeightAroundTextTest {
     fun `passes a suppressed exception`() {
         val findings = rule.lint(
             """
-            @Suppress("FixedHeightAroundText") // ADR-017 rule 3: the size is scaled by the font scale.
+            @Suppress("FixedHeightAroundText") // ADR-004 rule 22: the size is scaled by the font scale.
             fun Badge(size: Dp) {
                 Box(Modifier.size(size)) { Text("!") }
             }

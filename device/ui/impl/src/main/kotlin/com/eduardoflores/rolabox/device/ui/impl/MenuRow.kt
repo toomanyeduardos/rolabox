@@ -4,9 +4,9 @@ import com.eduardoflores.rolabox.common.userdata.api.MainMenuRow
 import com.eduardoflores.rolabox.common.userdata.api.MainMenuRowVisibility
 
 /**
- * The main menu's rows, in the order they are shown. This fixed list is what the product has
- * (ADR-020, rule 15): the menu takes no contributions. Now Playing is shown only while a song is loaded
- * (ADR-018), Settings always, and each of the others unless the user hid it in Settings, a preference.
+ * The main menu's rows, in the order they are shown. This fixed list is what the product has:
+ * the menu takes no contributions. Now Playing is shown only while a song is loaded,
+ * Settings always, and each of the others unless the user hid it in Settings, a preference.
  *
  * A row that isn't [built], because its screens don't exist yet, is in the list but never shown, whatever its
  * preference says (launch/03). Its stored preference is kept, so it comes back by turning the flag on.

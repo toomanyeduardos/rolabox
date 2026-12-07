@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.first
 
 /**
  * Runs [signIn], the first Firebase request of a sign-in, with offline mode off, and turns offline
- * mode back on if the sign-in fails and the user had chosen it (ADR-008, rule 7). Every sign-in use
+ * mode back on if the sign-in fails and the user had chosen it. Every sign-in use
  * case goes through here, so the rule holds for every way of signing in.
  */
 internal suspend fun UserDataRepository.leavingOfflineModeFor(

@@ -37,7 +37,7 @@ internal fun interface Licences {
 
 /**
  * Reads the list that the `rolabox.android.application.licences` plugin generates into `:app`'s resources, from the
- * variant's runtime classpath. Settings can't see `:app` (ADR-020), so the resource is found by its name.
+ * variant's runtime classpath. Settings can't see `:app`, so the resource is found by its name.
  */
 internal class GeneratedLicences @Inject constructor(
     @param:ApplicationContext private val context: Context,

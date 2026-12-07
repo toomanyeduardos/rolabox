@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.psi.KtNameReferenceExpression
 import org.jetbrains.kotlin.psi.KtReferenceExpression
 
 /**
- * ADR-032 rule 2: only the device host shows or hides the keyboard, gives the field focus or reads the
+ * ADR-005 rule 26: only the device host shows or hides the keyboard, gives the field focus or reads the
  * keyboard's inset, and a device screen places a text field only through the host's field.
  *
  * It reads the syntax only. A device screen file is one that imports the device host's API or one of the
@@ -40,7 +40,7 @@ class KeyboardInDeviceScreen(config: Config) :
         report(
             Finding(
                 Entity.from(expression),
-                "ADR-032 rule 2: a device screen uses `$name`. Only the device host shows the keyboard, gives " +
+                "ADR-005 rule 26: a device screen uses `$name`. Only the device host shows the keyboard, gives " +
                     "focus and reads the keyboard's inset: place the host's field and let it say when typing starts and ends.",
             ),
         )

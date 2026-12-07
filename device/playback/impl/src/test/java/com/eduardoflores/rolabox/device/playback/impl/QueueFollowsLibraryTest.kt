@@ -52,7 +52,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The real player's queue while the library changes under it (ADR-023): songs that are deleted or moved. */
+/** The real player's queue while the library changes under it: songs that are deleted or moved. */
 @RunWith(RobolectricTestRunner::class)
 @OptIn(UnstableApi::class)
 class QueueFollowsLibraryTest {
@@ -186,7 +186,7 @@ class QueueFollowsLibraryTest {
         }
         runCurrent()
         assertEquals(2L, playback.currentItem.first()?.songNumber)
-        // A song that failed leaves the queue as it is skipped (ADR-023).
+        // A song that failed leaves the queue as it is skipped.
         assertEquals(4, playback.queue.first().size)
 
         library.songs = library.songs.filterNot { it.id == SongId(1) }

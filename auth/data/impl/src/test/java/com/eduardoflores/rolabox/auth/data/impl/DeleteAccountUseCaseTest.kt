@@ -20,9 +20,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-// ADR-037, rule 2: re-authenticate, delete the data in the cloud with sync paused, delete the account, then erase
+// ADR-003, rule 38: re-authenticate, delete the data in the cloud with sync paused, delete the account, then erase
 // the app's data on the phone. The account is kept whenever something before its own delete fails. Once it's deleted,
-// Credential Manager's saved state is cleared, as on sign-out (ADR-009, rule 6).
+// Credential Manager's saved state is cleared, as on sign-out (ADR-001, rule 64).
 class DeleteAccountUseCaseTest {
     private val auth = FakeAuthRepository()
     private val sync = FakeSyncRepository()

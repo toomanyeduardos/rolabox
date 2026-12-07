@@ -10,11 +10,11 @@ android {
 dependencies {
     implementation(project(":device:playback:ui:api"))
     implementation(project(":device:host"))
-    // The state of the screens (ADR-020: a part with screens reaches data through a data part's :api).
+    // The state of the screens (a part with screens reaches data through a data part's :api).
     implementation(project(":device:playback:api"))
-    // The cover of the song playing, loaded from where the playback state says it is (ADR-026).
+    // The cover of the song playing, loaded from where the playback state says it is.
     implementation(project(":device:library:api"))
-    // An episode's artwork, which is the podcasts' (ADR-031, Artwork).
+    // An episode's artwork, which is the podcasts'.
     implementation(project(":device:podcasts:api"))
 
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)

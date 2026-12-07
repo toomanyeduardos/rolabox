@@ -21,7 +21,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * Every table is the user's data, so every version must open as the current one with what it held (ADR-031, rule 5).
+ * Every table is the user's data, so every version must open as the current one with what it held (ADR-007, rule 5).
  * A new version adds its schema, its migration in [PodcastsDatabase.MIGRATIONS], and a test here that its rows stay.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -84,7 +84,7 @@ class PodcastsMigrationTest {
         database.close()
     }
 
-    // ADR-043: version 3 adds the feed's kind, unknown until the feed is read again, and the user's choices, none yet.
+    // version 3 adds the feed's kind, unknown until the feed is read again, and the user's choices, none yet.
     @Test
     fun version2_keepsTheUsersData_andListsEveryShowNewestFirst() = runTest {
         val file = context.getDatabasePath("podcasts-2-data.db")

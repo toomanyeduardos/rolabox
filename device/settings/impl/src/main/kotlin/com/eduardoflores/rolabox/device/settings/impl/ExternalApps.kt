@@ -12,10 +12,10 @@ import androidx.compose.ui.platform.LocalContext
 /**
  * Hands a link or an email over to another app: the browser for the privacy policy, the email app for feedback
  * (launch/06). This leaves Rolabox for that app, and the system's back comes back to the same device screen. It
- * opens none of Rolabox's own screens, so it isn't a full screen and doesn't leave the display in the sense of
- * ADR-018, rule 11.
+ * opens none of Rolabox's own screens, so it isn't a full screen and doesn't leave the
+ * display.
  *
- * When no app can take it, a toast says so: a failed action is never silent (ADR-018, rule 18). A toast is the
+ * When no app can take it, a toast says so: a failed action is never silent. A toast is the
  * system's and is drawn over the device, as in [SaveFailureToast].
  */
 internal class ExternalApps(private val context: Context) {

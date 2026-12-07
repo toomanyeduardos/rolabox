@@ -20,7 +20,7 @@ dependencies {
     implementation(project(":device:playback:api"))
     implementation(project(":device:library:api"))
     implementation(project(":device:settings:api"))
-    // Which rows of the main menu are shown is a preference (ADR-020, rule 15, and ADR-011).
+    // Which rows of the main menu are shown is a preference.
     implementation(project(":common:userdata:api"))
     implementation(project(":common:storage:api"))
 

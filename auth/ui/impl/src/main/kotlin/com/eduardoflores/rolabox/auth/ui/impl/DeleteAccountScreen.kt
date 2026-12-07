@@ -28,8 +28,8 @@ import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxTheme
 import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxType
 
 /**
- * Connects [DeleteAccountScreen] to its ViewModel, which the entry creates (ADR-021). The exits are reported to
- * `:app` (ADR-012).
+ * Connects [DeleteAccountScreen] to its ViewModel, which the entry creates. The exits are reported to
+ * `:app`.
  */
 @Composable
 internal fun DeleteAccountRoute(
@@ -56,7 +56,7 @@ internal fun DeleteAccountRoute(
 
 /**
  * Says what is deleted, including everything on the phone, and asks the user to re-authenticate with what their
- * account has (ADR-037). With a password, the red key deletes with it. With Google only, the red key opens Google's
+ * account has. With a password, the red key deletes with it. With Google only, the red key opens Google's
  * account picker. A linked account gets both.
  */
 @Composable

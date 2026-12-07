@@ -8,13 +8,13 @@ import org.w3c.dom.Document
 import org.w3c.dom.Element
 
 /**
- * ADR-036 rules 1 to 3: the backup rules are one include-list, the same for cloud backup, device transfer and
+ * ADR-003 rules 32 to 34: the backup rules are one include-list, the same for cloud backup, device transfer and
  * Android 10 and 11; a database goes with its `-wal` and `-shm`; and every Room database and DataStore file in the
- * code is either included or in [LEFT_OUT], ADR-036's list of what is left out.
+ * code is either included or in [LEFT_OUT], ADR-003's list of what is left out.
  */
 class BackupRulesTest {
     @Test
-    fun `the app's backup rules follow ADR-036`() {
+    fun `the app's backup rules follow ADR-003`() {
         assertEquals(
             emptyList<String>(),
             problems(
@@ -69,8 +69,8 @@ class BackupRulesTest {
                 "database:a.db is included without database:a.db-shm.",
                 "database:cache.db is included without database:cache.db-wal.",
                 "database:cache.db is included without database:cache.db-shm.",
-                "database:new.db has no decision: include it, or add it to ADR-036's list of what is left out.",
-                "database:cache.db is included, but ADR-036 leaves it out.",
+                "database:new.db has no decision: include it, or add it to ADR-003's list of what is left out.",
+                "database:cache.db is included, but ADR-003 leaves it out.",
                 "database:gone.db is left out, but no code names it any more.",
             ),
             problems(
@@ -163,9 +163,9 @@ class BackupRulesTest {
     // Rule 3: every store has a decision.
     private fun decisionProblems(included: Set<String>, storesInCode: Set<String>, leftOut: Set<String>) = buildList {
         (storesInCode - included - leftOut).forEach {
-            add("$it has no decision: include it, or add it to ADR-036's list of what is left out.")
+            add("$it has no decision: include it, or add it to ADR-003's list of what is left out.")
         }
-        (leftOut intersect included).forEach { add("$it is included, but ADR-036 leaves it out.") }
+        (leftOut intersect included).forEach { add("$it is included, but ADR-003 leaves it out.") }
         (leftOut - storesInCode).forEach { add("$it is left out, but no code names it any more.") }
     }
 
@@ -212,7 +212,7 @@ class BackupRulesTest {
         val DATASTORE_FILE = Regex("""preferencesDataStoreFile\(\s*"([\w.-]+)"\s*\)""")
         val SKIPPED_FOLDERS = setOf("build", ".git", ".gradle", ".claude", ".idea", "node_modules", "firebase")
 
-        /** ADR-036's list of the stores in the code that are left out of the backup. */
+        /** ADR-003's list of the stores in the code that are left out of the backup. */
         val LEFT_OUT = setOf("database:library-index.db")
     }
 }

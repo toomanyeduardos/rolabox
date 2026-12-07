@@ -8,12 +8,12 @@ import com.eduardoflores.rolabox.buildlogic.configureCrashReporting
 import org.gradle.kotlin.dsl.named
 
 /**
- * Applies the google-services plugin with the Firebase config from ADR-008: the developer's own
+ * Applies the google-services plugin with the Firebase config from ADR-003: the developer's own
  * `google-services.json` when it exists (git-ignored, never committed), and otherwise the committed
  * placeholder, which points at no real project. So a fresh clone builds and runs with no setup. With
  * the placeholder, Firebase requests fail and sign-in doesn't work, but no-account mode does.
  *
- * Also applies Crashlytics (ADR-030): collection only in release, and the mapping upload only with the
+ * Also applies Crashlytics (ADR-002): collection only in release, and the mapping upload only with the
  * real config.
  *
  * The placeholder has a different name, so the plugin never finds it by itself, and adding a real
@@ -33,7 +33,7 @@ class RolaboxAndroidApplicationFirebaseConventionPlugin : Plugin<Project> {
             if (misplaced.isNotEmpty()) {
                 throw GradleException(
                     "Firebase config found at ${misplaced.joinToString { it.relativeTo(rootDir).path }}. " +
-                        "ADR-008: the only place it's read from is ${file(REAL_CONFIG).relativeTo(rootDir).path}.",
+                        "ADR-003: the only place it's read from is ${file(REAL_CONFIG).relativeTo(rootDir).path}.",
                 )
             }
 

@@ -5,7 +5,7 @@ import com.eduardoflores.rolabox.common.sync.api.SyncError
 import javax.inject.Inject
 
 /**
- * Where [SyncRunner] reports each error a `Syncer` returns (ADR-029). It's an interface so that the
+ * Where [SyncRunner] reports each error a `Syncer` returns. It's an interface so that the
  * runner's tests can check that no error goes unreported.
  */
 internal fun interface SyncFailureLog {
@@ -13,7 +13,7 @@ internal fun interface SyncFailureLog {
 }
 
 /**
- * Writes each sync error to logcat, in every build type (ADR-029). The line holds the error's type,
+ * Writes each sync error to logcat, in every build type. The line holds the error's type,
  * never the user or a synced value. Why the backend failed is logged by the `:network:impl` that
  * converted its exception.
  */

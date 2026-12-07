@@ -10,7 +10,7 @@ import org.gradle.kotlin.dsl.withType
 private const val DESIGNSYSTEM_PATH = ":common:designsystem"
 
 /**
- * Screenshot tests with Paparazzi (ADR-016). Opt-in: a module applies this next to
+ * Screenshot tests with Paparazzi (ADR-004). Opt-in: a module applies this next to
  * `rolabox.android.library` and `rolabox.android.compose`, and the build fails if a module with
  * `@Preview` composables doesn't.
  *

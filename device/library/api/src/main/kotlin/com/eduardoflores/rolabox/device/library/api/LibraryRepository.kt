@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
  *
  * Any read can fail, because the library may be kept anywhere. A `Left` ends the flow.
  */
-@Suppress("TooManyFunctions") // The library's reads, and its one permission flow, stay in one place (ADR-024).
+@Suppress("TooManyFunctions") // The library's reads, and its one permission flow, stay in one place (ADR-006).
 interface LibraryRepository {
     fun observeArtists(): Flow<Either<LibraryError, List<Artist>>>
 

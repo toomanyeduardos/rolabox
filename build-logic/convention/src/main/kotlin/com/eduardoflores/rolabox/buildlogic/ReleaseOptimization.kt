@@ -17,13 +17,13 @@ private const val RELEASE = "release"
  *   `proguard-android-optimize.txt` rules. Libraries bring their own consumer rules.
  * - The app's own keep rules, if it ever needs any, go in `app/src/main/keepRules/`, which AGP reads
  *   when it exists. Each rule carries a comment saying why. Today the only one keeps line numbers
- *   for Crashlytics (ADR-030).
+ *   for Crashlytics (ADR-002).
  * - Each release's `mapping.txt` goes to Play inside the app bundle, so Play Console deobfuscates
- *   crashes, and to Crashlytics when the build has a real Firebase config (ADR-030). Nothing else is
+ *   crashes, and to Crashlytics when the build has a real Firebase config (ADR-002). Nothing else is
  *   archived.
- * - Instrumented tests stay on debug (ADR-008 allows only debug and release). A minified build is
+ * - Instrumented tests stay on debug (ADR-003 allows only debug and release). A minified build is
  *   covered by a manual smoke test before each release, not by a test build type.
- * - How a release is signed is [configureReleaseSigning]'s (ADR-035).
+ * - How a release is signed is [configureReleaseSigning]'s (ADR-008).
  *
  * [enforceReleaseOptimization] fails the build if anything turns this off again.
  */

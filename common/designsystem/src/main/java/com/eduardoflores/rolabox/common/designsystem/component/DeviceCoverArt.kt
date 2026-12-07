@@ -35,7 +35,7 @@ private const val MARK_FRACTION = 0.56f
 
 /**
  * The cover art of a song, cropped to the square of its frame: a rounded square with a thin border. With no [image],
- * because the song has none or it is still loading, it is [DeviceCoverArtPlaceholder] (ADR-026). Its size comes from
+ * because the song has none or it is still loading, it is [DeviceCoverArtPlaceholder]. Its size comes from
  * [modifier]. It is decoration, since the song's names are on the screen, so a screen reader skips it.
  */
 @Composable

@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * The user's preferences as stored on this device, the source of truth (ADR-002). Each synced field
- * is kept with when it last changed, so sync can merge it (ADR-011).
+ * is kept with when it last changed, so sync can merge it (ADR-003).
  */
 // One function for each preference: observing it and setting it.
 @Suppress("TooManyFunctions")
@@ -57,7 +57,7 @@ interface PreferencesLocalDataSource {
 
     /**
      * Emits whether the user chose to use the app without an account, and again when it changes.
-     * The choice belongs to this device, so it has no timestamp and never syncs (ADR-011, rule 10).
+     * The choice belongs to this device, so it has no timestamp and never syncs.
      */
     fun observeOfflineModeChosen(): Flow<Either<StorageError, Boolean>>
 
@@ -65,7 +65,7 @@ interface PreferencesLocalDataSource {
 
     /**
      * Emits whether episodes may use a metered network, [EpisodesOnMobileData.ON] when never set, and again when it
-     * changes. It belongs to this phone, so it has no timestamp and never syncs (ADR-011, rule 10).
+     * changes. It belongs to this phone, so it has no timestamp and never syncs.
      */
     fun observeEpisodesOnMobileData(): Flow<Either<StorageError, EpisodesOnMobileData>>
 

@@ -15,7 +15,7 @@ import javax.inject.Inject
 
 /**
  * The device's entries on the app stack: the device itself, and the full screens of its parts, which
- * it gets by constructor injection and adds top down (ADR-020). This is the one place that names the concrete
+ * it gets by constructor injection and adds top down. This is the one place that names the concrete
  * ViewModel, since Hilt creates it by its class. The entries of the screen stack
  * inside the display are given to the host in [DeviceRoute].
  */

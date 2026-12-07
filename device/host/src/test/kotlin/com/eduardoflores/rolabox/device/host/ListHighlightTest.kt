@@ -124,7 +124,7 @@ class ListHighlightTest {
         assertEquals(3, restored?.index)
     }
 
-    // ADR-043: a list opens on its starting row, such as a show's next episode, once.
+    // a list opens on its starting row, such as a show's next episode, once.
     @Test
     fun startAt_putsTheHighlightThere_once() {
         highlight.startAt(5)
@@ -135,7 +135,8 @@ class ListHighlightTest {
         assertEquals(3, highlight.index)
     }
 
-    // A highlight saved by a version before ADR-043, as its index alone, comes back where it was, already started.
+    // A highlight saved by a version before episode orders, as its index alone, comes back where it was, already
+    // started.
     @Test
     fun saver_restoresAnIndexSavedAlone_asStarted() {
         val restored = checkNotNull(ListHighlight.Saver.restore(4))
@@ -144,7 +145,7 @@ class ListHighlightTest {
         assertEquals(4, restored.index)
     }
 
-    // ADR-018, rule 7: coming back after process death keeps the row the user left, not the starting one.
+    // ADR-005, rule 7: coming back after process death keeps the row the user left, not the starting one.
     @Test
     fun saver_keepsThatTheHighlightStarted() {
         highlight.startAt(5)

@@ -67,7 +67,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /**
- * Episodes on the real player (ADR-031, Episodes in playback): a real [ExoPlayer] with Media3's fake clock, playing an
+ * Episodes on the real player: a real [ExoPlayer] with Media3's fake clock, playing an
  * MP3 of library/02's fixtures as an episode's audio, behind [MediaPlayback]. The podcasts are fakes, which record the
  * positions playback stores.
  */

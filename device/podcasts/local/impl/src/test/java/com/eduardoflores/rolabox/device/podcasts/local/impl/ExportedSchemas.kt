@@ -5,7 +5,7 @@ import java.io.File
 import org.json.JSONObject
 
 /**
- * The schemas Room exported into `schemas/`, one file per version, which are in Git (ADR-024, rule 10). A migration
+ * The schemas Room exported into `schemas/`, one file per version, which are in Git (ADR-006, rule 21). A migration
  * test makes a database exactly as a version was, with [create], puts the user's data in it, and opens it with the
  * current database and its migrations: Room refuses to open one whose tables aren't what the entities expect.
  */

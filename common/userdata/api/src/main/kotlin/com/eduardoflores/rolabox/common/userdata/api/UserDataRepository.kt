@@ -34,8 +34,8 @@ interface UserDataRepository {
 
     /**
      * Emits whether episodes may use a metered network, and again when it changes: [EpisodesOnMobileData.ON] when never
-     * set. It describes this phone's data plan, so it isn't part of [UserData] and never syncs (ADR-031, ADR-011 rule
-     * 10).
+     * set. It describes this phone's data plan, so it isn't part of [UserData] and never
+     * syncs.
      */
     fun observeEpisodesOnMobileData(): Flow<Either<StorageError, EpisodesOnMobileData>>
 

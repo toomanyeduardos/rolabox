@@ -59,8 +59,8 @@ private const val HANDLER_TYPE_OFFSET = 8L
 /** Where `stsd`'s first sample entry is: after its version and flags, and its count of entries. */
 private const val SAMPLE_ENTRIES_OFFSET = 8L
 
-// The type of the first sample entry of the first sound track: moov/trak/mdia (hdlr "soun")/minf/stbl/stsd (ADR-024,
-// Reading the tags). `mp4a` is plain AAC, and `drms` FairPlay's.
+// The type of the first sample entry of the first sound track: moov/trak/mdia (hdlr "soun")/minf/stbl/stsd.
+// `mp4a` is plain AAC, and `drms` FairPlay's.
 private fun ByteSource.soundSampleEntry(moovChildren: List<Atom>): String? = moovChildren
     .asSequence()
     .filter { it.type == "trak" }

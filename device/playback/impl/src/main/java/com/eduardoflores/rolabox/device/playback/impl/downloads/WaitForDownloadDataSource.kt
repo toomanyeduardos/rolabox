@@ -15,7 +15,7 @@ import java.io.InterruptedIOException
 import kotlin.math.min
 
 /**
- * What the player's [CacheDataSource] reads what isn't in the cache from (ADR-046). While the episode's download will
+ * What the player's [CacheDataSource] reads what isn't in the cache from. While the episode's download will
  * soon have the bytes ([DownloadProgress.willReach]), it waits for them and reads them from the cache, so no byte is
  * fetched twice. When the download is stalled, gone or far behind, as after a seek ahead of it, it fetches from
  * [network], without writing: only the download writes.

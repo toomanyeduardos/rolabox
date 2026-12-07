@@ -1,7 +1,7 @@
 {
   "name": "rolabox-firebase",
   "private": true,
-  "description": "Firestore security rules and their emulator tests (ADR-010)",
+  "description": "Firestore security rules and their emulator tests (ADR-003)",
   "type": "module",
   "engines": {
     "node": ">=22"

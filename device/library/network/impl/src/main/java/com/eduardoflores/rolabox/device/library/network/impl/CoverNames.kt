@@ -3,13 +3,13 @@ package com.eduardoflores.rolabox.device.library.network.impl
 import java.text.Normalizer
 import java.util.Locale
 
-// How a match reads the album's names and the release group's (ADR-027, How a match is judged).
+// How a match reads the album's names and the release group's.
 
 private val Punctuation = Regex("[\\p{P}\\p{S}]+")
 private val Whitespace = Regex("\\s+")
 private val CombiningMarks = Regex("\\p{M}+")
 
-// The last word of a store's edition note, before its closing bracket if it has one (ADR-027, How a match is judged).
+// The last word of a store's edition note, before its closing bracket if it has one.
 private val StoreNoteEnd =
     Regex("\\b(version|edition|remaster(ed)?(\\s+\\d{4})?|ep|single)\\s*[)\\]]?\\s*$", RegexOption.IGNORE_CASE)
 private val NoteStarts = listOf("(", "[", " - ")
@@ -23,7 +23,7 @@ internal fun comparedTitle(title: String): String = normalized(withoutStoreNotes
 internal fun comparedFirstPart(title: String): String = normalized(firstPartOf(title))
 
 /**
- * The first part of [title] (ADR-027, How a match is judged, pass 2): what comes before its first `(`, `[`, `:` or
+ * The first part of [title] (pass 2 of matching a cover): what comes before its first `(`, `[`, `:` or
  * ` - `, once its store's notes are dropped, or the whole of it when nothing would be left before one.
  */
 internal fun firstPartOf(title: String): String {
@@ -36,7 +36,7 @@ internal fun firstPartOf(title: String): String {
 internal fun wordsOf(title: String): Set<String> = comparedTitle(title).split(' ').filter { it.isNotEmpty() }.toSet()
 
 /**
- * [title] without a store's edition notes at its end (ADR-027, How a match is judged): from its last `(`, `[` or
+ * [title] without a store's edition notes at its end: from its last `(`, `[` or
  * ` - `, a note whose last word is Version, Edition, Remaster or Remastered (with a year or not), EP or Single. They
  * name an edition of the same album, which MusicBrainz's release group merges. Dropped until none is left, and never
  * down to nothing. A note that names other music, "(Live)" or "(Acoustic)", is part of the title.

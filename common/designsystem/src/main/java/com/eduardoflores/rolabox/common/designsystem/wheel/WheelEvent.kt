@@ -1,7 +1,7 @@
 package com.eduardoflores.rolabox.common.designsystem.wheel
 
 /**
- * What the user did to the wheel: the fixed vocabulary of ADR-018. An event says what happened, not
+ * What the user did to the wheel: a fixed vocabulary. An event says what happened, not
  * what it does; `:app` and the screens decide that.
  */
 sealed interface WheelEvent {

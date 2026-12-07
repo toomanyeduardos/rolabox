@@ -16,7 +16,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** The platform's pull parser, on the JVM with Robolectric, against recorded and hand-made feeds (ADR-031, Feeds). */
+/** The platform's pull parser, on the JVM with Robolectric, against recorded and hand-made feeds. */
 @RunWith(RobolectricTestRunner::class)
 class RssFeedParserTest {
     private fun parse(path: String) = recordedStream(path).use(::parseFeed)
@@ -111,7 +111,7 @@ class RssFeedParserTest {
         assertNull(undated.description)
     }
 
-    // ADR-043: the channel's itunes:type is the show's kind. A feed with none, or a value the spec hasn't, has none.
+    // the channel's itunes:type is the show's kind. A feed with none, or a value the spec hasn't, has none.
     @Test
     fun itunesType_isTheShowsKind() {
         assertEquals(ShowKind.Episodic, parse("feeds/emperors-of-rome.xml").feed.kind)

@@ -25,8 +25,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-// The sign-in use case is a fake (ADR-021): what it does about offline mode (ADR-008, rule 7) is
-// tested in :auth:data:impl. These tests cover what the screen does with each answer.
+// The sign-in use case is a fake: what it does about offline mode is tested in :auth:data:impl. These
+// tests cover what the screen does with each answer.
 class SignInViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()

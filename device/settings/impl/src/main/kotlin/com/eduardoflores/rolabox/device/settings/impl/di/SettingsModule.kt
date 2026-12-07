@@ -26,7 +26,7 @@ abstract class SettingsModule {
     internal abstract fun bindsLicences(licences: GeneratedLicences): Licences
 
     // Declared here so the set may be empty: the device is built and shown without any part that
-    // contributes a section (ADR-020). A part adds one with @Binds @IntoSet.
+    // contributes a section. A part adds one with @Binds @IntoSet.
     @Multibinds
     abstract fun settingsSections(): Set<SettingsSection>
 }

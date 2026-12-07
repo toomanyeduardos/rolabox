@@ -34,7 +34,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.launch
 
-/** The library as queries on the index. Only the scanner reads the files (ADR-024, rule 6). */
+/** The library as queries on the index. Only the scanner reads the files. */
 @Suppress("TooManyFunctions") // One for each function of the repository.
 @Singleton
 internal class IndexLibraryRepository @Inject constructor(

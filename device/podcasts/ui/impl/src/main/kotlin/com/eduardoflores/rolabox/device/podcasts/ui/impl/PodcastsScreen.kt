@@ -19,7 +19,7 @@ import com.eduardoflores.rolabox.device.podcasts.api.Owner
 import com.eduardoflores.rolabox.device.podcasts.api.OwnerId
 
 /**
- * Connects Podcasts to its ViewModel (ADR-021). Search is always the first row, then the owners A to Z (frame 22).
+ * Connects Podcasts to its ViewModel. Search is always the first row, then the owners A to Z (frame 22).
  * With no owner, Search is alone, with a message under it (frame 23). Center on Search reports [onSearchClick], and on
  * an owner [onOwnerClick] with its grouping key.
  */

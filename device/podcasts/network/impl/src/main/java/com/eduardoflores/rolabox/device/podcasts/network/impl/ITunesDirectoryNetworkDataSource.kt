@@ -19,7 +19,7 @@ import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
-/** How many results each of a search's two requests asks for (ADR-031, The directory). */
+/** How many results each of a search's two requests asks for. */
 private const val LIMIT = 25
 
 private const val HTTP_OK = 200
@@ -32,9 +32,9 @@ private const val HTTP_TOO_MANY_REQUESTS = 429
 internal annotation class DirectorySearchUrl
 
 /**
- * Apple's iTunes Search API (ADR-031, rule 1). Each request sends the text, what it searches for, the limit and the
+ * Apple's iTunes Search API. Each request sends the text, what it searches for, the limit and the
  * phone's country, and nothing about the user or the account. The client is created on the first request, so nothing
- * opens a connection before one (ADR-008, rule 8).
+ * opens a connection before one.
  */
 internal class ITunesDirectoryNetworkDataSource @Inject constructor(
     @param:PodcastsClient private val client: Lazy<OkHttpClient>,

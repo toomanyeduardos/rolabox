@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 
 /**
- * ADR-017 rule 3: a container of text grows with it. Reports `.height(…)`, `.size(…)`,
+ * ADR-004 rule 22: a container of text grows with it. Reports `.height(…)`, `.size(…)`,
  * `.requiredHeight(…)` and `.requiredSize(…)` in the modifier of a composable call that shows text:
  * a text composable itself, or a call whose content lambda has one somewhere inside. Spacers, rules,
  * icons and other calls without text pass.
@@ -37,7 +37,7 @@ class FixedHeightAroundText(config: Config) :
             report(
                 Finding(
                     Entity.from(fixed),
-                    "ADR-017 rule 3: `.${fixed.name()}(…)` fixes the height of " +
+                    "ADR-004 rule 22: `.${fixed.name()}(…)` fixes the height of " +
                         "`${expression.name()}`, which shows text, so the text is clipped at a larger font " +
                         "scale. Use `heightIn(min = …)` or `sizeIn(…)` so it grows with its text.",
                 ),

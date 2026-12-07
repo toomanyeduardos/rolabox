@@ -10,7 +10,7 @@ private const val HTTP_NOT_MODIFIED = 304
 
 /**
  * Asks for an `http://` URL on the default port as `https://` first, and as given only when that fails to connect or
- * answers with neither a 2xx nor 304 (ADR-034, rule 4). Feeds and their images come from hosts Rolabox doesn't
+ * answers with neither a 2xx nor 304. Feeds and their images come from hosts Rolabox doesn't
  * choose, many of which serve HTTPS but kept an old URL in the feed.
  *
  * It is an application interceptor, so only the first request is upgraded: redirects are followed as the server sends

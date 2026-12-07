@@ -24,7 +24,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The merge of the choices of episode order of two phones, this one and the cloud (ADR-043, Syncing the choice). */
+/** The merge of the choices of episode order of two phones, this one and the cloud. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class EpisodeOrdersSyncerTest {
     private val local = FakePodcastsLocalDataSource()
@@ -133,7 +133,7 @@ class EpisodeOrdersSyncerTest {
         watching.cancel()
     }
 
-    // ADR-037: deleting the account deletes every choice in the cloud, cleared ones too.
+    // deleting the account deletes every choice in the cloud, cleared ones too.
     @Test
     fun deleteRemote_deletesTheUsersChoices() = runTest {
         network.remote = mapOf(SERIAL to synced(Oldest, 1_000), DAILY to synced(Feed, 1_000))

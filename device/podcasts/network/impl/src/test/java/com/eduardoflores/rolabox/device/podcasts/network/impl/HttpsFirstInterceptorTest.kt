@@ -12,7 +12,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 /**
- * ADR-034, rule 4. The hosts are an interceptor after the one under test, which answers each URL as a host would,
+ * ADR-007, rule 19. The hosts are an interceptor after the one under test, which answers each URL as a host would,
  * with no network.
  */
 class HttpsFirstInterceptorTest {

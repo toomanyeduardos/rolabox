@@ -7,7 +7,7 @@ import javax.inject.Inject
 private const val TAG = "NonFatalReport"
 
 /**
- * Debug builds don't start Crashlytics (ADR-030 rule 7), so a report goes to logcat, where the developer at the
+ * Debug builds don't start Crashlytics, so a report goes to logcat, where the developer at the
  * device sees it, with the cause's full message.
  */
 internal class LogcatNonFatalReport @Inject constructor() : NonFatalReport {

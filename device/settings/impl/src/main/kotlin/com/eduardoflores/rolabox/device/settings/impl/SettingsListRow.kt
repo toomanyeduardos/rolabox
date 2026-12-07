@@ -4,7 +4,7 @@ import com.eduardoflores.rolabox.device.settings.api.SettingsRow
 
 /**
  * A row of the settings list: Settings' own rows, in the order they are shown, and then the
- * contributed sections in the order of their slots (ADR-020, rule 16).
+ * contributed sections in the order of their slots.
  */
 internal sealed interface SettingsListRow {
     data object Shuffle : SettingsListRow
@@ -19,7 +19,7 @@ internal sealed interface SettingsListRow {
 
     data object MainMenu : SettingsListRow
 
-    /** The podcasts' own settings, a list of their own (ADR-031, frame 35). */
+    /** The podcasts' own settings, a list of their own. */
     data object Podcasts : SettingsListRow
 
     data object About : SettingsListRow

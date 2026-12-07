@@ -7,9 +7,9 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.FirebaseFirestoreException.Code
 
 /**
- * Names the Firestore exceptions that become errors (ADR-007). Returns null for anything else,
+ * Names the Firestore exceptions that become errors. Returns null for anything else,
  * which the caller rethrows. Every `:network:impl` that uses Firestore converts with it, so they
- * agree on what can pass (ADR-033).
+ * agree on what can pass.
  */
 fun Throwable.asRemoteError(): RemoteError? = (this as? FirebaseFirestoreException)?.let {
     when (it.code) {
@@ -28,8 +28,8 @@ fun Throwable.asRemoteError(): RemoteError? = (this as? FirebaseFirestoreExcepti
 
 /**
  * [asRemoteError], logging each exception it converts with Firestore's code and message, since the
- * [RemoteError] only says whether to try again (ADR-029, rule 2). A request the backend turned down is
- * also reported, with Firestore's code: it's a bug or a setup mistake. Being offline isn't (ADR-030).
+ * [RemoteError] only says whether to try again. A request the backend turned down is
+ * also reported, with Firestore's code: it's a bug or a setup mistake. Being offline isn't.
  */
 fun Throwable.asLoggedRemoteError(report: NonFatalReport): RemoteError? = asRemoteError()?.also { error ->
     val code = (this as FirebaseFirestoreException).code

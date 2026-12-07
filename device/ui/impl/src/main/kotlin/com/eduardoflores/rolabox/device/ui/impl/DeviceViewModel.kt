@@ -8,7 +8,7 @@ import com.eduardoflores.rolabox.device.playback.api.PlaybackSource
 import com.eduardoflores.rolabox.device.playback.api.SeekDirection
 import kotlinx.coroutines.flow.StateFlow
 
-/** Why a song click couldn't play, as the device tells the user (ADR-007, rule 8). */
+/** Why a song click couldn't play, as the device tells the user. */
 internal enum class PlayFailure {
     /** The list the song is in couldn't be read from the library. */
     LibraryUnavailable,
@@ -22,8 +22,8 @@ internal enum class PlayFailure {
 
 /**
  * What the device does with playback: the song click, the ⏮, ⏭ and ⏯ buttons, and whether something is
- * loaded and playing, for the main menu's row and the header's record (ADR-018). [DeviceViewModelImpl]
- * implements it (ADR-021).
+ * loaded and playing, for the main menu's row and the header's record. [DeviceViewModelImpl]
+ * implements it.
  */
 internal abstract class DeviceViewModel : ViewModel() {
     /** Whether a song is loaded, so the main menu shows its Now Playing row. */
@@ -36,13 +36,13 @@ internal abstract class DeviceViewModel : ViewModel() {
     abstract val isPlaying: StateFlow<Boolean>
 
     /**
-     * Whether each row of the main menu that can be hidden is shown, a preference (ADR-020, rule 15). Every
+     * Whether each row of the main menu that can be hidden is shown, a preference. Every
      * row is shown until the preferences have loaded, and if they can't be read.
      */
     abstract val mainMenuRows: StateFlow<Map<MainMenuRow, MainMenuRowVisibility>>
 
     /**
-     * Whether the wheel clicks, the Clicker preference (ADR-011). It clicks until the preferences have loaded,
+     * Whether the wheel clicks, the Clicker preference. It clicks until the preferences have loaded,
      * and if they can't be read, as Clicker's default is On.
      */
     abstract val clicks: StateFlow<Boolean>
@@ -58,7 +58,7 @@ internal abstract class DeviceViewModel : ViewModel() {
 
     /**
      * Shuffle Songs: plays the whole library in a random order, from a random song, in place of what was loaded, and
-     * then calls [onPlaying] (ADR-028, rule 5). With nothing to play, or when it can't, nothing happens and nothing is
+     * then calls [onPlaying]. With nothing to play, or when it can't, nothing happens and nothing is
      * said: the row stays as it was.
      */
     abstract fun onShuffleSongsClick(onPlaying: () -> Unit)

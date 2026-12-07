@@ -16,7 +16,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// ADR-037: deleting an account deletes each kind of synced data, with sync paused for that user.
+// deleting an account deletes each kind of synced data, with sync paused for that user.
 class SyncedDataDeletionTest {
     private val pause = SyncPause()
 

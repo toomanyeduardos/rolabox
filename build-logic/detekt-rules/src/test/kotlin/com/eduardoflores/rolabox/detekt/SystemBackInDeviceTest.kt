@@ -25,7 +25,7 @@ class SystemBackInDeviceTest {
         )
 
         assertEquals(listOf(6, 7), findings.map { it.entity.location.source.line })
-        assertTrue(findings.all { it.message.startsWith("ADR-018 rule 9:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-005 rule 9:") })
     }
 
     @Test
@@ -59,7 +59,7 @@ class SystemBackInDeviceTest {
         )
 
         assertEquals(1, findings.size)
-        assertTrue(findings.single().message.startsWith("ADR-018 rule 9:"))
+        assertTrue(findings.single().message.startsWith("ADR-005 rule 9:"))
     }
 
     @Test
@@ -117,7 +117,7 @@ class SystemBackInDeviceTest {
     }
 
     @Test
-    fun `passes a full screen and the app stack, where back is ADR-012's`() {
+    fun `passes a full screen and the app stack, where back is ADR-004's`() {
         val findings = rule.lint(
             """
             package com.eduardoflores.rolabox

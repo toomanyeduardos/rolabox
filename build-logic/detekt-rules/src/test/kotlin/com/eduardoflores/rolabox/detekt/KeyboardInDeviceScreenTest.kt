@@ -27,7 +27,7 @@ class KeyboardInDeviceScreenTest {
         )
 
         assertEquals(listOf(6, 7, 8, 8, 9), findings.map { it.entity.location.source.line })
-        assertTrue(findings.all { it.message.startsWith("ADR-032 rule 2:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-005 rule 26:") })
     }
 
     @Test

@@ -11,8 +11,8 @@ import org.jetbrains.kotlin.psi.KtElement
 import org.jetbrains.kotlin.psi.KtQualifiedExpression
 
 /**
- * ADR-048 rule 1: App Check's token is never refreshed by itself, so it's fetched only when Firestore or Auth asks
- * for one, and nothing is sent in no-account mode (ADR-008 rule 6).
+ * ADR-003 rule 44: App Check's token is never refreshed by itself, so it's fetched only when Firestore or Auth asks
+ * for one, and nothing is sent in no-account mode (ADR-003 rule 6).
  *
  * The rule reports, by name, a call of `installAppCheckProviderFactory` whose second argument isn't the literal
  * `false` (the one-argument form refreshes whenever Firebase's data collection flag is on), and a call of
@@ -42,7 +42,7 @@ class AppCheckAutoRefresh(config: Config) :
         report(
             Finding(
                 Entity.from(element),
-                "ADR-048 rule 1: App Check's automatic token refresh is turned on. Install the provider with " +
+                "ADR-003 rule 44: App Check's automatic token refresh is turned on. Install the provider with " +
                     "installAppCheckProviderFactory(factory, false), and never turn refresh on.",
             ),
         )

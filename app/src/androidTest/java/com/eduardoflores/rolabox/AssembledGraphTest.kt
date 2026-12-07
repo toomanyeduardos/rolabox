@@ -21,7 +21,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The real graph, as `:app` assembles it (ADR-020, rule 20). A contribution that is missing doesn't
+ * The real graph, as `:app` assembles it (ADR-001, rule 20). A contribution that is missing doesn't
  * fail the build, so every one that should be there is checked here, and so is that there are no others.
  */
 @HiltAndroidTest
@@ -61,7 +61,7 @@ class AssembledGraphTest {
         assertEquals(SignOutKey, accountRow().opens)
     }
 
-    // Each part with synced data adds its own Syncer (ADR-022, rule 8). The classes are internal to the
+    // Each part with synced data adds its own Syncer (ADR-001, rule 58). The classes are internal to the
     // parts, so they are told apart by name.
     @Test
     fun sync_runsThePreferencesFollowsAndEpisodeOrdersSyncersAndNoOther() {

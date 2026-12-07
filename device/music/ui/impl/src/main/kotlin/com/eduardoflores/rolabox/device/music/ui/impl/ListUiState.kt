@@ -15,8 +15,8 @@ internal sealed interface ListUiState<out T> {
     data object Failed : ListUiState<Nothing>
 
     /**
-     * The album, artist or genre this list is of is no longer in the library, as when a scan moves its songs to another
-     * (ADR-024). The display says so, and MENU goes back.
+     * The album, artist or genre this list is of is no longer in the library, as when a scan moves its songs to
+     * another. The display says so, and MENU goes back.
      */
     data object Gone : ListUiState<Nothing>
 }

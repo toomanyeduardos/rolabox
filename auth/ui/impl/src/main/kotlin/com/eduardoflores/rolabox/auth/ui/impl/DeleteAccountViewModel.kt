@@ -7,15 +7,15 @@ import com.eduardoflores.rolabox.auth.ui.impl.signin.SignInStepResult
 import kotlinx.coroutines.flow.StateFlow
 
 internal data class DeleteAccountUiState(
-    /** The account has a password, so the screen asks for it (ADR-037). */
+    /** The account has a password, so the screen asks for it. */
     val showsPassword: Boolean = false,
-    /** The account signs in with Google, so the screen offers its button. Both when linked (ADR-013). */
+    /** The account signs in with Google, so the screen offers its button. Both when linked. */
     val showsGoogle: Boolean = false,
     val password: String = "",
     val passwordError: DeleteAccountPasswordError? = null,
     val formError: DeleteAccountFormError? = null,
     val isLoading: Boolean = false,
-    /** Set while Google's account picker is due (ADR-009). */
+    /** Set while Google's account picker is due. */
     val signInRequest: SignInRequest? = null,
     /** The account is deleted, and the screen should be left for Sign in. */
     val isFinished: Boolean = false,
@@ -41,7 +41,7 @@ internal enum class DeleteAccountFormError {
 }
 
 /**
- * What the Delete account screen shows, and what the user does on it (ADR-021, ADR-037).
+ * What the Delete account screen shows, and what the user does on it.
  * [DeleteAccountViewModelImpl] implements it.
  */
 internal abstract class DeleteAccountViewModel : ViewModel() {

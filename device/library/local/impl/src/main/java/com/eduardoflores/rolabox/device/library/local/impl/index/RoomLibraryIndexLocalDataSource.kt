@@ -129,7 +129,7 @@ internal class RoomLibraryIndexLocalDataSource @Inject constructor(
     private fun toError(error: Throwable): LibraryError? = toLibraryError(error, report)
 }
 
-/** The library database's exceptions as errors. A corrupt database is reported: it should never happen (ADR-030). */
+/** The library database's exceptions as errors. A corrupt database is reported: it should never happen. */
 internal fun toLibraryError(error: Throwable, report: NonFatalReport): LibraryError? = when (error) {
     is SQLiteDatabaseCorruptException -> {
         report.report("StorageError.Corrupted Room", error)

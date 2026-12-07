@@ -10,7 +10,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Records what it was asked, and answers what the test set. It holds none of the real use case's order (ADR-037),
+ * Records what it was asked, and answers what the test set. It holds none of the real use case's order,
  * which is tested where it is implemented, in `:auth:data:impl`.
  */
 @Singleton

@@ -13,7 +13,7 @@ import javax.inject.Inject
 
 /**
  * The entries of the auth screens. This is the one place that names their concrete ViewModels, since
- * Hilt creates a ViewModel by its class. The routes take the abstract ones (ADR-021).
+ * Hilt creates a ViewModel by its class. The routes take the abstract ones.
  */
 internal class AuthUiEntriesImpl @Inject constructor() : AuthUiEntries {
     override fun appStackEntries(

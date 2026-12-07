@@ -21,7 +21,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-// ADR-037: the user re-authenticates with what their account has, and the account is deleted.
+// the user re-authenticates with what their account has, and the account is deleted.
 class DeleteAccountViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()

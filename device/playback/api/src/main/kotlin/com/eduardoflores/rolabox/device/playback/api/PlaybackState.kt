@@ -24,8 +24,8 @@ interface PlaybackState {
     val position: Flow<Duration>
 
     /**
-     * The whole list that was played, including the items before the one it started from, in the order it plays
-     * (ADR-028): the list's own order, or a shuffled one. Under Repeat All with Shuffle on, it is the order of this
+     * The whole list that was played, including the items before the one it started from, in the order it plays:
+     * the list's own order, or a shuffled one. Under Repeat All with Shuffle on, it is the order of this
      * round.
      */
     val queue: Flow<List<PlaybackItem>>
@@ -35,7 +35,7 @@ interface PlaybackState {
 
     /**
      * Whether [queue] plays in a shuffled order: Shuffle is Songs or Albums, or the queue came from
-     * [PlaybackController.shuffle] (ADR-028). `false` when nothing is loaded.
+     * [PlaybackController.shuffle]. `false` when nothing is loaded.
      */
     val isShuffled: Flow<Boolean>
 
@@ -68,13 +68,13 @@ interface PlaybackState {
 
     /**
      * The download of [currentItem], as [ItemDownloads] has it, while one is loaded: an episode that is being or was
-     * downloaded (ADR-031, Stream while downloading). `null` when nothing is loaded, or the item has no download, as a
+     * downloaded. `null` when nothing is loaded, or the item has no download, as a
      * song never does.
      */
     val download: Flow<ItemDownload?>
 
     /**
-     * What the loaded episode waits for, once it ran out of bytes with no network it may use (ADR-031, rule 15). It is
+     * What the loaded episode waits for, once it ran out of bytes with no network it may use. It is
      * still playing while it waits, at the same position, and goes on by itself when the network allows it. Pausing it
      * ends the wait. `null` otherwise.
      */

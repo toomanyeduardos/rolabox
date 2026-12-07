@@ -12,8 +12,8 @@ internal const val CRASHLYTICS_COLLECTION_PLACEHOLDER = "crashlyticsCollectionEn
 private const val RELEASE = "release"
 
 /**
- * Crashlytics for every build type of the app (ADR-030): collection only in release (rule 7), and the release's
- * mapping file uploaded when the build has a real Firebase config, so the upload can find its app (rule 8).
+ * Crashlytics for every build type of the app: collection only in release, and the release's mapping file
+ * uploaded when the build has a real Firebase config, so the upload can find its app.
  */
 internal fun Project.configureCrashReporting(usesRealConfig: Boolean) {
     pluginManager.apply("com.google.firebase.crashlytics")

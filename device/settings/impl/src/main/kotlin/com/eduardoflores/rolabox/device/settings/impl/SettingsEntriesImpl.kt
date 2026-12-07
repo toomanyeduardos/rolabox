@@ -16,8 +16,8 @@ import javax.inject.Inject
 
 /**
  * The settings screens in the display, and the full screens of the sections that other parts
- * contributed (ADR-020). This is the one place that names the screens' concrete ViewModels, since
- * Hilt creates a ViewModel by its class. The routes take the abstract ones (ADR-021).
+ * contributed. This is the one place that names the screens' concrete ViewModels, since
+ * Hilt creates a ViewModel by its class. The routes take the abstract ones.
  */
 internal class SettingsEntriesImpl @Inject constructor(sections: Set<@JvmSuppressWildcards SettingsSection>) :
     SettingsEntries {

@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-/** Stores the preferences in [PreferencesStore], each synced field under two keys (ADR-011). */
+/** Stores the preferences in [PreferencesStore], each synced field under two keys (ADR-003). */
 // One setter for each preference of the data source, and the few they share.
 @Suppress("TooManyFunctions")
 internal class PreferencesLocalDataSourceImpl @Inject constructor(
@@ -129,7 +129,7 @@ private val ClickerField = StoredField("clicker", Clicker.entries, Clicker.ON)
 private val ShuffleField = StoredField("shuffle", Shuffle.entries, Shuffle.OFF)
 private val RepeatField = StoredField("repeat", Repeat.entries, Repeat.OFF)
 
-// Each row is a field of its own (ADR-011, rule 9). The keys are written out, not derived from the
+// Each row is a field of its own. The keys are written out, not derived from the
 // enum, so renaming a row in code never moves its stored value.
 private val MainMenuRowFields = MainMenuRow.entries.associateWith { row ->
     val key = when (row) {

@@ -52,7 +52,7 @@ class ArtworkBitmapLoaderTest {
     @Test
     fun anItemsArtworkUri_namesItsRef() {
         assertEquals(ref, artworkRefOf(artworkUriOf(ref)))
-        // A new version is a new URI for the same song (ADR-027).
+        // A new version is a new URI for the same song.
         assertEquals(ref, artworkRefOf(artworkUriOf(ref, version = 2)))
         assertNotEquals(artworkUriOf(ref), artworkUriOf(ref, version = 2))
         assertNull(artworkRefOf(Uri.parse("content://media/external/audio/media/7")))

@@ -4,7 +4,7 @@ import arrow.core.Either
 import com.eduardoflores.rolabox.device.library.api.ArtworkImage
 import com.eduardoflores.rolabox.device.library.api.LibraryError
 
-/** The system's thumbnail of a song, which is its cover (ADR-026). */
+/** The system's thumbnail of a song, which is its cover. */
 interface ArtworkLocalDataSource {
     /**
      * The cover of the file at [uri], at most [ARTWORK_SIZE] pixels on its longest side: the picture embedded in its

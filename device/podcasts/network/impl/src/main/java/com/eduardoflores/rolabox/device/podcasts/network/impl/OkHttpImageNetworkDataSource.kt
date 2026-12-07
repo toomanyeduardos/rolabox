@@ -23,7 +23,7 @@ import okhttp3.Response
  */
 internal const val MAX_IMAGE_BYTES = 20L * 1024 * 1024
 
-/** Images over OkHttp, the podcasts' client (ADR-031, Artwork; ADR-027, rule 7). Redirects are followed. */
+/** Images over OkHttp, the podcasts' client. Redirects are followed. */
 internal class OkHttpImageNetworkDataSource @Inject constructor(
     @param:PodcastsClient private val client: Lazy<OkHttpClient>,
     @param:Dispatcher(IO) private val ioDispatcher: CoroutineDispatcher,

@@ -2,7 +2,7 @@ package com.eduardoflores.rolabox.device.library.network.impl
 
 import com.eduardoflores.rolabox.device.library.network.api.CoverQuery
 
-/** The most candidates of pass 2 asked for their track counts, and for their cover (ADR-027, How a match is judged). */
+/** The most candidates of pass 2 asked for their track counts, and for their cover. */
 internal const val MAX_CANDIDATES = 3
 
 private const val ALBUM = "Album"
@@ -10,11 +10,11 @@ private const val LIVE = "Live"
 private const val NO_DATE = "9999"
 private const val YEAR_LENGTH = 4
 
-/** What, after an album's first part, says it is a live recording (ADR-027, hint 2). */
+/** What, after an album's first part, says it is a live recording. */
 private val LiveWords = setOf("live", "concert", "unplugged")
 
 /**
- * The candidates whose track counts the ranking needs (ADR-027, hint 3): the ones hints 1 and 2 leave first and equal,
+ * The candidates whose track counts the ranking needs: the ones hints 1 and 2 leave first and equal,
  * at most [MAX_CANDIDATES] of them, and none when the album has no track numbers or only one candidate is left.
  */
 internal fun needingTrackCounts(candidates: List<ReleaseGroup>, album: CoverQuery): List<ReleaseGroup> {
@@ -24,7 +24,7 @@ internal fun needingTrackCounts(candidates: List<ReleaseGroup>, album: CoverQuer
 }
 
 /**
- * Pass 2's [candidates], the closest first (ADR-027, How a match is judged): by the full title, then live when the
+ * Pass 2's [candidates], the closest first: by the full title, then live when the
  * album says so, then enough tracks by [trackCounts] (each release group's, by its id), then the album's year, then
  * an album, then the earliest. Each hint decides only between the ones the hints before it left equal, and the
  * answer's order between the ones none tells apart.

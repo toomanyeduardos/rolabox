@@ -12,9 +12,9 @@ dependencies {
     implementation(project(":common:userdata:api"))
     implementation(project(":common:sync:api"))
     implementation(project(":common:util"))
-    // The one provider of Firestore, and the conversion of its exceptions (ADR-033).
+    // The one provider of Firestore, and the conversion of its exceptions.
     implementation(project(":common:firestore"))
-    // Firestore is a dependency of :network:impl modules and :common:firestore only (ADR-033, rule 3).
+    // Firestore is a dependency of :network:impl modules and :common:firestore only.
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.firestore)
     // Awaits Firebase's Tasks.

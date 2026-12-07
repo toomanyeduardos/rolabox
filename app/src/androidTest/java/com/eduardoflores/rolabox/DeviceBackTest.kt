@@ -44,7 +44,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * The system's back on the device as it is assembled (ADR-018, rule 9): from any depth it leaves the
+ * The system's back on the device as it is assembled (ADR-005, rule 9): from any depth it leaves the
  * app, and it never pops the screen stack or accepts scrub. The device is the first screen of the app
  * stack here, as it is after sign-in, so a back that nothing handles reaches the activity.
  * MENU, the only way back inside the display, is in [DeviceNavigationTest], and back from the account,
@@ -188,7 +188,7 @@ class DeviceBackTest {
         assertEquals(emptyList<Duration>(), playback.seekCalls)
     }
 
-    /** The rows the library has. A library that fails is a failed test, not an empty list (ADR-007, rule 7). */
+    /** The rows the library has. A library that fails is a failed test, not an empty list. */
     private fun <T> Flow<Either<LibraryError, List<T>>>.rows(): List<T> =
         runBlocking { first().getOrElse { error -> throw AssertionError("The library failed: $error") } }
 
@@ -207,5 +207,5 @@ private const val SCRUB_STEPS = 5
 private const val LEAVE_TIMEOUT_MILLIS = 5_000L
 private const val POLL_MILLIS = 50L
 
-// Longer than scrub's wait of 3 s (ADR-018, rule 16), which is internal to the playback screens.
+// Longer than scrub's wait of 3 s, which is internal to the playback screens.
 private const val AFTER_SCRUB_IDLE_MILLIS = 3_500L

@@ -16,13 +16,13 @@ import java.util.Date
 import javax.inject.Inject
 
 /**
- * Stores the user's choices of episode order in `users/{uid}/podcastEpisodeOrders/{showKey}` (ADR-043, Syncing the
- * choice), where `showKey` is the show's directory id, with `value`, the choice's name, and `updatedAt`. The fields
+ * Stores the user's choices of episode order in `users/{uid}/podcastEpisodeOrders/{showKey}`,
+ * where `showKey` is the show's directory id, with `value`, the choice's name, and `updatedAt`. The fields
  * are checked by `firebase/firestore.rules`, so they change only together with the rules. Apart from the follows, so
  * a phone that doesn't know the choices never writes over one. A cleared choice is `Feed`, never a deleted document:
- * only deleting the account deletes them, every one (ADR-037).
+ * only deleting the account deletes them, every one.
  *
- * Firestore is created on the first sync, never before, so no-account mode never creates it (ADR-008, rule 8).
+ * Firestore is created on the first sync, never before, so no-account mode never creates it.
  */
 internal class FirestoreEpisodeOrdersNetworkDataSource @Inject constructor(
     firestore: Lazy<FirebaseFirestore>,

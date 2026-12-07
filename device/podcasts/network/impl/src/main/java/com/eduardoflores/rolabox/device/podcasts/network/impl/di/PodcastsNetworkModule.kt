@@ -46,7 +46,7 @@ abstract class PodcastsNetworkModule {
         dataSource: ConnectivityConnectionNetworkDataSource,
     ): ConnectionNetworkDataSource
 
-    // Firestore comes from :common:firestore, and is created only when a sync calls this (ADR-033; ADR-008, rule 8).
+    // Firestore comes from :common:firestore, and is created only when a sync calls this.
     @Binds
     internal abstract fun bindsFollowsNetworkDataSource(
         dataSource: FirestoreFollowsNetworkDataSource,
@@ -78,8 +78,7 @@ abstract class PodcastsNetworkModule {
 
         /**
          * The podcasts' client, for the directory, the feeds, their images and the audio check. It sends nothing of its
-         * own, and keeps no cookies (ADR-031, rule 1; ADR-034, rule 5). An `http://` URL is tried as HTTPS first
-         * (ADR-034, rule 4).
+         * own, and keeps no cookies. An `http://` URL is tried as HTTPS first.
          */
         @Provides
         @Singleton

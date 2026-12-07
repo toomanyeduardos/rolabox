@@ -80,7 +80,7 @@
     <string name="account_sign_out_error">Couldn\'t sign out. Please try again.</string>
     <string name="account_sign_out_delete_account">Delete account</string>
 
-    <!-- Delete account (ADR-037) -->
+    <!-- Delete account -->
     <string name="account_lcd_delete_account">Delete account</string>
     <string name="account_lcd_err_wrong_password">ERR BAD PASSWORD</string>
     <string name="account_lcd_err_sign_in_again">ERR SIGN IN AGAIN</string>

@@ -36,16 +36,16 @@ import kotlinx.coroutines.launch
 /** How far one step of the wheel moves the marker in scrub. Tune it once it can be felt. */
 internal val ScrubStep: Duration = 1.seconds
 
-/** How long scrub waits for a turn before it is accepted on its own (ADR-018, rule 16). */
+/** How long scrub waits for a turn before it is accepted on its own. */
 internal val ScrubIdle: Duration = 3.seconds
 
-/** How long the volume stays on the bar after a turn, before the time returns (ADR-018, rule 16). */
+/** How long the volume stays on the bar after a turn, before the time returns. */
 internal val VolumeIdle: Duration = 2.seconds
 
 /**
- * Observes the playback state and owns none of it (ADR-018, rule 10): the screen can be popped while the
+ * Observes the playback state and owns none of it: the screen can be popped while the
  * music continues, and the next one starts from the state again. What it does own is the mode of the
- * screen and the marker of scrub, which is only sought when scrub is accepted (ADR-018, rule 16).
+ * screen and the marker of scrub, which is only sought when scrub is accepted.
  */
 @HiltViewModel
 internal class NowPlayingViewModelImpl @Inject constructor(
@@ -122,7 +122,7 @@ internal class NowPlayingViewModelImpl @Inject constructor(
                 marker.value = ScrubMarker(start, (from + ScrubStep * steps).coerceIn(Duration.ZERO, end))
                 acceptScrubAfterIdle()
             } else {
-                // One step of the wheel is one step of the phone's volume, which stops at its own ends (ADR-023).
+                // One step of the wheel is one step of the phone's volume, which stops at its own ends.
                 playbackController.changeVolume(steps)
                 mode.value = NowPlayingMode.Volume
                 afterIdle(VolumeIdle) { mode.value = NowPlayingMode.Time }
@@ -171,8 +171,8 @@ internal class NowPlayingViewModelImpl @Inject constructor(
 
     /**
      * Scrub doesn't carry over to another start of an item, whether the queue moved on, ⏮ started the same item
-     * again or the queue ended (ADR-018, rule 16). It runs with [uiState], so only while the screen is observed
-     * (ADR-006, rule 5): unobserved, scrub's own timer ends it, and a marker of another start is never sought.
+     * again or the queue ended. It runs with [uiState], so only while the screen is observed:
+     * unobserved, scrub's own timer ends it, and a marker of another start is never sought.
      */
     private fun endScrubOnAnotherStart(item: PlaybackItem?, start: Int) {
         if (mode.value == NowPlayingMode.Scrub && (item == null || start != scrubStart)) {
@@ -201,10 +201,10 @@ internal class NowPlayingViewModelImpl @Inject constructor(
 }
 
 /**
- * The artwork of the item playing, `null` while it loads and when it has none (ADR-026): a song's cover, or an
- * episode's artwork, from the podcasts (ADR-031, Artwork). Another item clears it first, so the last item's artwork
+ * The artwork of the item playing, `null` while it loads and when it has none: a song's cover, or an
+ * episode's artwork, from the podcasts. Another item clears it first, so the last item's artwork
  * never stands for this one. Artwork that arrives while the item plays, downloaded for its album or its episode,
- * replaces the placeholder (ADR-027). One that can't be read has none: the screen has nothing to say about it.
+ * replaces the placeholder. One that can't be read has none: the screen has nothing to say about it.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 private fun Flow<PlaybackItem?>.artworkOf(
@@ -253,7 +253,7 @@ private fun ItemDownload?.downloaded(): Float? = when (this) {
     ItemDownload.Failed, null -> null
 }
 
-/** What the corner says: what the episode waits for first, then that it downloads (ADR-031, frames 28 and 37). */
+/** What the corner says: what the episode waits for first, then that it downloads. */
 private fun episodeTag(waiting: PlaybackError.Waiting?, download: ItemDownload?): EpisodeTag? = when {
     waiting == PlaybackError.MobileDataOff -> EpisodeTag.WaitingForWifi
     waiting == PlaybackError.NoConnection -> EpisodeTag.WaitingForConnection

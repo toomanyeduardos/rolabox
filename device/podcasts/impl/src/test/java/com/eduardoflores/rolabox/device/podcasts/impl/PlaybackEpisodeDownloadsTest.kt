@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Playback's downloads, as each episode's download state (ADR-031, Downloads). */
+/** Playback's downloads, as each episode's download state. */
 class PlaybackEpisodeDownloadsTest {
     private val playback = FakeItemDownloads()
     private val downloads = PlaybackEpisodeDownloads(playback)

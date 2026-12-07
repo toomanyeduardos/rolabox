@@ -14,12 +14,12 @@ import com.eduardoflores.rolabox.device.host.HandleWheelEvents
 import com.eduardoflores.rolabox.device.host.rememberListHighlight
 
 /**
- * A list on the display, driven by the wheel (ADR-018): turning moves the highlight, which stops at
+ * A list on the display, driven by the wheel: turning moves the highlight, which stops at
  * the first and last rows, and center reports the index of the highlighted row to [onCenter]. It does
  * nothing while there are no rows to highlight. [onPlayPause] is for a list whose rows can be played: ⏯
- * reports the highlighted row to it, and on every other list ⏯ isn't the screen's (ADR-018, rule 5).
+ * reports the highlighted row to it, and on every other list ⏯ isn't the screen's.
  *
- * The highlight is saved with the entry that calls this (ADR-018, rule 7), and belongs to the host's
+ * The highlight is saved with the entry that calls this, and belongs to the host's
  * holder. [emptyText] is shown when the list has no rows.
  *
  * [sortedByName] is for a list whose rows are sorted by their labels, such as the artists, the albums and
@@ -58,7 +58,7 @@ internal fun WheelList(
 }
 
 /**
- * The stateless list that previews and screenshot tests call (ADR-021, rule 4). [letter] is shown over
+ * The stateless list that previews and screenshot tests call. [letter] is shown over
  * the rows while the list is turned fast, and null shows none.
  */
 @Composable

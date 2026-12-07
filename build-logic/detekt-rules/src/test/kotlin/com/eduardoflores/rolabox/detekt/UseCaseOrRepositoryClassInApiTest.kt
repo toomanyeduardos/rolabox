@@ -24,7 +24,7 @@ class UseCaseOrRepositoryClassInApiTest {
         )
 
         assertEquals(3, findings.size)
-        assertTrue(findings.all { it.message.startsWith("ADR-021 rule 1:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-001 rule 42:") })
         assertEquals(1, findings.first().entity.location.source.line)
     }
 

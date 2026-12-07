@@ -41,7 +41,7 @@ internal fun LegalRoute() {
     )
 }
 
-/** The stateless text that previews and screenshot tests call (ADR-021, rule 4). */
+/** The stateless text that previews and screenshot tests call. */
 @Composable
 internal fun LegalText(scrolledLines: Int, onScrollableLinesChange: (Int) -> Unit) {
     DeviceListAndText(

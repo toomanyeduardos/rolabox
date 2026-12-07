@@ -159,7 +159,7 @@ internal class RoomPodcastsLocalDataSource @Inject constructor(
     override suspend fun getSyncedFollows(): Either<PodcastError, SyncedFollows> =
         catchNamed(::toError) { dao.getFollows().toSyncedFollows() }
 
-    // Resolved inside the transaction, against what is stored at that moment (ADR-011, rule 3).
+    // Resolved inside the transaction, against what is stored at that moment.
     override suspend fun applySyncedFollows(follows: SyncedFollows): Either<PodcastError, Set<DirectoryId>> =
         catchNamed(::toError) {
             val entities = follows.map { (directoryId, follow) -> follow.toEntity(directoryId.value) }
@@ -174,7 +174,7 @@ internal class RoomPodcastsLocalDataSource @Inject constructor(
     override suspend fun getSyncedEpisodeOrders(): Either<PodcastError, SyncedEpisodeOrders> =
         catchNamed(::toError) { dao.getEpisodeOrders().toSyncedEpisodeOrders() }
 
-    // Resolved inside the transaction, against what is stored at that moment (ADR-011, rule 3). A stored value this
+    // Resolved inside the transaction, against what is stored at that moment. A stored value this
     // version doesn't know is older than any it does: a newer version's, which its own sync keeps.
     override suspend fun applySyncedEpisodeOrders(orders: SyncedEpisodeOrders): Either<PodcastError, Unit> =
         catchNamed(::toError) {
@@ -192,9 +192,9 @@ internal class RoomPodcastsLocalDataSource @Inject constructor(
 }
 
 /**
- * The podcasts database's exceptions as errors. Every database failure is reported (ADR-031, Errors), but a full
- * disk, which is the phone's state and an expected outcome (ADR-030, rule 6). The kind names the exception's class,
- * the backend's code, since the report carries neither the exception's class nor its message (ADR-030, rule 5):
+ * The podcasts database's exceptions as errors. Every database failure is reported, but a full
+ * disk, which is the phone's state and an expected outcome. The kind names the exception's class,
+ * the backend's code, since the report carries neither the exception's class nor its message:
  * without it, a broken constraint, a failing disk and a locked database would share one stack trace and one kind.
  */
 internal fun toPodcastError(error: Throwable, report: NonFatalReport): PodcastError? = when (error) {

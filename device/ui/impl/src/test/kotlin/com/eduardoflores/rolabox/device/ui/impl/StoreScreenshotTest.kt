@@ -28,7 +28,7 @@ import com.eduardoflores.rolabox.device.host.DeviceScreen
 import kotlin.math.roundToInt
 import org.junit.Test
 
-/** The main menu, the hero of the Play listing and the README (ADR-039), and Play's feature graphic (ADR-041). */
+/** The main menu, the hero of the Play listing and the README, and Play's feature graphic. */
 class StoreScreenshotTest : StoreScreenshot() {
     // Something plays, so Now Playing leads the menu and the record spins; the highlight is on Music.
     @Test
@@ -72,7 +72,7 @@ private fun MainMenuDevice() {
 
 /**
  * Lays the content out at its own size, then takes up and draws at [factor] times that size. The density and the
- * font scale stay the graphic's (ADR-017 rule 2); only the drawing is scaled. Use it to shrink: an enlarged vector
+ * font scale stay the graphic's; only the drawing is scaled. Use it to shrink: an enlarged vector
  * is drawn from a small bitmap and goes soft.
  */
 private fun Modifier.drawnAt(factor: Float): Modifier = this

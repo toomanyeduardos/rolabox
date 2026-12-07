@@ -15,7 +15,7 @@ private const val FIRST_NON_ASCII = 0x80
 /**
  * Text a tag declares as Latin-1, or that has no declaration, as ID3v1. Latin-1's 0x80 to 0x9F are control characters
  * no tag means, and Windows taggers wrote CP1252 there, so it is read as CP1252. Bytes past ASCII that are valid UTF-8
- * can't be there by chance, so they are read as UTF-8. Other code pages aren't guessed (ADR-024).
+ * can't be there by chance, so they are read as UTF-8. Other code pages aren't guessed.
  */
 internal fun ByteArray.decodeLegacy(): String {
     val utf8 = if (any { (it.toInt() and 0xFF) >= FIRST_NON_ASCII }) strictUtf8() else null

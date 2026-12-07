@@ -50,19 +50,19 @@ internal enum class EpisodeRow {
     PlayFromStart,
 
     /**
-     * In place of Play, for an episode with no download while episodes need Wi-Fi (ADR-031, frame 36). Center opens
+     * In place of Play, for an episode with no download while episodes need Wi-Fi. Center opens
      * the podcasts' settings, where Use Mobile Data is.
      */
     NeedsWifi,
 
     /**
-     * In place of Play, for an episode from search whose publisher refuses its audio (ADR-031, Search). Center does
+     * In place of Play, for an episode from search whose publisher refuses its audio. Center does
      * nothing, so nothing is added to the library.
      */
     NotAvailable,
 }
 
-/** Why center couldn't play the episode, as the screen tells the user (ADR-018, rule 18). */
+/** Why center couldn't play the episode, as the screen tells the user. */
 internal enum class EpisodePlayFailure {
     /** The episode, its show or its position couldn't be read, or it is no longer in the library. */
     EpisodeUnavailable,
@@ -70,10 +70,10 @@ internal enum class EpisodePlayFailure {
     /** The player couldn't be reached. */
     PlayerUnavailable,
 
-    /** The phone hasn't room for the episode's download (ADR-031, Downloads). */
+    /** The phone hasn't room for the episode's download. */
     StorageFull,
 
-    /** The episode has no download, and Use Mobile Data is Off on a metered network (ADR-031, Mobile data). */
+    /** The episode has no download, and Use Mobile Data is Off on a metered network. */
     MobileDataOff,
 }
 
@@ -120,13 +120,13 @@ internal data class EpisodeWheel(val row: Int = 0, val lines: Int = 0) {
 }
 
 /**
- * The Episode screen of an episode in the library (frame 26), and where the wheel is on it (ADR-021).
+ * The Episode screen of an episode in the library (frame 26), and where the wheel is on it.
  * [EpisodeViewModelImpl] implements it.
  */
 internal abstract class EpisodeViewModel : ViewModel() {
     abstract val uiState: StateFlow<ListUiState<EpisodeContent>>
 
-    /** The highlighted row and how far the description is scrolled, saved with the entry (ADR-018, rule 7). */
+    /** The highlighted row and how far the description is scrolled, saved with the entry. */
     abstract val wheel: StateFlow<EpisodeWheel>
 
     abstract fun onTurn(steps: Int)
@@ -138,7 +138,7 @@ internal abstract class EpisodeViewModel : ViewModel() {
     abstract val playFailure: StateFlow<EpisodePlayFailure?>
 
     /**
-     * Center: plays the episode as the highlighted row says, alone (ADR-031, rule 11), and then calls [onPlaying]. Play
+     * Center: plays the episode as the highlighted row says, alone, and then calls [onPlaying]. Play
      * and Play from Start start at 0:00, and Resume where the user stopped. When it can't play, [onPlaying] isn't
      * called, and [playFailure] says why. On Needs Wi-Fi it plays nothing, and calls [onAllowMobileData].
      */
@@ -186,7 +186,7 @@ internal class EpisodeViewModelImpl @AssistedInject constructor(
 
     override fun onScrollableLinesChange(lines: Int) = savedWheel.setScrollableLines(lines)
 
-    // Playing downloads the episode, and plays it as it arrives (ADR-031, rule 8).
+    // Playing downloads the episode, and plays it as it arrives.
     override fun onCenter(onPlaying: () -> Unit, onAllowMobileData: () -> Unit) {
         val rows = (uiState.value as? ListUiState.Loaded)?.value?.rows ?: return
         val row = rows.getOrNull(savedWheel.current().row.coerceIn(0, rows.lastIndex)) ?: return
@@ -224,7 +224,7 @@ internal class EpisodeViewModelImpl @AssistedInject constructor(
 }
 
 /**
- * The Episode screen's wheel, saved with its entry (ADR-018, rule 7): the highlighted row and how far the description
+ * The Episode screen's wheel, saved with its entry: the highlighted row and how far the description
  * is scrolled, for the episodes of the library and those from search alike.
  */
 internal class SavedEpisodeWheel(private val savedState: SavedStateHandle, scope: CoroutineScope) {
@@ -269,7 +269,7 @@ private fun withShow(
 
 /**
  * An episode of the library: Play when it is unplayed or played, from 0:00, and Resume and Play from Start when it is
- * partly played, with the time left (ADR-031, Played, partly played and unplayed). An episode with no download while
+ * partly played, with the time left. An episode with no download while
  * episodes [needWifi] has Needs Wi-Fi in place of its rows, and gets Play back once Wi-Fi or the setting allows it
  * (frame 36). One partly downloaded plays as far as it is downloaded, so it keeps its rows.
  */
@@ -294,7 +294,7 @@ internal fun episodeContent(show: Show, episode: Episode, needWifi: Boolean = fa
 }
 
 /**
- * An episode from search that isn't in the library (ADR-031, Search): it has no position and no download, so Play is
+ * An episode from search that isn't in the library: it has no position and no download, so Play is
  * its only row, Needs Wi-Fi while episodes [needWifi], or Not available when its publisher [refused] its audio.
  */
 internal fun foundEpisodeContent(

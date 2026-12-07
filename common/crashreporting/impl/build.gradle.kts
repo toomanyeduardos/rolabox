@@ -9,7 +9,7 @@ android {
 
 dependencies {
     implementation(project(":common:util"))
-    // The only module that depends on Crashlytics (ADR-030 rule 2).
+    // The only module that depends on Crashlytics.
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
     testImplementation(libs.junit)

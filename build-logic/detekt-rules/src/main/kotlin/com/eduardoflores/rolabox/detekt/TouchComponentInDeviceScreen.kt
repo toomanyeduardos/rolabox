@@ -9,7 +9,7 @@ import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtFile
 
 /**
- * ADR-018 rule 11: a screen that needs touch or the keyboard is a full screen, and no screen mixes the
+ * ADR-005 rule 11: a screen that needs touch or the keyboard is a full screen, and no screen mixes the
  * two. The rule reports a call to a component that is operated by touch or by the keyboard, such as a
  * button, a key or a text field, in a device screen file.
  *
@@ -44,7 +44,7 @@ class TouchComponentInDeviceScreen(config: Config) :
         report(
             Finding(
                 Entity.from(expression),
-                "ADR-018 rule 11: a device screen calls `$name`, which is operated by touch or by the keyboard. " +
+                "ADR-005 rule 11: a device screen calls `$name`, which is operated by touch or by the keyboard. " +
                     "Use the display's rows and the wheel, or make it a full screen in a file of its own.",
             ),
         )

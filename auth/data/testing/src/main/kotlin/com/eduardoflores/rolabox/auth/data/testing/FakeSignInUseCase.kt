@@ -12,7 +12,7 @@ import javax.inject.Singleton
 
 /**
  * Records what it was asked, and answers what the test set. It holds none of the real use case's
- * rule: leaving offline mode (ADR-008, rule 7) is tested where it is implemented, in `:auth:data:impl`.
+ * rule: leaving offline mode is tested where it is implemented, in `:auth:data:impl`.
  */
 @Singleton
 class FakeSignInUseCase @Inject constructor() : SignInUseCase {

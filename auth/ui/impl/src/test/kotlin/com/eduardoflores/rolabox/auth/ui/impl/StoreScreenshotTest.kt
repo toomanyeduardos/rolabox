@@ -5,7 +5,7 @@ import com.eduardoflores.rolabox.common.designsystem.screenshot.StoreSet
 import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxTheme
 import org.junit.Test
 
-/** Sign in, with the way to use Rolabox without an account, for the Play listing (ADR-039). */
+/** Sign in, with the way to use Rolabox without an account, for the Play listing. */
 class StoreScreenshotTest : StoreScreenshot() {
     @Test
     fun signIn() = shoot(StoreSet.Play, "07-sign-in") {

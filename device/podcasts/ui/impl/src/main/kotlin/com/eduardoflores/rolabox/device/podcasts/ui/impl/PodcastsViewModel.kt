@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 
 /**
- * What Podcasts shows (frames 22 and 23): the owners of the library, A to Z, as the repository sorts them (ADR-021).
+ * What Podcasts shows (frames 22 and 23): the owners of the library, A to Z, as the repository sorts them.
  * [PodcastsViewModelImpl] implements it. Search, the first row, is the screen's own.
  */
 internal abstract class PodcastsViewModel : ViewModel() {

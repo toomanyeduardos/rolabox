@@ -4,8 +4,8 @@ import arrow.core.Either
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The covers of the library, loaded from where an [ArtworkRef] says they are (ADR-026): the picture in the song's
- * tags, or else an image in its folder, or else a cover downloaded for its album (ADR-027).
+ * The covers of the library, loaded from where an [ArtworkRef] says they are: the picture in the song's
+ * tags, or else an image in its folder, or else a cover downloaded for its album.
  */
 interface ArtworkRepository {
     /**
@@ -23,7 +23,7 @@ interface ArtworkRepository {
      */
     fun observeArtwork(ref: ArtworkRef): Flow<Either<LibraryError, ArtworkImage?>>
 
-    /** Whether covers missing from the phone are downloaded. On until the user turns it off (ADR-027). */
+    /** Whether covers missing from the phone are downloaded. On until the user turns it off. */
     fun observeDownloadEnabled(): Flow<Either<LibraryError, Boolean>>
 
     /** Turns downloading on or off. It stays on this phone, and isn't synced. Off, no request is made. */

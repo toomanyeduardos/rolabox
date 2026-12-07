@@ -39,7 +39,7 @@ internal sealed interface SearchUiState {
     /** No connection: the text stays, and the search is sent again when one comes back (frame 33). */
     data object NoConnection : SearchUiState
 
-    /** The directory refused for the rate of requests. It isn't sent again by itself (ADR-031, Search). */
+    /** The directory refused for the rate of requests. It isn't sent again by itself. */
     data object Busy : SearchUiState
 
     /** Any other answer of the directory that can't be used. */
@@ -47,8 +47,8 @@ internal sealed interface SearchUiState {
 }
 
 /**
- * Search of the directory (ADR-031, Search): the screen gives it the text as it is typed, and it answers with what to
- * show (ADR-021). [SearchViewModelImpl] implements it.
+ * Search of the directory: the screen gives it the text as it is typed, and it answers with what to
+ * show. [SearchViewModelImpl] implements it.
  */
 internal abstract class SearchViewModel : ViewModel() {
     /** Stays as it was while a newer text waits to be sent, so results update in place as the user types. */
@@ -62,7 +62,7 @@ internal abstract class SearchViewModel : ViewModel() {
 
     /**
      * Center on a show: one in the library with Follow On opens its own screen, [onLibraryShow], and any other the
-     * screen of a show from search, [onFoundShow], which lists its whole feed (ADR-031, Search).
+     * screen of a show from search, [onFoundShow], which lists its whole feed.
      */
     abstract fun onShowClick(show: DirectoryShow, onLibraryShow: (showId: Long) -> Unit, onFoundShow: () -> Unit)
 
@@ -94,7 +94,7 @@ internal class SearchViewModelImpl @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), SearchUiState.Empty)
 
     /**
-     * The search of [text], or nothing for a text too short to send (ADR-031, rule 1). Without a connection it isn't
+     * The search of [text], or nothing for a text too short to send. Without a connection it isn't
      * sent: it says so, and is sent when the connection comes back.
      */
     private fun searchOf(text: String): Flow<SearchUiState> {

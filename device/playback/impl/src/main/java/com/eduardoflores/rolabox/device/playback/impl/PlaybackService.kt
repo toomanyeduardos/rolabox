@@ -32,11 +32,11 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 
 /**
- * Owns the player and its session (ADR-023): nothing else holds the [ExoPlayer]. The device reaches it through
+ * Owns the player and its session: nothing else holds the [ExoPlayer]. The device reaches it through
  * a `MediaController`, as the system's controls and the media buttons do, so every way in plays the same
  * player. Media3 makes it a foreground service while the player plays, with the media notification, and takes the
  * notification away when nothing is loaded. It stores where it is when it stops, and what a media button resumes after
- * the app was killed is what was stored (ADR-023).
+ * the app was killed is what was stored.
  */
 @AndroidEntryPoint
 internal class PlaybackService : MediaSessionService() {
@@ -52,11 +52,11 @@ internal class PlaybackService : MediaSessionService() {
     @Inject
     lateinit var episodeArtwork: Optional<PodcastArtworkRepository>
 
-    // The cache the episodes download into, which the player reads them through (ADR-031, Stream while downloading).
+    // The cache the episodes download into, which the player reads them through.
     @Inject
     lateinit var episodes: EpisodeCache
 
-    // Whether an episode's bytes may come over the network now, which the player's stream follows (ADR-031, rule 9).
+    // Whether an episode's bytes may come over the network now, which the player's stream follows.
     @Inject
     lateinit var network: EpisodeNetworkPolicy
 
@@ -74,9 +74,9 @@ internal class PlaybackService : MediaSessionService() {
             },
         )
         val player = buildPlayer(this, episodes.playerDataSource(this) { network.state.value.needsWifi })
-        // The play order that Rolabox's controller sends, which only the ExoPlayer can take (ADR-028, rule 6).
+        // The play order that Rolabox's controller sends, which only the ExoPlayer can take.
         player.addListener(PlayOrderKeeper(player))
-        // ⏮ and ⏭ of every controller skip by seconds while an episode is loaded (ADR-031, rule 11).
+        // ⏮ and ⏭ of every controller skip by seconds while an episode is loaded.
         session = MediaSession.Builder(this, EpisodeSkips(player))
             .setCallback(SessionCallback(resumption.orElse(null), packageName))
             .apply { artwork.ifPresent { setBitmapLoader(artworkLoader(it)) } }
@@ -84,7 +84,7 @@ internal class PlaybackService : MediaSessionService() {
             .build()
     }
 
-    /** The artwork of the notification and the lock screen, as Now Playing shows it (ADR-026, rule 6). */
+    /** The artwork of the notification and the lock screen, as Now Playing shows it. */
     @OptIn(UnstableApi::class)
     private fun artworkLoader(artwork: ArtworkRepository) = ArtworkBitmapLoader(
         artwork = artwork,
@@ -93,7 +93,7 @@ internal class PlaybackService : MediaSessionService() {
         episodeArtwork = episodeArtwork.orElse(null),
     )
 
-    /** What the notification opens: the app's launcher activity, which only `:app` knows (ADR-023, rule 2). */
+    /** What the notification opens: the app's launcher activity, which only `:app` knows. */
     private fun theApp(): PendingIntent? = packageManager.getLaunchIntentForPackage(packageName)?.let {
         PendingIntent.getActivity(this, 0, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
@@ -101,9 +101,9 @@ internal class PlaybackService : MediaSessionService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
     // Dismissed while it plays, it plays on. Media3 would stop it whenever the player isn't making sound at that
-    // moment, so it is only asked when the player isn't about to: a call or buffering is still playing (ADR-023).
+    // moment, so it is only asked when the player isn't about to: a call or buffering is still playing.
     //
-    // Dismissed with nothing playing, the service stops and its notification goes with it (ADR-023). Media3 only stops
+    // Dismissed with nothing playing, the service stops and its notification goes with it. Media3 only stops
     // it, and the system kills the process right after, before onDestroy, so what Media3 posts while it stops stays
     // on screen. So the session is removed first, which keeps Media3 from posting, and the notification is cancelled.
     @OptIn(UnstableApi::class)
@@ -140,13 +140,13 @@ internal class PlaybackService : MediaSessionService() {
 }
 
 /**
- * The player of the service, with the threshold of ⏮ (ADR-023, rule 7), the skips of an episode (ADR-031, rule 11)
- * and the phone's media volume as the volume (rule 6). It handles audio focus as music, and pauses when the
- * headphones go (ADR-023, "Audio focus, noise and buttons"). It reads through [dataSource] when there is one: the
- * episodes' cache, and Media3's default for a song (ADR-031). [configure] is for the tests, which set Media3's fake
+ * The player of the service, with the threshold of ⏮, the skips of an episode
+ * and the phone's media volume as the volume. It handles audio focus as music, and pauses when the
+ * headphones go. It reads through [dataSource] when there is one: the
+ * episodes' cache, and Media3's default for a song. [configure] is for the tests, which set Media3's fake
  * clock.
  */
-// The threshold and the device volume are what ADR-023 decides, and Media3 marks them unstable: an upgrade may
+// The threshold and the device volume are decisions of the playback ADR, and Media3 marks them unstable: an upgrade may
 // change them.
 @OptIn(UnstableApi::class)
 internal fun buildPlayer(
@@ -171,7 +171,7 @@ internal fun buildPlayer(
 internal fun Player.playsOn(): Boolean =
     playWhenReady && (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING)
 
-/** The connection hint that marks Rolabox's own controller, which [SessionConnection] sends (ADR-028, rule 8). */
+/** The connection hint that marks Rolabox's own controller, which [SessionConnection] sends. */
 internal const val OWN_CONTROLLER = "com.eduardoflores.rolabox.OWN_CONTROLLER"
 
 private val MusicAttributes = AudioAttributes.Builder()
@@ -184,7 +184,7 @@ private val MusicAttributes = AudioAttributes.Builder()
  * The URI goes along in the request metadata, as Media3 expects, and is put back here. A play with nothing loaded, from
  * a media button or the system's controls, gets what [resumption] restores.
  *
- * Shuffle and repeat are the device's settings, which change only in its Settings (ADR-028, rule 8): only Rolabox's
+ * Shuffle and repeat are the device's settings, which change only in its Settings: only Rolabox's
  * own controller, from [packageName] and with [OWN_CONTROLLER] in its hints, may set them, and only it may set the
  * playlist's metadata, which carries the play order (setPlayOrder). Every other controller, the notification's and the
  * system's among them, is offered none of the three, so the system's controls show no button for them.
@@ -220,7 +220,7 @@ internal class SessionCallback(private val resumption: SessionResumption?, priva
     ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> =
         resumption?.resumption() ?: super.onPlaybackResumption(mediaSession, controller, isForPlayback)
 
-    // The custom cache key is unstable in Media3, and what reads an episode from its download (ADR-031).
+    // The custom cache key is unstable in Media3, and what reads an episode from its download.
     @OptIn(UnstableApi::class)
     override fun onAddMediaItems(
         mediaSession: MediaSession,
@@ -230,7 +230,7 @@ internal class SessionCallback(private val resumption: SessionResumption?, priva
         mediaItems.map { item ->
             val uri = item.requestMetadata.mediaUri
             if (item.localConfiguration == null && uri != null) {
-                // An episode is read through the cache by its own key, which the media ID gives back (ADR-031).
+                // An episode is read through the cache by its own key, which the media ID gives back.
                 item.buildUpon().setUri(uri).setCustomCacheKey(episodeOfMediaId(item.mediaId)?.let(::episodeCacheKey))
                     .build()
             } else {

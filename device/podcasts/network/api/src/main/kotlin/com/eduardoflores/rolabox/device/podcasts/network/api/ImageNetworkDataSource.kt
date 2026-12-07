@@ -3,7 +3,7 @@ package com.eduardoflores.rolabox.device.podcasts.network.api
 import arrow.core.Either
 
 /**
- * The images that feeds name, for the episodes' artwork (ADR-031, Artwork). Nothing is sent but the request for the
+ * The images that feeds name, for the episodes' artwork. Nothing is sent but the request for the
  * image itself.
  */
 interface ImageNetworkDataSource {
@@ -11,7 +11,7 @@ interface ImageNetworkDataSource {
     suspend fun fetch(url: String): Either<ImageNetworkError, ByteArray>
 }
 
-/** Why an image gave no bytes (ADR-007). */
+/** Why an image gave no bytes. */
 sealed interface ImageNetworkError {
     /** No network, a connection that failed, or a timeout: worth trying again later. */
     data object Unreachable : ImageNetworkError

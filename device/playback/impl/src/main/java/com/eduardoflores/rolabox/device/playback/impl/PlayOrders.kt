@@ -6,13 +6,13 @@ import javax.inject.Inject
 import kotlin.random.Random
 
 /**
- * Where an item is in its album, which the Albums order keeps (ADR-028): an album's list is by disc, then track. An
- * episode has no album, and is never shuffled (ADR-031).
+ * Where an item is in its album, which the Albums order keeps: an album's list is by disc, then track. An
+ * episode has no album, and is never shuffled.
  */
 internal data class AlbumPlace(val album: AlbumId?, val disc: Int?, val track: Int?)
 
 /**
- * The shuffled orders of ADR-028, as indices into the list. Every order is uniform, drawn from [random], which the
+ * The shuffled orders, as indices into the list. Every order is uniform, drawn from [random], which the
  * tests fix.
  */
 internal class PlayOrders(private val random: Random) {
@@ -32,7 +32,7 @@ internal class PlayOrders(private val random: Random) {
     }
 
     /**
-     * A new round under Repeat All (ADR-028): a whole new order [by] the same value, whose first item isn't one of
+     * A new round under Repeat All: a whole new order [by] the same value, whose first item isn't one of
      * [notFirst]. A round never starts with the item that just played. When nothing can start it, it starts where it
      * can.
      */

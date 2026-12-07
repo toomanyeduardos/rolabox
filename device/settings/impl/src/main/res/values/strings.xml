@@ -14,7 +14,7 @@
     <string name="settings_online_artwork">Online Artwork</string>
     <string name="settings_main_menu">Main Menu</string>
     <string name="settings_podcasts">Podcasts</string>
-    <!-- Whether episodes may download and stream over mobile data (ADR-031, frame 35). -->
+    <!-- Whether episodes may download and stream over mobile data. -->
     <string name="settings_podcasts_mobile_data">Use Mobile Data</string>
     <string name="settings_about">About</string>
     <string name="settings_on">On</string>
@@ -37,7 +37,7 @@
     <string name="settings_about_legal">Legal</string>
     <!-- The author's GitHub profile, which Made By opens. -->
     <string name="settings_about_author_url" translatable="false">https://github.com/toomanyeduardos</string>
-    <!-- The privacy policy on Rolabox's public pages (ADR-038). -->
+    <!-- The privacy policy on Rolabox's public pages. -->
     <string name="settings_about_privacy_policy_url" translatable="false">https://toomanyeduardos.github.io/rolabox/privacy/</string>
     <!-- The address the privacy policy gives for contact. -->
     <string name="settings_about_feedback_address" translatable="false">rolabox.app@gmail.com</string>

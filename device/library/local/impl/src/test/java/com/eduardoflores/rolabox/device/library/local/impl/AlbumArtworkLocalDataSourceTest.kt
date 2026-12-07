@@ -128,7 +128,7 @@ class AlbumArtworkLocalDataSourceTest {
         )
     }
 
-    // What the match reads of the songs (ADR-027, How a match is judged).
+    // What the match reads of the songs.
     @Test
     fun anAlbum_comesWithItsSongsArtists_highestTrack_andTheYearTheyShare() = runTest {
         val dmb = ArtistGroup("dave matthews", "Dave Matthews")

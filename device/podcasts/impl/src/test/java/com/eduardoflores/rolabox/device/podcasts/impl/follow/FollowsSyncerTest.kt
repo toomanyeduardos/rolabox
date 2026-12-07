@@ -21,7 +21,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** The merge of the follows of two phones, one this phone and the other the cloud (ADR-031, Syncing follows). */
+/** The merge of the follows of two phones, one this phone and the other the cloud. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class FollowsSyncerTest {
     private val local = FakePodcastsLocalDataSource()
@@ -155,7 +155,7 @@ class FollowsSyncerTest {
         watching.cancel()
     }
 
-    // ADR-037: deleting the account deletes every follow in the cloud, Off ones too.
+    // deleting the account deletes every follow in the cloud, Off ones too.
     @Test
     fun deleteRemote_deletesTheUsersFollows() = runTest {
         network.remote = mapOf(DAILY to synced(1, followed = true, at = 1_000), SERIAL to synced(2, false, 1_000))
@@ -173,7 +173,7 @@ class FollowsSyncerTest {
         assertEquals(RemoteError.Unavailable.left(), syncer.deleteRemote(USER))
     }
 
-    // ADR-037, rule 3: sync never deletes a follow, even one this phone doesn't have.
+    // ADR-003, rule 39: sync never deletes a follow, even one this phone doesn't have.
     @Test
     fun sync_neverDeletes() = runTest {
         network.remote = mapOf(DAILY to synced(1, followed = true, at = 1_000))

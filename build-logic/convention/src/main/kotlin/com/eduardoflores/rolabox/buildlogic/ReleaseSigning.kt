@@ -15,7 +15,7 @@ internal const val UPLOAD_STORE_PASSWORD = "rolaboxUploadStorePassword"
 internal const val UPLOAD_KEY_ALIAS = "rolaboxUploadKeyAlias"
 internal const val UPLOAD_KEY_PASSWORD = "rolaboxUploadKeyPassword"
 
-/** The four Gradle properties the upload key is read from (ADR-035), in the order they're reported. */
+/** The four Gradle properties the upload key is read from (ADR-008), in the order they're reported. */
 internal val UPLOAD_SIGNING_PROPERTIES =
     listOf(UPLOAD_STORE_FILE, UPLOAD_STORE_PASSWORD, UPLOAD_KEY_ALIAS, UPLOAD_KEY_PASSWORD)
 
@@ -60,7 +60,7 @@ internal fun releaseSigning(values: Map<String, String?>): ReleaseSigning {
     }
 }
 
-/** Why a release whose final signing config is [signingConfigName] breaks ADR-035 rule 1, or null when it doesn't. */
+/** Why a release whose final signing config is [signingConfigName] breaks ADR-008 rule 1, or null when it doesn't. */
 internal fun releaseSigningViolation(signing: ReleaseSigning, signingConfigName: String?): String? {
     val expected = when (signing) {
         is ReleaseSigning.Upload -> UPLOAD
@@ -71,12 +71,12 @@ internal fun releaseSigningViolation(signing: ReleaseSigning, signingConfigName:
         null
     } else {
         "the release is signed with `${signingConfigName ?: "nothing"}` instead of `$expected`. Only the " +
-            "rolabox.android.application convention sets the release's signing config (ADR-035, rule 1)."
+            "rolabox.android.application convention sets the release's signing config (ADR-008, rule 1)."
     }
 }
 
 /**
- * Signs the release build type (ADR-035): with the upload key when the four `rolaboxUpload*` Gradle properties
+ * Signs the release build type (ADR-008): with the upload key when the four `rolaboxUpload*` Gradle properties
  * are set, which they only are outside the repo, in `~/.gradle/gradle.properties` or as `ORG_GRADLE_PROJECT_*`
  * environment variables; with the debug key when none is, so a fresh clone's and CI's release builds and the
  * local smoke test need no secrets; and not at all when only some are, which fails the build.
@@ -92,7 +92,7 @@ internal fun Project.configureReleaseSigning() {
         throw GradleException(
             "Release signing in $path: ${signing.missing.joinToString()} not set. Set all four of " +
                 "${UPLOAD_SIGNING_PROPERTIES.joinToString()} in ~/.gradle/gradle.properties to sign with the " +
-                "upload key, or none of them to sign with the debug key (ADR-035, docs/releasing.md).",
+                "upload key, or none of them to sign with the debug key (ADR-008, docs/releasing.md).",
         )
     }
 

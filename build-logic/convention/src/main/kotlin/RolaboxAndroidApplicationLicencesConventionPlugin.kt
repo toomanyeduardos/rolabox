@@ -9,7 +9,8 @@ import org.gradle.kotlin.dsl.configure
  * variant's runtime classpath, so the release build lists every library the release app ships. The list is written
  * as `res/raw/aboutlibraries.json` into the variant's generated resources, and read by `:device:settings:impl`.
  *
- * Only the plugin is used, not its runtime library, which brings kotlinx-serialization-json (ADR-027, rule 7).
+ * Only the plugin is used, not its runtime library, which brings kotlinx-serialization-json, a dependency
+ * of :network:impl modules only.
  * It runs offline, so a build never depends on the network. The texts of the open-source licences are committed in
  * `config/aboutlibraries/licenses/`, copied from SPDX, and matched to a library by the licence's SPDX id. A licence
  * without a text there, such as Google's SDK terms, is shown by its URL. A new dependency under a licence that has no

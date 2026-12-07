@@ -34,9 +34,9 @@ import kotlinx.coroutines.launch
 private data class FoundInFeed(val show: DirectoryShow, val episode: DirectoryEpisode, val kind: ShowKind?)
 
 /**
- * The Episode screen (frame 26) of an episode from search that isn't in the library (ADR-031, Search). It reads the
+ * The Episode screen (frame 26) of an episode from search that isn't in the library. It reads the
  * show's feed, finds the episode there, and offers Play: center adds the episode and its show to the library, with
- * Follow Off, and plays it, which downloads it (ADR-031, rule 8). The episode is the one of the entry's key.
+ * Follow Off, and plays it, which downloads it. The episode is the one of the entry's key.
  */
 @HiltViewModel(assistedFactory = FoundEpisodeViewModelImpl.Factory::class)
 internal class FoundEpisodeViewModelImpl @AssistedInject constructor(
@@ -78,9 +78,9 @@ internal class FoundEpisodeViewModelImpl @AssistedInject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ListUiState.Loading)
 
     /**
-     * The episode's screen, once its audio is checked (ADR-031, Search): Play, or Not available when the publisher
+     * The episode's screen, once its audio is checked: Play, or Not available when the publisher
      * refuses it. Nothing is offered until the check answers, so a press can't add the episode first. While episodes
-     * need Wi-Fi, no byte of it is asked for (rule 9): the screen says Needs Wi-Fi, and checks once the network allows.
+     * need Wi-Fi, no byte of it is asked for: the screen says Needs Wi-Fi, and checks once the network allows.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun playableState(show: DirectoryShow, episode: DirectoryEpisode): Flow<ListUiState<EpisodeContent>> =
@@ -115,15 +115,14 @@ internal class FoundEpisodeViewModelImpl @AssistedInject constructor(
         when (rows.getOrNull(savedWheel.current().row.coerceIn(0, rows.lastIndex))) {
             EpisodeRow.NeedsWifi -> onAllowMobileData()
 
-            // The publisher refuses the audio: nothing is added (ADR-031, Search).
+            // The publisher refuses the audio: nothing is added.
             EpisodeRow.NotAvailable, null -> Unit
 
             else -> play(found, onPlaying)
         }
     }
 
-    // Playing from search is two calls: the repository adds the episode and its show, then playback plays it
-    // (ADR-031, The layout).
+    // Playing from search is two calls: the repository adds the episode and its show, then playback plays it.
     private fun play(found: FoundInFeed, onPlaying: () -> Unit) {
         viewModelScope.launch {
             val episodeId = podcastsRepository.addEpisode(found.show, found.episode, found.kind).getOrNull()

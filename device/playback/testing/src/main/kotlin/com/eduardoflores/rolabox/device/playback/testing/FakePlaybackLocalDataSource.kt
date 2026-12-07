@@ -9,7 +9,7 @@ import com.eduardoflores.rolabox.device.playback.local.api.ResumePoint
 
 /**
  * The point and the order in memory, which a test sets to what an earlier process stored, and reads to see what this
- * one did. [orderWrites] counts the writes of the order, which are only made when it changes (ADR-028).
+ * one did. [orderWrites] counts the writes of the order, which are only made when it changes.
  */
 class FakePlaybackLocalDataSource(var point: ResumePoint? = null, var order: PlayOrder? = null) :
     PlaybackLocalDataSource {

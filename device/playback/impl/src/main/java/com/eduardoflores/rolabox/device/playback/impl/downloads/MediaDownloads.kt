@@ -46,21 +46,21 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** How playback downloads an episode, which only playing it does (ADR-031, rule 8). */
+/** How playback downloads an episode, which only playing it does. */
 internal interface EpisodeDownloader {
     /** Each item's download, as [ItemDownloads] reports it. */
     val downloads: Flow<Map<PlaybackItemId, ItemDownload>>
 
     /**
      * What an episode that runs out of bytes would wait for now: no network, or one that Use Mobile Data keeps it from.
-     * `null` when its bytes may come (ADR-031, rule 15).
+     * `null` when its bytes may come.
      */
     val waitsFor: StateFlow<PlaybackError.Waiting?>
 
     /**
      * Adds the download of [episode] from [url], unless it is done or under way. A download that failed is added
      * again. One that isn't under way isn't added while episodes need Wi-Fi ([PlaybackError.MobileDataOff]), since it
-     * couldn't play (ADR-031, Mobile data). Before it is added, the free space is checked against [sizeBytes], the
+     * couldn't play. Before it is added, the free space is checked against [sizeBytes], the
      * feed's size, plus [FREE_SPACE_MARGIN_BYTES] ([PlaybackError.StorageFull]), or against the margin alone when the
      * feed gives no size.
      */
@@ -75,7 +75,7 @@ internal fun interface DownloadServiceStarter {
 }
 
 /**
- * Media3's [DownloadManager], into [EpisodeCache]'s cache, with Media3's own HTTP (ADR-031, Downloads). It keeps its
+ * Media3's [DownloadManager], into [EpisodeCache]'s cache, with Media3's own HTTP. It keeps its
  * own record of each download in the cache's database, and resumes what was under way when it is made again, with a
  * range request. Media3 starts it paused: [EpisodeDownloadService] resumes it when it starts, and holds the process in
  * the foreground while a download runs.
@@ -148,7 +148,7 @@ internal class MediaDownloads @Inject constructor(
     }
 
     init {
-        // With Use Mobile Data Off a download waits for an unmetered network (ADR-031, rule 9).
+        // With Use Mobile Data Off a download waits for an unmetered network.
         scope.launch {
             network.state.map { it.mobileData }.distinctUntilChanged().collect { mobileData ->
                 withContext(main) { manager.requirements = requirementsFor(mobileData) }
@@ -202,7 +202,7 @@ internal class MediaDownloads @Inject constructor(
 
     /**
      * Tells the player that the download of [key] is on its way, from the end of what is cached from the start: it
-     * opens its first request before the download does (ADR-046, rule 2). Not while the network keeps the download
+     * opens its first request before the download does. Not while the network keeps the download
      * from starting, so the player says what it waits for at once.
      */
     private fun expect(key: String) {
@@ -212,8 +212,8 @@ internal class MediaDownloads @Inject constructor(
     }
 
     /**
-     * Makes the manager, which resumes what was under way, and starts the service when a download is unfinished
-     * (ADR-031, Downloads). There is no `Scheduler`, so this is how a download stopped by a kill goes on: at the next
+     * Makes the manager, which resumes what was under way, and starts the service when a download is unfinished.
+     * There is no `Scheduler`, so this is how a download stopped by a kill goes on: at the next
      * start of the app.
      */
     suspend fun resumeUnfinished() {
@@ -252,7 +252,7 @@ internal class MediaDownloads @Inject constructor(
     }
 }
 
-/** Any network with Use Mobile Data On, and only an unmetered one with it Off (ADR-031, rule 9). */
+/** Any network with Use Mobile Data On, and only an unmetered one with it Off. */
 @OptIn(UnstableApi::class)
 private fun requirementsFor(mobileData: Boolean) =
     Requirements(if (mobileData) Requirements.NETWORK else Requirements.NETWORK_UNMETERED)
@@ -278,7 +278,7 @@ private fun Download.fraction(): Float {
     }.coerceIn(0f, 1f)
 }
 
-/** What is left free beyond an episode's size, so a download never fills the phone (ADR-031, Downloads). */
+/** What is left free beyond an episode's size, so a download never fills the phone. */
 internal const val FREE_SPACE_MARGIN_BYTES: Long = 50L * 1024 * 1024
 
 private const val DOWNLOAD_THREADS = 2

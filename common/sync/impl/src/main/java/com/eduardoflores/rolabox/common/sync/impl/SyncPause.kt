@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.sync.Mutex
 
 /**
- * Keeps sync away from data while an account's data is deleted (ADR-037). [pausedFor] is the user
+ * Keeps sync away from data while an account's data is deleted. [pausedFor] is the user
  * whose sync is paused, and [running] is held by a sync while it runs and by the delete, so neither
  * runs during the other.
  *

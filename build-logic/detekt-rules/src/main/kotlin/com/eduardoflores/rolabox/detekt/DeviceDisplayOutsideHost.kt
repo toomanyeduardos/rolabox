@@ -7,7 +7,7 @@ import dev.detekt.api.Rule
 import org.jetbrains.kotlin.psi.KtCallExpression
 
 /**
- * ADR-019 rule 9: the display and its header are drawn by the device host only. A screen gives the
+ * ADR-005 rule 24: the display and its header are drawn by the device host only. A screen gives the
  * host its title, and never draws a display or a header of its own.
  *
  * The rule reports a call to the design system's `DeviceDisplay` or `DeviceHeader`. It knows nothing
@@ -26,7 +26,7 @@ class DeviceDisplayOutsideHost(config: Config) :
         report(
             Finding(
                 Entity.from(expression),
-                "ADR-019 rule 9: `$name` is called outside :device:host. The host draws the display and its " +
+                "ADR-005 rule 24: `$name` is called outside :device:host. The host draws the display and its " +
                     "header: a screen gives its title through the host's contract, and a preview uses DeviceScreen.",
             ),
         )

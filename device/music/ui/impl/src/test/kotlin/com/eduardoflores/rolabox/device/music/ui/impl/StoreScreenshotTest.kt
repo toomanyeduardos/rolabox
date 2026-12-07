@@ -11,7 +11,7 @@ import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxTheme
 import com.eduardoflores.rolabox.device.host.DeviceScreen
 import org.junit.Test
 
-/** The music lists for the Play listing and the README (ADR-039). */
+/** The music lists for the Play listing and the README. */
 class StoreScreenshotTest : StoreScreenshot() {
     @Test
     fun artists() = list(

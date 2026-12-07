@@ -4,11 +4,11 @@ import com.eduardoflores.rolabox.device.library.local.api.FileTags
 
 private const val HEAD_LENGTH = 12
 
-// The formats whose tags aren't read yet: FLAC, OGG and Opus, and WAV (ADR-024).
+// The formats whose tags aren't read yet: FLAC, OGG and Opus, and WAV.
 private val UNREAD_FORMATS = listOf("fLaC", "OggS", "RIFF")
 
 /**
- * Rolabox's own reader of ID3 and MP4 (ADR-024), plain Kotlin over bytes. A file with no tags has empty [FileTags],
+ * Rolabox's own reader of ID3 and MP4, plain Kotlin over bytes. A file with no tags has empty [FileTags],
  * and null means that it says it has tags and they can't be read: an MP4 with no `moov`, or an ID3v2 header with
  * nothing usable after it.
  */
