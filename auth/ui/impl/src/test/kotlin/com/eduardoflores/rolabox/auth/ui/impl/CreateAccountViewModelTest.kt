@@ -22,9 +22,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-// The use cases and the password policy are fakes: what they do about offline mode (ADR-003,
-// rule 7), and the policy's rules, are tested in :auth:data:impl. These tests cover what the screen does
-// with each answer.
+// The use cases and the password policy are fakes: what they do about offline mode, and the policy's
+// rules, are tested in :auth:data:impl. These tests cover what the screen does with each answer.
 class CreateAccountViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()

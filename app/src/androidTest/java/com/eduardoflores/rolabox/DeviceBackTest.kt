@@ -188,7 +188,7 @@ class DeviceBackTest {
         assertEquals(emptyList<Duration>(), playback.seekCalls)
     }
 
-    /** The rows the library has. A library that fails is a failed test, not an empty list (ADR-002, rule 23). */
+    /** The rows the library has. A library that fails is a failed test, not an empty list. */
     private fun <T> Flow<Either<LibraryError, List<T>>>.rows(): List<T> =
         runBlocking { first().getOrElse { error -> throw AssertionError("The library failed: $error") } }
 
@@ -207,5 +207,5 @@ private const val SCRUB_STEPS = 5
 private const val LEAVE_TIMEOUT_MILLIS = 5_000L
 private const val POLL_MILLIS = 50L
 
-// Longer than scrub's wait of 3 s (ADR-005, rule 16), which is internal to the playback screens.
+// Longer than scrub's wait of 3 s, which is internal to the playback screens.
 private const val AFTER_SCRUB_IDLE_MILLIS = 3_500L

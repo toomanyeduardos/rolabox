@@ -21,9 +21,9 @@ class SyncRunnerTest {
     private val failureLog = RecordingSyncFailureLog()
     private val pause = SyncPause()
 
-    // Who there is to sync for, and so whether offline mode is on, is the provider's answer
-    // (ADR-001, rule 18). What sync owns of ADR-003 rule 6 is obeying it, which these tests cover.
-    // That Firestore isn't created before a sync calls it (rule 8) is tested in :common:userdata:network:impl.
+    // Who there is to sync for, and so whether offline mode is on, is the provider's answer.
+    // What sync owns of ADR-003 rule 6 is obeying it, which these tests cover.
+    // That Firestore isn't created before a sync calls it is tested in :common:userdata:network:impl.
     @Test
     fun nobodyToSyncFor_syncsNothing() = runTest {
         val syncer = RecordingSyncer()

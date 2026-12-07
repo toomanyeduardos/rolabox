@@ -87,7 +87,7 @@ class SettingsNavigationTest {
     fun mainMenuToSettingsToAccount_backAndMenu_restoreEachHighlight() {
         openAccount()
 
-        // A full screen, so back is the app stack's (ADR-005, rule 9), and it stays in the app.
+        // A full screen, so back is the app stack's, and it stays in the app.
         Espresso.pressBack()
 
         assertDeviceIsShownOn("Account")

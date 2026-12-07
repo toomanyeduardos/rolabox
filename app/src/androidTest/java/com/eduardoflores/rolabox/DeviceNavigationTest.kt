@@ -317,7 +317,7 @@ class DeviceNavigationTest {
         }
     }
 
-    /** The rows the library has. A library that fails is a failed test, not an empty list (ADR-002, rule 23). */
+    /** The rows the library has. A library that fails is a failed test, not an empty list. */
     private fun <T> Flow<Either<LibraryError, List<T>>>.rows(): List<T> =
         runBlocking { first().getOrElse { error -> throw AssertionError("The library failed: $error") } }
 

@@ -72,7 +72,7 @@ private fun MainMenuDevice() {
 
 /**
  * Lays the content out at its own size, then takes up and draws at [factor] times that size. The density and the
- * font scale stay the graphic's (ADR-004 rule 21); only the drawing is scaled. Use it to shrink: an enlarged vector
+ * font scale stay the graphic's; only the drawing is scaled. Use it to shrink: an enlarged vector
  * is drawn from a small bitmap and goes soft.
  */
 private fun Modifier.drawnAt(factor: Float): Modifier = this
