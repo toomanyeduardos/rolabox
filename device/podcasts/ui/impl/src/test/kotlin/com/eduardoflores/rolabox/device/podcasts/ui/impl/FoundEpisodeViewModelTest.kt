@@ -68,6 +68,7 @@ class FoundEpisodeViewModelTest {
 
         assertEquals(foundEpisodeContent(show, battery), content)
         assertEquals(listOf(EpisodeRow.Play), content.rows)
+        assertEquals(battery.title, content.episodeTitle)
     }
 
     @Test

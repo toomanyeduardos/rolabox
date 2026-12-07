@@ -83,9 +83,13 @@ internal enum class EpisodePlayFailure {
  */
 internal data class EpisodeInfo(val publishedAt: Instant?, val length: Duration?, val left: Duration?)
 
-/** The Episode screen (frame 26): the show's title in the header, the rows, the info line and the description. */
+/**
+ * The Episode screen (frame 26): the show's title in the header, the rows, then the episode's title, the info line
+ * and the description.
+ */
 internal data class EpisodeContent(
     val showTitle: String,
+    val episodeTitle: String?,
     val rows: List<EpisodeRow>,
     val info: EpisodeInfo,
     val description: String?,
@@ -277,6 +281,7 @@ internal fun episodeContent(show: Show, episode: Episode, needWifi: Boolean = fa
     val partlyPlayed = episode.playedState == PlayedState.PartlyPlayed
     return EpisodeContent(
         showTitle = show.title,
+        episodeTitle = episode.title,
         rows = when {
             needWifi && episode.download == DownloadState.NotDownloaded -> listOf(EpisodeRow.NeedsWifi)
             partlyPlayed -> listOf(EpisodeRow.Resume, EpisodeRow.PlayFromStart)
@@ -304,6 +309,7 @@ internal fun foundEpisodeContent(
     refused: Boolean = false,
 ): EpisodeContent = EpisodeContent(
     showTitle = show.title,
+    episodeTitle = episode.title,
     rows = listOf(
         when {
             needWifi -> EpisodeRow.NeedsWifi

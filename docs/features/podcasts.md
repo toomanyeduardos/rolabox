@@ -1,4 +1,4 @@
-# Podcasts: found feeds, episode order and skips
+# Podcasts: found feeds, episode order, the Episode screen and skips
 
 How podcasts behave for the user. This is a living doc: a ticket that changes the behaviour updates
 it. The architecture behind it is [ADR-007](../adr/007-podcasts-and-network-security.md).
@@ -44,6 +44,14 @@ it. The architecture behind it is [ADR-007](../adr/007-podcasts-and-network-secu
   is played. A show listed `Newest` opens on its first row. This is only where the highlight starts
   the first time the entry is shown; after that the highlight is the entry's saved state. Played
   episodes stay in the list.
+
+## The Episode screen
+
+The header carries the **show's title**. Under the Play (or Resume and Play from Start) rows, past
+the rule, comes the **episode's title**, then the info line (date, length, time left) and the
+description. The title wraps at every font scale and scrolls with the description, so a long title
+is never cut off. An episode whose feed gives it no title shows none. This is the same for an
+episode of the library and one opened from search.
 
 ## ⏮ and ⏭ during an episode
 

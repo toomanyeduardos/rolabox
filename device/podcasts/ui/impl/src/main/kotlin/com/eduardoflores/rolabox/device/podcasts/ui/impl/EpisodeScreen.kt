@@ -42,7 +42,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * Connects an episode of the library to its ViewModel, which the entry creates. The title is the show's, and
+ * Connects an episode of the library to its ViewModel, which the entry creates. The header's title is the show's, and
  * [titleWhileLoading] until the episode is read, for an episode from search whose key has its show's title.
  * Turning moves between the rows, then scrolls the description, and center plays the episode as the highlighted row
  * says (frame 26). On Needs Wi-Fi, center is [onAllowMobileData], which opens the podcasts' settings (frame 36).
@@ -109,6 +109,7 @@ internal fun EpisodeScreen(
                 text = content.description,
                 scrolledLines = wheel.lines,
                 onScrollableLinesChange = onScrollableLinesChange,
+                heading = content.episodeTitle,
             )
         }
 
