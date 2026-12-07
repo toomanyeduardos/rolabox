@@ -5,7 +5,7 @@ import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 
-/** Room for a `:local:impl` module (ADR-006, rule 15), with each version of its schema exported into Git (rule 10). */
+/** Room for a `:local:impl` module, with each version of its schema exported into Git. */
 class RolaboxRoomConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {

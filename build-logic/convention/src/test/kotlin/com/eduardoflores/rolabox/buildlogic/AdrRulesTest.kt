@@ -90,6 +90,22 @@ class AdrRulesTest {
     }
 
     @Test
+    fun `a citation that wraps onto the next comment line is checked where it starts`() {
+        val sources = listOf(
+            cite("/**\n * A reason (${ADR}001,\n * rule 9), wrapped.\n */\n// Another (${ADR}001\n// rule 3).\n"),
+            SourceFile("ci.yml", "# A step (${ADR}001\n#   rule 9).\n"),
+        )
+        val violations = adrViolations(listOf(adr("001")), readme("001" to "Accepted"), sources)
+        assertEquals(
+            listOf(
+                "Code.kt:2: ${ADR}000 rule 8: ${ADR}001, rule 9: ${ADR}001 has no rule 9.",
+                "ci.yml:1: ${ADR}000 rule 8: ${ADR}001 rule 9: ${ADR}001 has no rule 9.",
+            ),
+            violations,
+        )
+    }
+
+    @Test
     fun `the README's former ADRs aren't checked, its index is`() {
         val readme = readme("001" to "Accepted") + "\n"
         val sources = listOf(SourceFile("docs/adr/README.md", "${ADR}001 rule 9\n$FORMER_ADRS_HEADING\n${ADR}031 rule 12"))

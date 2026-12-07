@@ -2,7 +2,7 @@
 <!--
     Plain HTTP is allowed by default, for podcast hosts, which are unknown and endless, and HTTPS is forced for every
     service Rolabox talks to. A new service adds its domain here, to ADR-007's table and to
-    NetworkSecurityConfigTest, in the change that makes its first request (rule 2).
+    NetworkSecurityConfigTest, in the change that makes its first request.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="true">

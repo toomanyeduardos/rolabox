@@ -30,7 +30,7 @@ dependencies {
     implementation(project(":common:userdata:api"))
     // Stores when the app goes to the background, and restores when it comes back.
     implementation(libs.androidx.lifecycle.process)
-    // The engine, its session and the service. Only this module may depend on Media3 (rule 9).
+    // The engine, its session and the service. Only this module may depend on Media3.
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
     // Media3 is called on the main thread, and connecting the controller answers with a ListenableFuture.

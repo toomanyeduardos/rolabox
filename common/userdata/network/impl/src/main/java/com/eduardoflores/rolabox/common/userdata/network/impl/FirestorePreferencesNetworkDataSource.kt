@@ -32,8 +32,7 @@ import kotlinx.coroutines.tasks.await
  * `{ value: <enum name>, updatedAt: <timestamp> }`. The field names and values are checked by
  * `firebase/firestore.rules`, so they change only together with the rules.
  *
- * Firestore is created on the first sync, never before, so no-account mode never creates it (ADR-008
- * rule 8).
+ * Firestore is created on the first sync, never before, so no-account mode never creates it.
  */
 internal class FirestorePreferencesNetworkDataSource @Inject constructor(
     private val firestore: Lazy<FirebaseFirestore>,

@@ -64,7 +64,7 @@ internal class EpisodeCache(
      * What the download writes the cache through: [upstream], into pieces of [PIECE_BYTES], each of which the player
      * can read once it is written. Both tell [progress] where the download is, until its last piece
      * is written. The pieces of an episode are all under its cache key, so removing the key removes them all, however
-     * many there are (rule 4).
+     * many there are.
      */
     fun downloadDataSource(): CacheDataSource.Factory = CacheDataSource.Factory()
         .setCache(cache)

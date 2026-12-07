@@ -356,7 +356,7 @@ describe('users/{uid}/settings/preferences with every field', () => {
   });
 });
 
-// ADR-007 (Syncing follows, rule 14): users/{uid}/podcastFollows/{showKey}, one document per show.
+// ADR-007 rule 14: users/{uid}/podcastFollows/{showKey}, one document per show.
 const DAILY = 'itunes-1200361736';
 const followDoc = (db, uid, showKey = DAILY) => doc(db, 'users', uid, 'podcastFollows', showKey);
 const follow = (followed, date, feedUrl = 'https://feeds.example.com/daily') => ({
@@ -501,7 +501,7 @@ describe('users/{uid}/podcastFollows last-write-wins', () => {
   });
 });
 
-// ADR-007 (Syncing the choice, rule 4): users/{uid}/podcastEpisodeOrders/{showKey}, one document per show.
+// ADR-007 rule 23: users/{uid}/podcastEpisodeOrders/{showKey}, one document per show.
 const orderDoc = (db, uid, showKey = DAILY) => doc(db, 'users', uid, 'podcastEpisodeOrders', showKey);
 const order = (value, date) => ({ value, updatedAt: Timestamp.fromDate(date) });
 

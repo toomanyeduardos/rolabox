@@ -27,7 +27,7 @@ internal enum class DownloadOutcome {
  * The download of the covers missing from the phone: one album at a time, the one shown first,
  * then the queued ones, until none is due. Each pick reads the albums again, so an album shown while a request is out
  * is the next one asked for, and the request out isn't cancelled. It checks that downloading is allowed before each
- * request (rule 3). Only an answer of no cover is an attempt (rule 5).
+ * request. Only an answer of no cover is an attempt.
  */
 internal class ArtworkDownloader @Inject constructor(
     private val albums: AlbumArtworkLocalDataSource,

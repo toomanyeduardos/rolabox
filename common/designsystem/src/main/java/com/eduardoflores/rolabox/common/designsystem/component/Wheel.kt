@@ -75,10 +75,9 @@ private const val CENTER_HIGHLIGHT_Y = 0.7f
  * When [clicks], each of them also clicks. Whether it clicks is the caller's to say, from a setting the wheel
  * knows nothing about.
  *
- * The MENU label and the icons keep their size at any font scale, because the wheel's shape is fixed
- * (ADR-005, ADR-004 rule 21 exception).
+ * The MENU label and the icons keep their size at any font scale, because the wheel's shape is fixed.
  */
-// ADR-004 rule 22, rule 10: the wheel has a fixed size, and its MENU label sits inside it.
+// ADR-004 rule 22 exception (rule 29): the wheel has a fixed size, and its MENU label sits inside it.
 @Suppress("FixedHeightAroundText")
 @Composable
 fun Wheel(onEvent: (WheelEvent) -> Unit, clicks: Boolean, modifier: Modifier = Modifier) {
@@ -115,8 +114,8 @@ fun Wheel(onEvent: (WheelEvent) -> Unit, clicks: Boolean, modifier: Modifier = M
             .drawBehind { drawRing(colors.wheelRing, colors.wheelRingEdge) }
             .wheelGestures(holdTimeoutMillis, emit),
     ) {
-        // ADR-004 rule 21 exception (rule 10): the label keeps its size at any font scale, as a part of a
-        // control whose shape is fixed (ADR-005).
+        // ADR-004 rule 21 exception (rule 29): the label keeps its size at any font scale, as a part of a
+        // control whose shape is fixed.
         @Suppress("ForbiddenMethodCall")
         CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
             Text(

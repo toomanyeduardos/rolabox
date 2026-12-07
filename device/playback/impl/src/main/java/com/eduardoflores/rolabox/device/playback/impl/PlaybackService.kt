@@ -141,7 +141,7 @@ internal class PlaybackService : MediaSessionService() {
 
 /**
  * The player of the service, with the threshold of ⏮, the skips of an episode
- * and the phone's media volume as the volume (rule 6). It handles audio focus as music, and pauses when the
+ * and the phone's media volume as the volume. It handles audio focus as music, and pauses when the
  * headphones go. It reads through [dataSource] when there is one: the
  * episodes' cache, and Media3's default for a song. [configure] is for the tests, which set Media3's fake
  * clock.

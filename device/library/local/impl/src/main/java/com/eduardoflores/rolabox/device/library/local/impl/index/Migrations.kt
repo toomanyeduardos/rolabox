@@ -18,7 +18,7 @@ internal val TABLES_OF_VERSION_2 = listOf(
     "CREATE TABLE IF NOT EXISTS `scan_state` (`volume` TEXT NOT NULL, `version` TEXT NOT NULL, `generation` INTEGER, PRIMARY KEY(`volume`))",
 )
 
-/** library/06's grouping rules. Every table is cache, so they are dropped and the next start rescans (rule 10). */
+/** library/06's grouping rules. Every table is cache, so they are dropped and the next start rescans. */
 internal val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
         listOf("songs", "albums", "artists", "scan_state").forEach { db.execSQL("DROP TABLE IF EXISTS `$it`") }
@@ -59,7 +59,7 @@ internal val CACHE_TABLES_OF_VERSION_4 = listOf(
 )
 
 /**
- * music/02's genres, a change to cache tables: they are dropped and recreated, and the next start rescans (rule 10).
+ * music/02's genres, a change to cache tables: they are dropped and recreated, and the next start rescans.
  * The record of downloaded covers is the user's data, and stays as it is.
  */
 internal val MIGRATION_3_4 = object : Migration(3, 4) {
@@ -77,7 +77,7 @@ internal val CACHE_TABLES_OF_VERSION_5 = listOf(
 
 /**
  * Whether a song is protected, a change to cache tables: they are dropped and recreated,
- * and the next start rescans, which reads every file's tags again (rule 10). The record of downloaded covers is the
+ * and the next start rescans, which reads every file's tags again. The record of downloaded covers is the
  * user's data, and stays as it is.
  */
 internal val MIGRATION_4_5 = object : Migration(4, 5) {

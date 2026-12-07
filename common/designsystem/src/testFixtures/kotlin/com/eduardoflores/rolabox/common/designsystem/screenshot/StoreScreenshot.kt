@@ -33,7 +33,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 
-// The store run sets these (ScreenshotTests.kt in build-logic, ADR-008 rule 16).
+// The store run sets these (ScreenshotTests.kt in build-logic).
 private const val RUN_PROPERTY = "rolabox.storeScreenshots"
 private const val OUT_PROPERTY = "rolabox.storeScreenshots.out"
 private const val ART_PROPERTY = "rolabox.storeScreenshots.art"

@@ -6,8 +6,8 @@ import javax.inject.Inject
 
 /**
  * Records non-fatal errors in Crashlytics, as a [ReportedError]. This is the one place that calls
- * Crashlytics, and it sets no user ID, custom key or log line (rule 3). It's bound in release builds only: debug
- * builds don't start Crashlytics (rule 7), and bind [NonFatalReport] to logcat. With collection off, nothing is
+ * Crashlytics, and it sets no user ID, custom key or log line. It's bound in release builds only: debug
+ * builds don't start Crashlytics, and bind [NonFatalReport] to logcat. With collection off, nothing is
  * recorded, so nothing waits on the phone to be sent later.
  */
 internal class CrashlyticsNonFatalReport @Inject constructor() : NonFatalReport {

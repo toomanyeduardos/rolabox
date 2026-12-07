@@ -18,7 +18,7 @@ internal val LOCAL_CHANGE_DEBOUNCE = 2.seconds
 
 /**
  * Emits whenever a sync should be requested, and only while there is a [syncUser] to sync for
- * (`SyncUserProvider`, which is where signed out and offline mode are decided: ADR-008 rule 6). It
+ * (`SyncUserProvider`, which is where signed out and offline mode are decided). It
  * emits once when there starts being one (a user signs in, including one already signed in when the
  * app starts), once [localChanges] settle for [debounce], and whenever the app comes to the
  * [foreground]. While there is nobody to sync for, none of these are even observed.

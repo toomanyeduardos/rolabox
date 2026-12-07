@@ -80,7 +80,7 @@ internal class FoundEpisodeViewModelImpl @AssistedInject constructor(
     /**
      * The episode's screen, once its audio is checked: Play, or Not available when the publisher
      * refuses it. Nothing is offered until the check answers, so a press can't add the episode first. While episodes
-     * need Wi-Fi, no byte of it is asked for (rule 9): the screen says Needs Wi-Fi, and checks once the network allows.
+     * need Wi-Fi, no byte of it is asked for: the screen says Needs Wi-Fi, and checks once the network allows.
      */
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun playableState(show: DirectoryShow, episode: DirectoryEpisode): Flow<ListUiState<EpisodeContent>> =

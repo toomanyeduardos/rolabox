@@ -10,7 +10,7 @@ import com.google.firebase.appcheck.FirebaseAppCheck
  * Installs App Check's provider when the process starts, after `FirebaseApp` and before `Application.onCreate`.
  * It's a provider only to run that early, and holds no data.
  *
- * Automatic refresh is off (rule 1): a token is fetched only when Firestore or Auth asks for one, right before a
+ * Automatic refresh is off: a token is fetched only when Firestore or Auth asks for one, right before a
  * request of their own, so App Check sends nothing in no-account mode.
  */
 internal class AppCheckInitProvider : ContentProvider() {

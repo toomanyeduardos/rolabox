@@ -50,7 +50,7 @@ private fun <T : Any> firstOf(vararg candidates: Pair<T?, FieldSource>): Sourced
 
 /**
  * What a read of the tags makes of [this] song's values: a tag replaces any other source, and a missing tag leaves
- * what's there. Duration is a property of the audio, so MediaStore's stays over the parser's (rule 7).
+ * what's there. Duration is a property of the audio, so MediaStore's stays over the parser's.
  */
 internal fun SongMetadata.withTags(tags: FileTags) = SongMetadata(
     title = title.orTag(tags.title),

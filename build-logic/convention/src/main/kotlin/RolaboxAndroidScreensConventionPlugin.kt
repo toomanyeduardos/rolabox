@@ -16,7 +16,7 @@ class RolaboxAndroidScreensConventionPlugin : Plugin<Project> {
             pluginManager.apply("rolabox.navigation")
 
             // Only what every part with screens needs. Each one declares the :api modules it uses
-            // itself, so its build file shows what it depends on (ADR-001, rule 30).
+            // itself, so its build file shows what it depends on.
             dependencies {
                 add("implementation", project(":common:designsystem"))
             }

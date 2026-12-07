@@ -26,8 +26,15 @@ private val ADR_FILE_NAME = Regex("""^(\d{3})-.+\.md$""")
 private val STATUS_LINE = Regex("""^- \*\*Status:\*\*\s*(.+?)\s*$""", RegexOption.MULTILINE)
 private val INDEX_ROW = Regex("""^\|\s*\[(\d{3})]\(([^)]+)\)\s*\|[^|]*\|\s*([^|]+?)\s*\|\s*$""", RegexOption.MULTILINE)
 private val RULE_LINE = Regex("""^(\d+)\. (`\[|\(Removed)""")
+
+/** A line break with the next line's comment marker (`//`, `*` or `#`), as when a comment wraps. */
+private const val LINE_BREAK_PATTERN = """[ \t]*\r?\n\s*(?:(?://|\*|#)[ \t]*)?"""
+private val LINE_BREAK = Regex(LINE_BREAK_PATTERN)
+
+/** What may stand between the words of a citation: a space, or a wrapped line. */
+private const val GAP = "(?: |$LINE_BREAK_PATTERN)"
 private val CITATION = Regex(
-    """ADR-(\d{3})(?:]\([^)]*\))?(?:'s)?,? (?:its )?[Rr]ules? (\d+(?:(?:, | and | or | to )\d+)*)""",
+    """ADR-(\d{3})(?:]\([^)]*\))?(?:'s)?,?$GAP(?:its )?[Rr]ules?$GAP(\d+(?:(?:, | and | or | to )\d+)*)""",
 )
 private val CITED_PART = Regex("""(\d+)(?: to (\d+))?""")
 
@@ -87,7 +94,7 @@ internal fun adrViolations(
         CITATION.findAll(text).forEach { match ->
             val number = match.groupValues[1]
             val line = text.substring(0, match.range.first).count { it == '\n' } + 1
-            val where = "${source.path}:$line: ADR-000 rule 8: ${match.value}"
+            val where = "${source.path}:$line: ADR-000 rule 8: ${match.value.replace(LINE_BREAK, " ")}"
             val inForce = rules[number]
             if (inForce == null) {
                 add("$where: there is no ADR-$number.")

@@ -15,7 +15,7 @@ interface SettingsEntries {
      * The exits: center on Main Menu in the settings list is [onMainMenuClick], on Podcasts [onPodcastsClick], and on
      * About [onAboutClick]. Center on Open-source Licences in About is [onLicencesClick], and on a library in that list
      * [onLicenceClick] with its key, and on Legal in About [onLegalClick]. Center on a contributed section's row is
-     * [onOpenFullScreen] with the key the row opens: the generic exit, which leaves the display (ADR-001, rule 17).
+     * [onOpenFullScreen] with the key the row opens: the generic exit, which leaves the display.
      */
     @Suppress("LongParameterList") // One lambda per exit (ADR-001, rule 11).
     fun screenStackEntries(

@@ -33,11 +33,11 @@ jobs:
           args: --offline --no-progress 'site/**/*.html'
           fail: true
 
-      # ADR-008 rule 12: no scripts and no resources from other sites.
+      # ADR-008 rule 11: no scripts and no resources from other sites.
       - name: No scripts or third-party resources
         run: |
           if grep -rniE '<script|<iframe|<(link|img|source|video|audio)[^>]+(src|href)="(https?:)?//' site; then
-            echo "::error::site/ loads a script or a resource from another site (ADR-008, rule 12)."
+            echo "::error::site/ loads a script or a resource from another site (ADR-008, rule 11)."
             exit 1
           fi
 

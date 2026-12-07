@@ -10,7 +10,7 @@ import org.w3c.dom.Element
 /**
  * ADR-007 rule 16: plain HTTP is allowed by default, for podcast hosts, and forbidden for the domains of every service
  * Rolabox talks to, with their subdomains. [SERVICE_DOMAINS] is ADR-007's table: a new service is added there, in
- * the config, and here, in one change (rule 2).
+ * the config, and here, in one change (rule 17).
  */
 class NetworkSecurityConfigTest {
     @Test
