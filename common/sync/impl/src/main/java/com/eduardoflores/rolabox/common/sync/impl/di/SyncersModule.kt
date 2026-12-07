@@ -18,14 +18,14 @@ import dagger.multibindings.Multibinds
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class SyncersModule {
-    // Also injected by the parts that store synced data, to apply what a sync brings (ADR-011).
+    // Also injected by the parts that store synced data, to apply what a sync brings.
     @Binds
     internal abstract fun bindsLastWriteWins(lastWriteWins: LastWriteWinsImpl): LastWriteWins
 
     @Binds
     internal abstract fun bindsSyncFailureLog(log: LogcatSyncFailureLog): SyncFailureLog
 
-    // Each part with synced data adds its Syncer to this set from its own :impl (ADR-022). Declared
+    // Each part with synced data adds its Syncer to this set from its own :impl. Declared
     // here so that it may be empty.
     @Multibinds
     abstract fun syncers(): Set<Syncer>

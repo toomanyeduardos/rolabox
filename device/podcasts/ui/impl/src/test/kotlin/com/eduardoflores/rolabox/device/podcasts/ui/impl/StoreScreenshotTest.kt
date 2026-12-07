@@ -20,7 +20,7 @@ import com.eduardoflores.rolabox.device.podcasts.api.ShowId
 import kotlin.time.Duration
 import org.junit.Test
 
-/** A show's episodes for the Play listing and the README (ADR-039). */
+/** A show's episodes for the Play listing and the README. */
 class StoreScreenshotTest : StoreScreenshot() {
     @Test
     fun showEpisodes() = show(StoreSet.Play, "08-show-episodes", LongWayRound, LongWayRoundEpisodes, highlighted = 2)

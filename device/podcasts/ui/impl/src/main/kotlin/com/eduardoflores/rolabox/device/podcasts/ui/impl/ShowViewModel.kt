@@ -23,24 +23,24 @@ import kotlinx.coroutines.launch
 
 /**
  * A show of the library and the episodes it lists, in its order: every one with Follow On, and only those with a
- * download, done or in progress, with Follow Off (ADR-031, ADR-043). The repository decides which, and in what order.
- * [startingEpisode] is the index of the episode the list opens on, or `null` to open on its first row (ADR-043).
+ * download, done or in progress, with Follow Off. The repository decides which, and in what order.
+ * [startingEpisode] is the index of the episode the list opens on, or `null` to open on its first row.
  */
 internal data class ShowContent(val show: Show, val episodes: List<Episode>) {
     val startingEpisode: Int? = startingEpisodeOf(episodes.map { it.playedState }, show.episodeOrder)
 }
 
 /**
- * What a show's screen shows (frame 25): Follow, Order, then its episodes (ADR-021, ADR-043). [ShowViewModelImpl]
+ * What a show's screen shows (frame 25): Follow, Order, then its episodes. [ShowViewModelImpl]
  * implements it.
  */
 internal abstract class ShowViewModel : ViewModel() {
     abstract val uiState: StateFlow<ListUiState<ShowContent>>
 
-    /** Follow couldn't be changed. The row keeps its value, and the screen says so once (ADR-007). */
+    /** Follow couldn't be changed. The row keeps its value, and the screen says so once. */
     abstract val followFailed: StateFlow<Boolean>
 
-    /** Order couldn't be changed. The row keeps its value, and the screen says so once (ADR-007). */
+    /** Order couldn't be changed. The row keeps its value, and the screen says so once. */
     abstract val orderFailed: StateFlow<Boolean>
 
     /** Center on Follow: it turns On or Off in place, like a setting. */
@@ -48,7 +48,7 @@ internal abstract class ShowViewModel : ViewModel() {
 
     abstract fun onFollowFailureShown()
 
-    /** Center on Order: it flips between Newest and Oldest in place, and the episodes are listed again (ADR-043). */
+    /** Center on Order: it flips between Newest and Oldest in place, and the episodes are listed again. */
     abstract fun onOrderClick()
 
     abstract fun onOrderFailureShown()

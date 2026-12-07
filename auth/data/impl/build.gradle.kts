@@ -21,7 +21,7 @@ dependencies {
     implementation(project(":common:userdata:api"))
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
-    // Clears Credential Manager's saved state when the session ends (ADR-009, rule 6). The provider that does it comes
+    // Clears Credential Manager's saved state when the session ends. The provider that does it comes
     // with the sign-in UI.
     implementation(libs.androidx.credentials)
     // Awaits Firebase's Tasks.

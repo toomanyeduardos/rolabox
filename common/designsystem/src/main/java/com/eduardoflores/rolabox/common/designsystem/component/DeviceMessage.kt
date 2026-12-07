@@ -22,7 +22,7 @@ private val DisplayPreviewHeight = 318.dp
 
 /**
  * What a device screen says in place of a list: that it is empty, or that it couldn't be read. It is
- * centered in the display, wraps at any font scale, and takes no input (ADR-018). Put it in the
+ * centered in the display, wraps at any font scale, and takes no input. Put it in the
  * content of a [DeviceDisplay].
  */
 @Composable

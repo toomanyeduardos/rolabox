@@ -78,7 +78,7 @@ class PlaybackLocalDataSourceImplTest {
         }
     }
 
-    // ADR-028: a shuffled queue's order, and what shuffled it, apart from the point.
+    // a shuffled queue's order, and what shuffled it, apart from the point.
     @Test
     fun anOrderComesBackAsItWasStored_whateverShuffledIt() = runTest {
         ShuffledBy.entries.forEach { shuffledBy ->

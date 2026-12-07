@@ -69,17 +69,17 @@ private const val GLYPH_HANDLE_START = 8.7f
 private const val GLYPH_HANDLE_END = 12f
 
 /**
- * The field of the device's display (ADR-032): a row at the top of a [DeviceList], with a search glyph, the
+ * The field of the device's display: a row at the top of a [DeviceList], with a search glyph, the
  * text of [state], and its [hint] while it is empty. It wraps [BasicTextField], the one place the text is
  * edited, which TalkBack reads as an edit field labeled with the [hint].
  *
  * The field is one line and follows the font scale. The [hint] is the app's text and is never cut: where it
- * doesn't fit on one line, the [shortHint] replaces it (ADR-017, rule 13). While [typing], the field is on the
+ * doesn't fit on one line, the [shortHint] replaces it. While [typing], the field is on the
  * display's white with a caret, and its text scrolls sideways to keep the caret in view. Otherwise it is on the
  * header's gray, and text that doesn't fit ends in an ellipsis. [highlighted] draws it in the selection color,
  * as a highlighted row.
  *
- * The display isn't touched (ADR-018), so the field takes no tap. Whoever places it gives the text field focus,
+ * The display isn't touched, so the field takes no tap. Whoever places it gives the text field focus,
  * which shows the keyboard, through [textFieldModifier], which is the [BasicTextField]'s. The keyboard's action
  * key is [imeAction], and it calls [onKeyboardAction].
  */
@@ -114,7 +114,7 @@ fun DeviceTextField(
                 FieldDecoration(state.text.toString(), hint, shortHint, typing, highlighted, innerTextField)
             },
         )
-        // Over the field, so a tap never reaches it: the display isn't touched (ADR-018).
+        // Over the field, so a tap never reaches it: the display isn't touched.
         Box(Modifier.matchParentSize().pointerInput(Unit) { consumeEveryTouch() })
     }
 }
@@ -182,8 +182,8 @@ private suspend fun PointerInputScope.consumeEveryTouch() {
 }
 
 /**
- * The [hint] on one line, or the [shortHint] when the hint doesn't fit: the hint is never cut (ADR-017,
- * rule 13). Read by TalkBack as the field's label, not here.
+ * The [hint] on one line, or the [shortHint] when the hint doesn't fit: the hint is never cut.
+ * Read by TalkBack as the field's label, not here.
  */
 @Composable
 private fun FieldHint(hint: String, shortHint: String, style: TextStyle) {
@@ -239,7 +239,7 @@ private fun DeviceTextFieldPreviewCase(query: String, typing: Boolean, highlight
 }
 
 /**
- * The field's cases (ADR-032, rule 7), on a display as wide as a phone's: empty with its hint (the short hint
+ * The field's cases, on a display as wide as a phone's: empty with its hint (the short hint
  * at 1.5x), with a query, and with one too long to fit, each on the wheel, highlighted, and while typing.
  */
 @PreviewLightDark

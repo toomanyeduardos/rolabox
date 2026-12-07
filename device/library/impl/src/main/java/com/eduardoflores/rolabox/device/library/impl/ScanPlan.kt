@@ -13,7 +13,7 @@ internal data class ScanPlan(val writes: List<SongWrite>, val removals: List<Son
 /**
  * Compares what MediaStore found with the index. A file finds its song by its MediaStore id, then by its path and
  * name, then by its name and size, each among the songs not taken yet, so a song keeps its id when the system
- * rebuilds its database or the file is moved (ADR-024, Identity). A song is written only if something changed.
+ * rebuilds its database or the file is moved. A song is written only if something changed.
  */
 internal fun planScan(files: List<AudioFile>, indexed: List<IndexedSong>): ScanPlan {
     val (matches, untaken) = matchFiles(files, indexed)

@@ -15,7 +15,7 @@ import com.eduardoflores.rolabox.device.host.DeviceScreen
 import com.eduardoflores.rolabox.device.settings.api.SettingsRow
 import org.junit.Test
 
-/** Settings for the Play listing and the README (ADR-039). */
+/** Settings for the Play listing and the README. */
 class StoreScreenshotTest : StoreScreenshot() {
     // The highlight on Theme, the setting the listing's light and dark pairs show off.
     @Test

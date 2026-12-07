@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Podcasts, a device screen of the settings (ADR-031, frame 35): Use Mobile Data, On or Off, changed in place by
+ * Podcasts, a device screen of the settings: Use Mobile Data, On or Off, changed in place by
  * center. It is a list so later podcast settings have a home. The highlight stays on its one row.
  */
 @Composable
@@ -49,7 +49,7 @@ internal fun PodcastSettingsRoute(viewModel: PodcastSettingsViewModel) {
     PodcastSettingsList(mobileData = state.mobileData, highlightedIndex = highlight.index)
 }
 
-/** The stateless list that previews and screenshot tests call (ADR-021, rule 4). */
+/** The stateless list that previews and screenshot tests call. */
 @Composable
 internal fun PodcastSettingsList(mobileData: EpisodesOnMobileData?, highlightedIndex: Int) {
     val value = when (mobileData) {
@@ -72,7 +72,7 @@ internal data class PodcastSettingsUiState(
     val saveFailed: Boolean = false,
 )
 
-/** What Podcasts shows, and what center does on it (ADR-021). [PodcastSettingsViewModelImpl] implements it. */
+/** What Podcasts shows, and what center does on it. [PodcastSettingsViewModelImpl] implements it. */
 internal abstract class PodcastSettingsViewModel : ViewModel() {
     abstract val uiState: StateFlow<PodcastSettingsUiState>
 
@@ -83,7 +83,7 @@ internal abstract class PodcastSettingsViewModel : ViewModel() {
     abstract fun onSaveFailureShown()
 }
 
-/** Use Mobile Data is a preference of this phone, stored by `:common:userdata` and never synced (ADR-011, rule 10). */
+/** Use Mobile Data is a preference of this phone, stored by `:common:userdata` and never synced. */
 @HiltViewModel
 internal class PodcastSettingsViewModelImpl @Inject constructor(private val userDataRepository: UserDataRepository) :
     PodcastSettingsViewModel() {
@@ -119,7 +119,7 @@ internal class PodcastSettingsViewModelImpl @Inject constructor(private val user
     }
 }
 
-/** Settings → Podcasts, with Use Mobile Data off (ADR-031, frame 35). */
+/** Settings → Podcasts, with Use Mobile Data off. */
 @PreviewLightDark
 @Composable
 private fun PodcastSettingsPreview() {

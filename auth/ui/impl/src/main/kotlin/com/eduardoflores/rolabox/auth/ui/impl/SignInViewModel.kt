@@ -32,7 +32,7 @@ internal data class SignInUiState(
     val signInRequest: SignInRequest? = null,
 )
 
-/** What the Sign in screen shows, and what the user does on it (ADR-021). [SignInViewModelImpl] implements it. */
+/** What the Sign in screen shows, and what the user does on it. [SignInViewModelImpl] implements it. */
 internal abstract class SignInViewModel : ViewModel() {
     abstract val uiState: StateFlow<SignInUiState>
 
@@ -48,6 +48,6 @@ internal abstract class SignInViewModel : ViewModel() {
     /** The account picker is done. A [SignInStepResult.Credential] is exchanged for a session. */
     abstract fun onSignInResult(result: SignInStepResult)
 
-    /** Goes on without an account (ADR-008). The choice is kept on this device, so it's asked once. */
+    /** Goes on without an account. The choice is kept on this device, so it's asked once. */
     abstract fun onOfflineClick()
 }

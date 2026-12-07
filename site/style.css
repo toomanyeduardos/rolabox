@@ -1,4 +1,4 @@
-/* Rolabox's public pages (ADR-038). No scripts, fonts or third-party resources. */
+/* Rolabox's public pages (ADR-008). No scripts, fonts or third-party resources. */
 :root {
   color-scheme: light dark;
   --text: #1b1b1f;

@@ -3,8 +3,8 @@ package com.eduardoflores.rolabox.device.music.ui.api
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
-// The keys of the music screens on the screen stack inside the display (ADR-018). They carry the ids
-// of what they show, not models (ADR-012, rule 2).
+// The keys of the music screens on the screen stack inside the display. They carry the ids
+// of what they show, not models.
 
 /** The Music menu: Artists, Albums, Songs and Genres. */
 @Serializable

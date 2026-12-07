@@ -30,9 +30,9 @@ internal enum class ArtworkOutcome {
 }
 
 /**
- * The download of one episode's artwork (ADR-031, Artwork): its own image, else its show's. The feed is read for the
+ * The download of one episode's artwork: its own image, else its show's. The feed is read for the
  * image URLs when none is known yet, since the directory doesn't give them. One image is downloaded at a time, and only
- * while the Online Artwork setting allows it, which is asked before each request (ADR-027, rule 3).
+ * while the Online Artwork setting allows it, which is asked before each request.
  */
 internal class PodcastArtworkDownloader @Inject constructor(
     private val podcasts: PodcastsLocalDataSource,
@@ -93,7 +93,7 @@ internal class PodcastArtworkDownloader @Inject constructor(
     }
 }
 
-/** The images an episode's artwork may be, in the order they are tried: its own, then its show's (ADR-031). */
+/** The images an episode's artwork may be, in the order they are tried: its own, then its show's. */
 internal fun ArtworkSource.names(): List<ArtworkName> = listOfNotNull(
     episodeImageUrl?.let { ArtworkName.OfEpisode(episodeId, it) },
     showImageUrl?.let { ArtworkName.OfShow(showId, it) },

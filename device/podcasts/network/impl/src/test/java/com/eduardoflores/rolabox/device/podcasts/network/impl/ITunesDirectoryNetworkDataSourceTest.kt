@@ -99,7 +99,7 @@ class ITunesDirectoryNetworkDataSourceTest {
             ),
             episodes.first(),
         )
-        // Found by its description: its title holds neither word (ADR-031, The directory).
+        // Found by its description: its title holds neither word.
         assertEquals(true, episodes.first().episode.description!!.startsWith("Tiberius Gracchus had introduced"))
         assertEquals(3, episodes.size)
     }

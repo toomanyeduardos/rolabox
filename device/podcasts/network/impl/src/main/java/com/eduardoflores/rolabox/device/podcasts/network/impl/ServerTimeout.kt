@@ -8,7 +8,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** How long a delete waits for the server before it's reported as offline (ADR-037, rule 4). */
+/** How long a delete waits for the server before it's reported as offline. */
 internal val SERVER_TIMEOUT = 15.seconds
 
 /**

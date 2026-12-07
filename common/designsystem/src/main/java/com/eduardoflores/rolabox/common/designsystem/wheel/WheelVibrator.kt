@@ -5,7 +5,7 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 
 /**
- * Makes the wheel's vibration (ADR-018). It drives the vibrator directly instead of going through
+ * Makes the wheel's vibration. It drives the vibrator directly instead of going through
  * the view's haptic feedback, which is silent when the system's touch feedback is off, as it is on
  * many Samsung phones. The wheel's feel is part of the product, so it doesn't depend on that setting.
  */

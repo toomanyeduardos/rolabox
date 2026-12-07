@@ -63,13 +63,13 @@ private val BatteryTipHeight = 4.dp
 private val BatteryTipGap = 1.dp
 
 /**
- * The device (ADR-018): the aluminum body, with the display on top and the [wheel] below it,
+ * The device: the aluminum body, with the display on top and the [wheel] below it,
  * centered. The wheel keeps its size, and what it leaves is the display's. Put a [DeviceDisplay] in
  * [content] and give it `Modifier.weight(1f)`, so the display's height comes from this layout and not
- * from a number around its text (ADR-017 rule 3). The body is edge to edge and pads for the system bars.
+ * from a number around its text. The body is edge to edge and pads for the system bars.
  *
  * [lift] moves the display and the wheel up together, by as much as it says, without changing their size or
- * their layout, while the metal stays where it is: the device moves up over the keyboard (ADR-032). The top of
+ * their layout, while the metal stays where it is: the device moves up over the keyboard. The top of
  * the display may then leave the window.
  */
 @Composable
@@ -99,15 +99,15 @@ fun DeviceBody(
 }
 
 /**
- * How long the display takes to go from one screen to another (ADR-018). The header's title changes
+ * How long the display takes to go from one screen to another. The header's title changes
  * over it, and whoever slides the display's content uses it too, so the two move in step.
  */
 const val DEVICE_TRANSITION_MILLIS = 300
 
-/** The display's test tag, for an instrumented test that checks where it is, as over the keyboard (ADR-032). */
+/** The display's test tag, for an instrumented test that checks where it is, as over the keyboard. */
 const val DEVICE_DISPLAY_TEST_TAG = "deviceDisplay"
 
-/** The record in the display's header (ADR-018, rule 19). */
+/** The record in the display's header. */
 enum class DeviceRecord {
     /** Nothing is loaded. The record's place stays empty. */
     Hidden,
@@ -266,7 +266,7 @@ private val PreviewKeyboardHeight = 378.dp
 private val PreviewLift = 60.dp
 
 /**
- * The device moved up over the keyboard (ADR-032): the gray band is where the phone's keyboard is, which a
+ * The device moved up over the keyboard: the gray band is where the phone's keyboard is, which a
  * screenshot can't draw. The display's bottom edge is at the keyboard's top, the wheel is under it, and the top
  * of the display has left the window.
  */
@@ -314,7 +314,7 @@ private fun DeviceDisplayPreview() {
     }
 }
 
-/** The header's cases (ADR-018, rule 19): a short and a long title, and the record playing and paused. */
+/** The header's cases: a short and a long title, and the record playing and paused. */
 @PreviewLightDark
 @Composable
 private fun DeviceHeaderPreview() {

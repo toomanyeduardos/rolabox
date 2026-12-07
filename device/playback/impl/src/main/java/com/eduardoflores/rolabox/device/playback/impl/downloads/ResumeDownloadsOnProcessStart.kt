@@ -11,8 +11,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Makes the download manager at each start of the process, which resumes a download a kill stopped, and starts the
- * download service for it each time the app comes to the front, when the system lets a foreground service start
- * (ADR-031, Downloads; ADR-025).
+ * download service for it each time the app comes to the front, when the system lets a foreground service
+ * start.
  */
 internal class ResumeDownloadsOnProcessStart @Inject constructor(
     private val downloads: MediaDownloads,

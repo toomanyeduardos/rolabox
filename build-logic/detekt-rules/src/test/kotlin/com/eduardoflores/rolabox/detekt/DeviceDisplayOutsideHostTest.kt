@@ -28,7 +28,7 @@ class DeviceDisplayOutsideHostTest {
         )
 
         assertEquals(listOf(3, 10), findings.map { it.entity.location.source.line })
-        assertTrue(findings.all { it.message.startsWith("ADR-019 rule 9:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-005 rule 24:") })
     }
 
     @Test

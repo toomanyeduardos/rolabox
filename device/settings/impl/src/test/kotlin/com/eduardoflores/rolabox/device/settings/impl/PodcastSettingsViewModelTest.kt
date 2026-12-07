@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** Use Mobile Data in Settings → Podcasts (ADR-031, frame 35). */
+/** Use Mobile Data in Settings → Podcasts. */
 class PodcastSettingsViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()

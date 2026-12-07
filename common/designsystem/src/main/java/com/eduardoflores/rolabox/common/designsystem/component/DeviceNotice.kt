@@ -34,7 +34,7 @@ private const val TITLE_MAX_LINES = 2
 /**
  * Something that just happened, said for a moment in the frame of a [DeviceCoverArtPlaceholder], whose place it takes.
  * The display can't scroll there, so a long [title] ends in an ellipsis, and [body] is a short line of its own. Its
- * size comes from [modifier], and it takes no input (ADR-018).
+ * size comes from [modifier], and it takes no input.
  */
 @Composable
 fun DeviceNotice(title: String, body: String, modifier: Modifier = Modifier) {

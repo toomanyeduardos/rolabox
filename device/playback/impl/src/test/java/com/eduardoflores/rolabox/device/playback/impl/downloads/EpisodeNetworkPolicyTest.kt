@@ -13,7 +13,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Whether an episode's bytes may come, from the network and Use Mobile Data (ADR-031, rules 9 and 15). */
+/** Whether an episode's bytes may come, from the network and Use Mobile Data (ADR-007, rules 9 and 15). */
 class EpisodeNetworkPolicyTest {
     private val network = object : PhoneNetwork {
         override val kind = MutableStateFlow(NetworkKind.Unmetered)

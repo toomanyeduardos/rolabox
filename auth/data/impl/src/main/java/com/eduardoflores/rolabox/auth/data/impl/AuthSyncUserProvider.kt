@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 /**
- * Tells sync who to sync for (ADR-020, rule 18): the signed-in user, or nobody while signed out or
- * while offline mode is chosen. Offline mode makes no Firebase requests (ADR-008 rule 6), and sync
+ * Tells sync who to sync for: the signed-in user, or nobody while signed out or
+ * while offline mode is chosen. Offline mode makes no Firebase requests, and sync
  * obeys this before every trigger and every run.
  *
  * An offline-mode choice that can't be read counts as chosen, so a storage error never lets sync

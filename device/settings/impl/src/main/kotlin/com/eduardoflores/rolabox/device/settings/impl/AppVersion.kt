@@ -9,7 +9,7 @@ internal fun interface AppVersion {
     fun name(): String
 }
 
-/** Reads the version name the app was built with. `:app` sets it, and Settings can't see `:app` (ADR-020). */
+/** Reads the version name the app was built with. `:app` sets it, and Settings can't see `:app`. */
 internal class PackageAppVersion @Inject constructor(@param:ApplicationContext private val context: Context) :
     AppVersion {
     override fun name(): String = context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()

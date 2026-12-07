@@ -3,8 +3,8 @@ package com.eduardoflores.rolabox.device.podcasts.ui.api
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
-// The keys of the podcasts screens on the screen stack inside the display (ADR-018, ADR-031). They carry the ids of
-// what they show, not models (ADR-012, rule 2).
+// The keys of the podcasts screens on the screen stack inside the display. They carry the ids of
+// what they show, not models.
 
 /** Podcasts: Search, then the owners A to Z (frames 22 and 23). */
 @Serializable
@@ -27,7 +27,7 @@ data class PodcastEpisodeKey(val episodeId: Long) : NavKey
 data object PodcastSearchKey : NavKey
 
 /**
- * A show opened from search (frame 32), read from its feed (ADR-031, Search). It isn't in the library, or is with
+ * A show opened from search (frame 32), read from its feed. It isn't in the library, or is with
  * Follow Off, so it has no id of the library's: it carries the show's identity in the directory, [directoryId], and
  * where its feed is, [feedUrl], with the [title] the header shows and the [creator] the directory gave, until the feed
  * is read.
@@ -43,7 +43,7 @@ data class PodcastSearchShowKey(
 /**
  * An episode found by search, or of a show opened from search, that isn't in the library: its Episode screen, with
  * Play (frame 26). It carries its [show] and its identity in the show's feed, its [guid] and enclosure [audioUrl], and
- * the screen reads the rest from the feed (ADR-031, Search).
+ * the screen reads the rest from the feed.
  */
 @Serializable
 data class PodcastSearchEpisodeKey(val show: PodcastSearchShowKey, val guid: String?, val audioUrl: String) : NavKey

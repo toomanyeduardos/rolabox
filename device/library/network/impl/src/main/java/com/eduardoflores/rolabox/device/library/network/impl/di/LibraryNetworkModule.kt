@@ -29,7 +29,7 @@ abstract class LibraryNetworkModule {
     ): CoverNetworkDataSource
 
     internal companion object {
-        /** One request a second, to either host, for the whole app (ADR-027, rule 2). */
+        /** One request a second, to either host, for the whole app. */
         @Provides
         @Singleton
         fun providesRequestSpacing(): RequestSpacing = RequestSpacing(1.seconds, TimeSource.Monotonic)

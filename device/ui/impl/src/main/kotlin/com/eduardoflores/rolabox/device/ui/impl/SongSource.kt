@@ -12,7 +12,7 @@ import com.eduardoflores.rolabox.device.music.ui.api.SongsKey
 import com.eduardoflores.rolabox.device.playback.api.PlaybackSource
 
 /**
- * The list a song was selected from, which is the list of the screen it was clicked on (ADR-018, rule 17).
+ * The list a song was selected from, which is the list of the screen it was clicked on.
  * `null` for a screen that isn't a list of songs.
  */
 internal fun playbackSourceOf(screen: NavKey): PlaybackSource? = when (screen) {

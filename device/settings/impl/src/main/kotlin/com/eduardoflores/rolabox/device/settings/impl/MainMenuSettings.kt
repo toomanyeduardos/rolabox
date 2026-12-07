@@ -22,7 +22,7 @@ import com.eduardoflores.rolabox.device.host.rememberListHighlight
 /**
  * Main Menu, a device screen: every row of the main menu that can be hidden, with On or Off. Turning
  * moves the highlight, which stops at the first and last rows, and center changes the highlighted
- * row in place. Settings and Now Playing can't be hidden, so they aren't listed (ADR-020, rule 15), and
+ * row in place. Settings and Now Playing can't be hidden, so they aren't listed, and
  * neither is a row the main menu doesn't show yet ([ListedRows]).
  */
 @Composable
@@ -41,7 +41,7 @@ internal fun MainMenuSettingsRoute(viewModel: MainMenuSettingsViewModel) {
     MainMenuSettingsList(rows = state.rows, highlightedIndex = highlight.index)
 }
 
-/** The stateless list that previews and screenshot tests call (ADR-021, rule 4). */
+/** The stateless list that previews and screenshot tests call. */
 @Composable
 internal fun MainMenuSettingsList(rows: Map<MainMenuRow, MainMenuRowVisibility>?, highlightedIndex: Int) {
     val listRows = ListedRows.map { row ->

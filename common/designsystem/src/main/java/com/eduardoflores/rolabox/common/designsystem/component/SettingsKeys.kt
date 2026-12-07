@@ -36,7 +36,7 @@ private const val FLAT_KEY_ALPHA = 0.05f
 /**
  * A row of a settings list, as a metal key: [title] and, under it, [detail]. With an [onClick] it
  * is raised and opens something. Without one it is flat, and only shows a state, such as who is
- * signed in. Text that doesn't fit on one line wraps, and the key grows with it (ADR-017).
+ * signed in. Text that doesn't fit on one line wraps, and the key grows with it.
  *
  * The title and the detail are one node for accessibility services, so they are read together.
  */
@@ -108,7 +108,7 @@ fun ChoiceKey(text: String, selected: Boolean, onClick: () -> Unit, modifier: Mo
     }
 }
 
-/** A [label] and the [ChoiceKey]s under it, one above the other so they fit at any font scale (ADR-017). */
+/** A [label] and the [ChoiceKey]s under it, one above the other so they fit at any font scale. */
 @Composable
 fun ChoiceGroup(label: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -12,8 +12,8 @@ import kotlin.time.TimeSource
 
 /**
  * Where each episode's download is, by its cache key, as the download's HTTP reads it: the bytes it fetched, written
- * to the cache or not yet. The player asks it whether to wait for the download rather than fetch the bytes itself
- * (ADR-046, rule 2). [DownloadProgress.Recording] wraps the download's HTTP to keep it, and
+ * to the cache or not yet. The player asks it whether to wait for the download rather than fetch the bytes itself.
+ * [DownloadProgress.Recording] wraps the download's HTTP to keep it, and
  * [DownloadProgress.Writing] what writes its bytes to the cache, since the last piece is in the cache only once that
  * is closed, after the HTTP. The download is expected from when it is added, since the player opens its first request
  * before the download does.

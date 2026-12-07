@@ -20,7 +20,7 @@ dependencies {
     testImplementation(project(":common:testing"))
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
-    // The DAOs and the MediaStore query run on the JVM (ADR-024).
+    // The DAOs and the MediaStore query run on the JVM.
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
 }

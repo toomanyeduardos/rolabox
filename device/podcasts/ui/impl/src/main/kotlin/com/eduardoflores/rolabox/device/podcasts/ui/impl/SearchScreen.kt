@@ -44,10 +44,10 @@ import com.eduardoflores.rolabox.device.podcasts.ui.api.PodcastSearchEpisodeKey
 import com.eduardoflores.rolabox.device.podcasts.ui.api.PodcastSearchShowKey
 
 /**
- * Connects Search to its ViewModel (ADR-021; ADR-031, Search). It opens typing, with the keyboard up (frame 29), and
+ * Connects Search to its ViewModel. It opens typing, with the keyboard up (frame 29), and
  * the field's text goes to the ViewModel as it is typed. When typing ends, the wheel is on the first result, skipping
  * the section labels (frame 31). MENU on a result highlights the field, center on the field types again, and MENU on
- * the field leaves Search (ADR-032, rule 5).
+ * the field leaves Search.
  *
  * Center on a show or an episode opens the library's own screen when the library has it ([onShowClick],
  * [onEpisodeClick]), and otherwise the screen of one from search ([onSearchShowClick], [onSearchEpisodeClick]).
@@ -61,7 +61,7 @@ internal fun SearchRoute(
     onSearchEpisodeClick: (PodcastSearchEpisodeKey) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    // The screen owns the text and saves it with its entry, and the host whether it is typing (ADR-032, rule 6).
+    // The screen owns the text and saves it with its entry, and the host whether it is typing.
     val text = rememberTextFieldState()
     val typing = rememberDeviceTyping(typeWhenShown = true)
     val highlight = rememberListHighlight()
@@ -110,7 +110,7 @@ internal fun SearchRoute(
 }
 
 /**
- * The stateless Search screen that previews and screenshot tests call (ADR-021, rule 4): the field, then the
+ * The stateless Search screen that previews and screenshot tests call: the field, then the
  * [entries], with the [message] under them. Nothing is highlighted while [typing] (frame 30).
  */
 @Composable

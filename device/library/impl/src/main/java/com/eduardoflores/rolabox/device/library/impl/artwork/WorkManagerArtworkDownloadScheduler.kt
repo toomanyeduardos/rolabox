@@ -15,12 +15,12 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 
-/** The unique work of the download (ADR-027, rule 4). */
+/** The unique work of the download. */
 internal const val ARTWORK_DOWNLOAD_WORK = "artwork-download"
 
 /**
  * The download as one unique WorkManager work, with a network of any kind: it survives the process, waits for the
- * network, and backs off when the source can't be asked (ADR-027, The work). A running one is kept, since it takes
+ * network, and backs off when the source can't be asked. A running one is kept, since it takes
  * every due album before it ends.
  */
 internal class WorkManagerArtworkDownloadScheduler @Inject constructor(
@@ -40,7 +40,7 @@ internal class WorkManagerArtworkDownloadScheduler @Inject constructor(
 
 /**
  * WorkManager creates workers itself, so this one gets the downloader from a Hilt entry point instead of its
- * constructor, as sync's does (ADR-011). The `Either`s are folded into its result (ADR-007).
+ * constructor, as sync's does. The `Either`s are folded into its result.
  */
 internal class ArtworkDownloadWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {

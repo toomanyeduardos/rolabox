@@ -89,7 +89,7 @@ class ShowViewModelTest {
         assertFalse(viewModel.followFailed.value)
     }
 
-    // ADR-043: center on Order flips it, and the list follows the show's new order.
+    // center on Order flips it, and the list follows the show's new order.
     @Test
     fun orderNewest_flipsToOldest_andBack() = runTest {
         podcasts.fillWithSamples()
@@ -121,7 +121,7 @@ class ShowViewModelTest {
         assertFalse(viewModel.orderFailed.value)
     }
 
-    // ADR-043, Where the list opens: oldest first opens on the episode after the last one played.
+    // Where a show's list opens: oldest first opens on the episode after the last one played.
     @Test
     fun oldestFirst_opensOnTheEpisodeAfterTheLastPlayed() = runTest {
         val show = PodcastSamples.theDaily.copy(episodeOrder = EpisodeOrder.Oldest)

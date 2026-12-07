@@ -3,11 +3,11 @@ package com.eduardoflores.rolabox.device.playback.impl
 import com.eduardoflores.rolabox.device.playback.api.RepeatMode
 import com.eduardoflores.rolabox.device.playback.local.api.ShuffledBy
 
-/** The fewest items a round needs for the player's order to carry the next round while it ends (ADR-028). */
+/** The fewest items a round needs for the player's order to carry the next round while it ends. */
 private const val ROUND_HANDOVER_SIZE = 3
 
 /**
- * The order the queue plays in (ADR-028). An index is where an item is in the list, which is the player's playlist and
+ * The order the queue plays in. An index is where an item is in the list, which is the player's playlist and
  * never moves; a position is where it is in the play order. Not shuffled, the play order is the list's. Shuffled, it
  * is the order of the round that plays, and under Repeat All the next round is made while the last item of this one
  * plays.
@@ -48,7 +48,7 @@ internal class PlayQueue(private val orders: PlayOrders) {
 
     /**
      * A new order [by] a value, which the item at [from] starts, as if it had just been selected, or the list's order
-     * again when it is `null` (ADR-028, "Changing a setting while a queue plays").
+     * again when it is `null`.
      */
     fun reorder(by: ShuffledBy?, from: Int) {
         shuffledBy = by
@@ -69,7 +69,7 @@ internal class PlayQueue(private val orders: PlayOrders) {
 
     /**
      * The order to give the player while the item at [current] plays under [repeat], or `null` when the queue isn't
-     * shuffled and the player's shuffle mode is off (ADR-028, rule 6). It is the round's, but on the last item of a
+     * shuffled and the player's shuffle mode is off. It is the round's, but on the last item of a
      * round under Repeat All: then the next round is made, and the player's order wraps to its first item while ⏮ still
      * goes to the item before [current]. The next round never starts with either of those two, so one order can hold
      * both, and once its first item starts, [startedNextRound] makes it this round.
@@ -97,7 +97,7 @@ internal class PlayQueue(private val orders: PlayOrders) {
 
     /**
      * The nearest item in the play order that isn't [failed], from the item at [from]: backward when [backward], and
-     * otherwise forward (ADR-023). Without Repeat All, the other way is tried when backward finds nothing, and the
+     * otherwise forward. Without Repeat All, the other way is tried when backward finds nothing, and the
      * search stops at the ends. Under Repeat All it wraps, and forward past the end of a shuffled round it goes into
      * the next round, which is then this one. `null` when every item failed.
      */

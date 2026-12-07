@@ -66,19 +66,19 @@ private const val CENTER_HIGHLIGHT_RADIUS = 0.7f
 private const val CENTER_HIGHLIGHT_Y = 0.7f
 
 /**
- * The click wheel (ADR-018): a ring with the MENU, ⏮, ⏭ and ⏯ buttons and a center button, in the
+ * The click wheel: a ring with the MENU, ⏮, ⏭ and ⏯ buttons and a center button, in the
  * metal materials of the theme. It reports what the user did through [onEvent] and knows nothing
  * about screens. Turning the ring reports [WheelEvent.Turn] with acceleration applied, a short press
  * reports the button under the finger, and MENU, ⏮ and ⏭ also report a hold: MENU's once, and ⏮ and ⏭
  * from the moment it is recognized until the finger lifts. A turn gets a light tick per step and a
  * press a stronger one, on devices that can vibrate, whatever the system's touch feedback setting.
  * When [clicks], each of them also clicks. Whether it clicks is the caller's to say, from a setting the wheel
- * knows nothing about (ADR-018, rule 4).
+ * knows nothing about.
  *
  * The MENU label and the icons keep their size at any font scale, because the wheel's shape is fixed
- * (ADR-018, ADR-017 rule 2 exception).
+ * (ADR-005, ADR-004 rule 21 exception).
  */
-// ADR-017 rule 3, rule 10: the wheel has a fixed size, and its MENU label sits inside it.
+// ADR-004 rule 22, rule 10: the wheel has a fixed size, and its MENU label sits inside it.
 @Suppress("FixedHeightAroundText")
 @Composable
 fun Wheel(onEvent: (WheelEvent) -> Unit, clicks: Boolean, modifier: Modifier = Modifier) {
@@ -115,8 +115,8 @@ fun Wheel(onEvent: (WheelEvent) -> Unit, clicks: Boolean, modifier: Modifier = M
             .drawBehind { drawRing(colors.wheelRing, colors.wheelRingEdge) }
             .wheelGestures(holdTimeoutMillis, emit),
     ) {
-        // ADR-017 rule 2 exception (rule 10): the label keeps its size at any font scale, as a part of a
-        // control whose shape is fixed (ADR-018).
+        // ADR-004 rule 21 exception (rule 10): the label keeps its size at any font scale, as a part of a
+        // control whose shape is fixed (ADR-005).
         @Suppress("ForbiddenMethodCall")
         CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
             Text(

@@ -9,7 +9,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 
-/** Configuration of the auth UI that only `:app` knows (ADR-009, rule 4). */
+/** Configuration of the auth UI that only `:app` knows. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal object AuthConfigModule {

@@ -11,8 +11,8 @@ import com.eduardoflores.rolabox.auth.ui.api.AuthUiEntries
 import com.eduardoflores.rolabox.device.ui.api.DeviceUiEntries
 
 /**
- * Shows what the app stack points at (ADR-012). The two areas add their own entries through their
- * entry contracts, and `:app` declares none (ADR-020).
+ * Shows what the app stack points at. The two areas add their own entries through their
+ * entry contracts, and `:app` declares none.
  */
 @Composable
 internal fun RolaboxNavigation(

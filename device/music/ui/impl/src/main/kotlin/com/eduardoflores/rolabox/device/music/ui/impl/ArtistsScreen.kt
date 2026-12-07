@@ -15,7 +15,7 @@ import com.eduardoflores.rolabox.device.host.DeviceScreen
 import com.eduardoflores.rolabox.device.host.ScreenTitle
 
 /**
- * Connects a list of artists to its ViewModel, which the entry creates (ADR-021): every artist, or a genre's. Center
+ * Connects a list of artists to its ViewModel, which the entry creates: every artist, or a genre's. Center
  * on an artist reports [onArtistClick] with its id. The screen's title is Artists, or the genre's name.
  */
 @Composable

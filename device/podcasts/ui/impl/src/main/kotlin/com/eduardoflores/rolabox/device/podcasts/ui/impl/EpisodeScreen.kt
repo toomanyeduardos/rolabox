@@ -42,7 +42,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 
 /**
- * Connects an episode of the library to its ViewModel, which the entry creates (ADR-021). The title is the show's, and
+ * Connects an episode of the library to its ViewModel, which the entry creates. The title is the show's, and
  * [titleWhileLoading] until the episode is read, for an episode from search whose key has its show's title.
  * Turning moves between the rows, then scrolls the description, and center plays the episode as the highlighted row
  * says (frame 26). On Needs Wi-Fi, center is [onAllowMobileData], which opens the podcasts' settings (frame 36).
@@ -82,7 +82,7 @@ internal fun EpisodeRoute(
 }
 
 /**
- * The stateless Episode screen that previews and screenshot tests call (ADR-021, rule 4), for an episode of the
+ * The stateless Episode screen that previews and screenshot tests call, for an episode of the
  * library and one of a show opened from search alike. [today] and [zone] date the episode, which shows its year only
  * when it isn't [today]'s.
  */
@@ -201,7 +201,7 @@ private const val MINUTES_PER_HOUR = 60
 
 /**
  * A play that failed says why, once, in a toast, and then calls [onShow]: nothing is loaded and Now Playing isn't
- * opened (ADR-018, rule 18). A toast is the system's, drawn over the device.
+ * opened. A toast is the system's, drawn over the device.
  */
 @Composable
 private fun PlayFailureToast(failure: EpisodePlayFailure?, onShow: () -> Unit) {
@@ -362,7 +362,7 @@ private fun EpisodeNoDescriptionPreview() = EpisodePreview(
 @Composable
 private fun EpisodeFromSearchPreview() = EpisodePreview(foundEpisodeContent(FoundShow, foundEpisode()))
 
-/** An episode from search whose publisher refuses its audio: Not available in place of Play (ADR-031, Search). */
+/** An episode from search whose publisher refuses its audio: Not available in place of Play. */
 @PreviewLightDark
 @Composable
 private fun EpisodeFromSearchNotAvailablePreview() =

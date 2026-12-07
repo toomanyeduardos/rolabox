@@ -10,7 +10,7 @@ import dagger.hilt.testing.TestInstallIn
 
 /**
  * This module's tests build [MediaPlayback] themselves, and the graph here has no library for it to read. The service
- * still reads Use Mobile Data for its player's stream (ADR-031, rule 9), so the settings are a fake's, On.
+ * still reads Use Mobile Data for its player's stream (ADR-007, rule 9), so the settings are a fake's, On.
  */
 @Module
 @TestInstallIn(components = [SingletonComponent::class], replaces = [PlaybackModule::class])

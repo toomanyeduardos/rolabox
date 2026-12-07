@@ -42,24 +42,24 @@ private const val HTTP_OK = 200
 private const val HTTP_NOT_FOUND = 404
 private const val HTTP_SERVICE_UNAVAILABLE = 503
 
-/** How many times a `503` is sent again in the same run before it ends the run (ADR-040). */
+/** How many times a `503` is sent again in the same run before it ends the run. */
 internal const val BUSY_RETRIES = 3
 
-/** The wait after a `503` with no `Retry-After`, and the least one: the second between requests (ADR-027, rule 2). */
+/** The wait after a `503` with no `Retry-After`, and the least one: the second between requests. */
 private val DEFAULT_BUSY_WAIT = 1.seconds
 
 /** The longest `Retry-After` waited for in the run. A longer one ends the run, and WorkManager's backoff waits. */
 internal val MAX_BUSY_WAIT = 10.seconds
 
-/** The HTTP client of the cover source, with its `User-Agent` (ADR-027). */
+/** The HTTP client of the cover source, with its `User-Agent`. */
 @Qualifier
 @Retention(AnnotationRetention.BINARY)
 internal annotation class CoverClient
 
 /**
- * Covers from the Cover Art Archive, matched through a search of MusicBrainz's release groups (ADR-027): pass 1's
+ * Covers from the Cover Art Archive, matched through a search of MusicBrainz's release groups: pass 1's
  * equal one, or else pass 2's closest one that has a cover. Each request waits its turn in [spacing]. The client is
- * created on the first request, so nothing opens a connection before one (ADR-008, rule 8).
+ * created on the first request, so nothing opens a connection before one.
  */
 @Singleton
 internal class MusicBrainzCoverNetworkDataSource @Inject constructor(
@@ -109,7 +109,7 @@ internal class MusicBrainzCoverNetworkDataSource @Inject constructor(
 
     /**
      * The body of [url], or `null` for a 404. Redirects are followed, as the archive's are. A `503` with a short
-     * wait is sent again after that wait, a few times, before it ends the run (ADR-040).
+     * wait is sent again after that wait, a few times, before it ends the run.
      */
     private suspend fun get(url: HttpUrl): Either<CoverSourceError, Body?> {
         var retries = 0
@@ -164,7 +164,7 @@ internal class MusicBrainzCoverNetworkDataSource @Inject constructor(
 
 /**
  * The wait a `Retry-After` asks for, in whole seconds, or a second when it is missing or is a date: MusicBrainz sends
- * seconds. Never less than the second between requests (ADR-027, rule 2).
+ * seconds. Never less than the second between requests.
  */
 internal fun retryAfterOf(header: String?): Duration =
     maxOf(header?.trim()?.toLongOrNull()?.seconds ?: DEFAULT_BUSY_WAIT, DEFAULT_BUSY_WAIT)

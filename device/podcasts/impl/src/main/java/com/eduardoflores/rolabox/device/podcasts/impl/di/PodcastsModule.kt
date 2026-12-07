@@ -54,7 +54,7 @@ abstract class PodcastsModule {
     @Binds
     internal abstract fun bindsEpisodeDownloads(downloads: PlaybackEpisodeDownloads): EpisodeDownloads
 
-    /** Each start of the process requests the follow check (ADR-031, Follow checks; ADR-025). */
+    /** Each start of the process requests the follow check. */
     @Binds
     @IntoSet
     internal abstract fun bindsFollowCheckOnProcessStart(task: FollowCheckOnProcessStart): ProcessStartTask
@@ -63,7 +63,7 @@ abstract class PodcastsModule {
 /**
  * The follow check's log, apart from [PodcastsModule]: the check's worker reaches it through an entry point that is
  * in every graph, so a test that replaces [PodcastsModule] still has to provide it. That test drops the process-start
- * task with [PodcastsModule], so the check never runs at start there (ADR-025).
+ * task with [PodcastsModule], so the check never runs at start there.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -73,9 +73,9 @@ abstract class FollowCheckModule {
 }
 
 /**
- * Adds the follows, and the choices of episode order (ADR-043), to what sync runs (ADR-022, rule 5), with the
+ * Adds the follows, and the choices of episode order, to what sync runs, with the
  * scheduler the follows' `Syncer` requests feed reads from. It's apart from [PodcastsModule] so that a test that
- * replaces the repositories keeps the `Syncer`s in the graph, as the preferences' is kept (ADR-022, rule 8).
+ * replaces the repositories keeps the `Syncer`s in the graph, as the preferences' is kept.
  */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -84,7 +84,7 @@ abstract class FollowsSyncerModule {
     @IntoSet
     internal abstract fun bindsFollowsSyncer(syncer: FollowsSyncer): Syncer
 
-    /** The choices of episode order sync apart from the follows (ADR-043, Syncing the choice). */
+    /** The choices of episode order sync apart from the follows. */
     @Binds
     @IntoSet
     internal abstract fun bindsEpisodeOrdersSyncer(syncer: EpisodeOrdersSyncer): Syncer

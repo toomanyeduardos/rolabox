@@ -50,7 +50,7 @@ class PodcastsRepositoryImplTest {
 
     private suspend fun showOf(episodeId: EpisodeId): ShowId = repository.getEpisode(episodeId).getOrNull()!!.showId
 
-    // ADR-043, The user's choice: the feed's order clears it, any other is stored, each with when it was made.
+    // The user's choice of episode order: the feed's order clears it, any other is stored, each with when it was made.
     @Test
     fun anOrderOtherThanTheFeeds_isStored_andTheFeedsClearsIt() = runTest {
         val showId = showOf(repository.addEpisode(daily, episode("g1"), ShowKind.Serial).getOrNull()!!)

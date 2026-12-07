@@ -26,11 +26,11 @@ private const val VERSION = "v"
  * The URI an item's `MediaMetadata` gives for its artwork: a name for [ref] that only [ArtworkBitmapLoader] reads, with
  * the [version] of its artwork once that has changed while it played.
  * Media3 hands the platform the bitmap it loaded. The platform's session also gets the URI, which the system can't
- * read: with no artwork, its media controls log a warning and show their own background (ADR-026).
+ * read: with no artwork, its media controls log a warning and show their own background.
  */
 internal fun artworkUriOf(ref: ArtworkRef, version: Int = 0): Uri = artworkUri(SONG, ref.song.value, version)
 
-/** The same for an episode, whose artwork is the podcasts' (ADR-031, Artwork). */
+/** The same for an episode, whose artwork is the podcasts'. */
 internal fun episodeArtworkUriOf(episode: EpisodeId, version: Int = 0): Uri =
     artworkUri(EPISODE, episode.value, version)
 
@@ -38,7 +38,7 @@ private fun artworkUri(kind: String, id: Long, version: Int): Uri = Uri.Builder(
     .scheme(ARTWORK_SCHEME)
     .authority(kind)
     .appendPath(id.toString())
-    // An artwork that arrived is a new URI, so Media3 doesn't keep the bitmap it loaded before (ADR-027).
+    // An artwork that arrived is a new URI, so Media3 doesn't keep the bitmap it loaded before.
     .apply { if (version > 0) appendQueryParameter(VERSION, version.toString()) }
     .build()
 
@@ -51,8 +51,8 @@ private fun idOf(uri: Uri, kind: String): Long? =
 
 /**
  * What the session draws the notification's and the lock screen's artwork with: Rolabox's own URIs through
- * [ArtworkRepository] for a song and [episodeArtwork] for an episode, so they show what Now Playing shows (ADR-026,
- * rule 6). Anything else goes to [fallback], which is also what decodes a picture the player read from the file itself.
+ * [ArtworkRepository] for a song and [episodeArtwork] for an episode, so they show what Now Playing shows.
+ * Anything else goes to [fallback], which is also what decodes a picture the player read from the file itself.
  * No artwork fails the load, which Media3 takes as none.
  */
 @OptIn(UnstableApi::class)

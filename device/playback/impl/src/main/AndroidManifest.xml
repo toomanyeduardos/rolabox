@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The playback area declares its own service and permissions, and the build merges them into the app's
-     manifest. :app declares nothing for playback (ADR-023, rule 2). -->
+     manifest. :app declares nothing for playback. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <!-- Episodes download in a foreground service of type dataSync (ADR-031, Downloads). -->
+    <!-- Episodes download in a foreground service of type dataSync. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Media3's download requirements, and whether the network is metered (ADR-031, Mobile data). -->
+    <!-- Media3's download requirements, and whether the network is metered. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application>
@@ -27,13 +27,13 @@
             </intent-filter>
         </service>
 
-        <!-- Holds the process while an episode downloads (ADR-031, Downloads). Only the app starts it. -->
+        <!-- Holds the process while an episode downloads. Only the app starts it. -->
         <service
             android:name="com.eduardoflores.rolabox.device.playback.impl.downloads.EpisodeDownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <!-- A media button with the app killed reaches the service through this, which resumes (ADR-023). -->
+        <!-- A media button with the app killed reaches the service through this, which resumes. -->
         <receiver
             android:name="androidx.media3.session.MediaButtonReceiver"
             android:exported="true">

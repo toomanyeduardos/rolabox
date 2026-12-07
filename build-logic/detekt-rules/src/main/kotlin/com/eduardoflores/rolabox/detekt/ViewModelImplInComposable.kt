@@ -11,7 +11,7 @@ import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.psiUtil.collectDescendantsOfType
 
 /**
- * ADR-021 rule 2: no composable function has a parameter or a `hiltViewModel` call typed with a
+ * ADR-001 rule 43: no composable function has a parameter or a `hiltViewModel` call typed with a
  * `…ViewModelImpl`. A composable takes the abstract ViewModel, and only the part's entry, which
  * isn't a composable function, names the class that Hilt creates.
  *
@@ -31,7 +31,7 @@ class ViewModelImplInComposable(config: Config) :
             .forEach { parameter ->
                 report(
                     parameter,
-                    "ADR-021 rule 2: `${function.name}` takes `${parameter.typeReference?.text}`. Type the " +
+                    "ADR-001 rule 43: `${function.name}` takes `${parameter.typeReference?.text}`. Type the " +
                         "parameter with the abstract ViewModel, and create the concrete one in the part's entry.",
                 )
             }
@@ -42,7 +42,7 @@ class ViewModelImplInComposable(config: Config) :
             ?.forEach { call ->
                 report(
                     call,
-                    "ADR-021 rule 2: `${function.name}` creates a `…ViewModelImpl` with `hiltViewModel`. " +
+                    "ADR-001 rule 43: `${function.name}` creates a `…ViewModelImpl` with `hiltViewModel`. " +
                         "Only the part's entry does, and it passes the ViewModel to the route.",
                 )
             }

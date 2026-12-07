@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.transformWhile
 
-// What the screens opened from search share (ADR-031, Search): their keys, and the feed they read.
+// What the screens opened from search share: their keys, and the feed they read.
 
 internal fun PodcastSearchShowKey.toDirectoryShow() =
     DirectoryShow(directoryId = DirectoryId(directoryId), title = title, creator = creator, feedUrl = feedUrl)
@@ -41,7 +41,7 @@ internal fun PodcastDirectory.feedOf(show: DirectoryShow): Flow<Either<PodcastEr
         it.leftOrNull() == PodcastError.NoConnection
     }
 
-/** The episode of the feed with [guid], else with [audioUrl], as the feed identifies an episode (ADR-031, rule 2). */
+/** The episode of the feed with [guid], else with [audioUrl], as the feed identifies an episode. */
 internal fun ShowFeed.episodeOf(guid: String?, audioUrl: String): DirectoryEpisode? =
     guid?.let { wanted -> episodes.firstOrNull { it.guid == wanted } }
         ?: episodes.firstOrNull { it.audioUrl == audioUrl }

@@ -1,8 +1,8 @@
 # Releasing Rolabox
 
 How a release is built, signed and uploaded to Google Play, and how the upload key is kept. The
-decisions behind these steps are in [ADR-035](adr/035-release-signing-and-versioning.md) and
-[ADR-047](adr/047-release-builds-from-tags.md). Pushing a tag `v<version>` builds the signed bundle in
+decisions behind these steps are in [ADR-008](adr/008-releases-and-the-store.md) and
+[ADR-008](adr/008-releases-and-the-store.md). Pushing a tag `v<version>` builds the signed bundle in
 CI, with the tag's version; uploading it to Play is by hand. Building the bundle by hand is only for
 when CI can't.
 
@@ -20,7 +20,7 @@ when CI can't.
 ### 1. Create the upload key
 
 Choose a folder outside the repo for the keystore, and an alias for the key. Neither is written in
-the repo (ADR-035, rule 3): the commands below use `<keystore>` for the keystore's path and
+the repo (ADR-008, rule 3): the commands below use `<keystore>` for the keystore's path and
 `<alias>` for the alias, and you note your real ones in the password manager entry (step 2).
 
 `keytool` asks for one password: use a strong, generated one.
@@ -29,7 +29,7 @@ the repo (ADR-035, rule 3): the commands below use `<keystore>` for the keystore
 keytool -genkeypair -v -keystore <keystore> -storetype PKCS12 -alias <alias> -keyalg RSA -keysize 4096 -validity 10950 -dname "CN=Rolabox"
 ```
 
-- RSA 4096, PKCS12, valid for 30 years (ADR-035).
+- RSA 4096, PKCS12, valid for 30 years (ADR-008).
 - With PKCS12, the key password is the keystore password: `keytool` doesn't ask for a second one.
   Use the same value for both properties below.
 - Never put the keystore inside the repo. `.gitignore` ignores `*.jks`, `*.keystore` and `*.p12`,
@@ -117,7 +117,7 @@ report, and real testers. Console paths go after the app's URL, `…/app/<app id
 What Play reported on the first closed release (1.0.0, 2026-11-23):
 
 - **"Required hardware feature declarations are restricting your app's availability":
-  `android.hardware.screen.portrait`.** This blocks sending for review. The portrait lock (ADR-018)
+  `android.hardware.screen.portrait`.** This blocks sending for review. The portrait lock (ADR-005)
   makes Android assume a portrait screen is required, so the manifest declares it with
   `android:required="false"`. Fixed in 1.0.1. The lock itself stays.
 - **"This App Bundle contains native code, and you've not uploaded debug symbols."** Only a warning,
@@ -176,12 +176,12 @@ If its SHA-1 isn't in the Firebase list, add its SHA-1 and SHA-256 too. Without 
 Google fails with `[28444] Developer console is not set up correctly` in logcat, which the app
 shows as "No account found on this device".
 
-The Play build uses the same Firebase project as development (ADR-008), and the release build reads
+The Play build uses the same Firebase project as development (ADR-003), and the release build reads
 the real `app/google-services.json` from your checkout, as a debug build does.
 
 ### 6. Deploy the Firestore rules (with launch/02)
 
-The production project runs the rules in the repo, never ones edited in the console (ADR-010). From
+The production project runs the rules in the repo, never ones edited in the console (ADR-003). From
 `firebase/`, after `npm ci` and `npx firebase login`:
 
 ```bash
@@ -200,7 +200,7 @@ again whenever the rules change.
 ### 7. Set up the release workflow (with launch/16)
 
 The [Release workflow](../.github/workflows/release.yml) builds the bundle when a `v*` tag is pushed
-(ADR-047). It reads the upload key and the Firebase config from secrets of a GitHub environment that
+(ADR-008). It reads the upload key and the Firebase config from secrets of a GitHub environment that
 only `v*` tags can use. Nobody can read a secret back, not even you, and GitHub hides their values
 in the logs. PRs, forks and branches never get them.
 
@@ -235,7 +235,7 @@ If the key is reset (below) or the Firebase config is downloaded again, update i
 ## Each release
 
 1. **Tag the release** on `main`, with the next version, and push the tag. The tag is the version
-   (ADR-047): `vMAJOR.MINOR.PATCH`, and the build derives `versionCode` as
+   (ADR-008): `vMAJOR.MINOR.PATCH`, and the build derives `versionCode` as
    `MAJOR * 10000 + MINOR * 100 + PATCH`. It has to be greater than every earlier tag, since every
    upload needs a version no earlier upload had, even a rebuild of the same code. `MINOR` and
    `PATCH` go up to 99. Don't edit `gradle.properties`.
@@ -259,7 +259,7 @@ If the key is reset (below) or the Firebase config is downloaded again, update i
 3. **Download the bundle** from the draft release it made (Releases → `v1.0.3`, a draft only you
    see): `rolabox-1.0.3.aab`, and `rolabox-1.0.3-mapping.txt`. The run's `rolabox-1.0.3` artifact
    has the same two files. The mapping file is also inside the AAB, so Play Console deobfuscates
-   crashes, and the build uploaded it to Crashlytics (ADR-030).
+   crashes, and the build uploaded it to Crashlytics (ADR-002).
 4. **Check the signature:**
 
    ```bash
@@ -375,7 +375,7 @@ Then:
 
 What Rolabox answers in Play Console → Monitor and improve → Policy and programs → **App
 content** (or `app-content/overview` at the end of the app's console URL). The privacy policy
-(`site/privacy/`) and the Data safety answers must say the same thing (ADR-038, rule 5). So a
+(`site/privacy/`) and the Data safety answers must say the same thing (ADR-008, rule 13). So a
 change that updates the policy also updates this section and Play Console, in the same PR.
 
 ### Privacy policy and app access
@@ -410,8 +410,8 @@ in.
 
 | Service | Type | Play's use case | What the video shows |
 | --- | --- | --- | --- |
-| `PlaybackService` (`:device:playback:impl`, ADR-023) | `mediaPlayback` | Media playback | A song playing, the app sent to the background, the media notification with playback continuing, then pausing from the notification |
-| `EpisodeDownloadService` (`:device:playback:impl`, ADR-031) | `dataSync` | Network transfer: download | A podcast episode starting to download, the app sent to the background, the download notification until it finishes |
+| `PlaybackService` (`:device:playback:impl`, ADR-006) | `mediaPlayback` | Media playback | A song playing, the app sent to the background, the media notification with playback continuing, then pausing from the notification |
+| `EpisodeDownloadService` (`:device:playback:impl`, ADR-007) | `dataSync` | Network transfer: download | A podcast episode starting to download, the app sent to the background, the download notification until it finishes |
 
 Record each on a device, for at most 3 minutes, and stop with Ctrl-C:
 
@@ -427,7 +427,7 @@ A new foreground service type needs a new declaration and video before the relea
 
 ### Permissions
 
-`READ_MEDIA_AUDIO`, and `READ_EXTERNAL_STORAGE` up to API 32 (ADR-024), read the music library,
+`READ_MEDIA_AUDIO`, and `READ_EXTERNAL_STORAGE` up to API 32 (ADR-006), read the music library,
 which is the app's core functionality. Play has no declaration form for either. The forms are only
 for photos and videos, all files, SMS and call log, location and the like.
 
@@ -435,11 +435,11 @@ for photos and videos, all files, SMS and call log, location and the like.
 
 - **Collects or shares user data:** yes.
 - **All user data is encrypted in transit:** yes. Firebase, Crashlytics, Apple, MusicBrainz and the
-  Cover Art Archive are reached over HTTPS. The plain HTTP that ADR-034 allows reaches only podcast
+  Cover Art Archive are reached over HTTPS. The plain HTTP that ADR-007 allows reaches only podcast
   hosts, and carries no user data.
 - **Account creation:** username and password, and OAuth (Google).
 - **Users can ask for their data to be deleted:** yes. In the app, and at
-  `https://toomanyeduardos.github.io/rolabox/delete-account/` (ADR-037, ADR-038).
+  `https://toomanyeduardos.github.io/rolabox/delete-account/` (ADR-003, ADR-008).
 - **Shared:** nothing. Firebase is Rolabox's service provider, which Play doesn't count as sharing.
   A podcast search goes to Apple only because the user searches, which is Play's exemption for a
   transfer the user starts and expects. So it's collected, but not shared.
@@ -456,7 +456,7 @@ for photos and videos, all files, SMS and call log, location and the like.
 | App activity → In-app search history | Yes | Optional | App functionality | The text of a podcast search, sent to Apple's iTunes Search API |
 | App info and performance → Crash logs | Yes | Required | Analytics | Crash reports: stack trace |
 | App info and performance → Diagnostics | Yes | Required | Analytics | Crash reports: device model, Android version, app version |
-| Device or other IDs | Yes | Required | Analytics | Crash reports: installation IDs (ADR-030) |
+| Device or other IDs | Yes | Required | Analytics | Crash reports: installation IDs (ADR-002) |
 
 **Not declared, and why.** The policy describes these, but they aren't user data in Data safety's
 sense:
@@ -525,7 +525,7 @@ Rolabox is an independent app. It is not affiliated with, endorsed by or sponsor
 
 ## Store icon and feature graphic
 
-Play's 512 × 512 icon and 1024 × 500 feature graphic are rendered with the screenshots (ADR-041),
+Play's 512 × 512 icon and 1024 × 500 feature graphic are rendered with the screenshots (ADR-008),
 by `./gradlew storeScreenshots`, as `build/store-screenshots/play/icon-512.png` and
 `feature-graphic.png`. The icon is the launcher icon's two layers, edge to edge; Play rounds the
 corners itself. The feature graphic has its own aluminum background, so it reads on Play's light
@@ -540,7 +540,7 @@ the icon's switch, and nothing else sets it.
 
 The Play listing's screenshots and the README's are rendered by Paparazzi on the JVM, at a Galaxy
 S24's 1080 × 2340, with room for its status and 3-button navigation bars, in light and in dark
-(ADR-039, ADR-049). Redo them when a screen they show changes, and before a
+(ADR-008). Redo them when a screen they show changes, and before a
 release whose listing should show it.
 
 1. **Get the README's art,** once per machine. The README set shows real music and a real podcast,

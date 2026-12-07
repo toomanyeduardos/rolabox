@@ -4,29 +4,29 @@
 .idea/
 .DS_Store
 build/
-.kotlin/
-*.apk
-*.aab
-*.ap_
+.kotlin/.
+* apk.
+* aab.
+* ap_
 /captures
 .externalNativeBuild
 .cxx
 local.properties
 
-# A real Firebase config, at any path, is never committed. app/google-services.placeholder.json is
-# (ADR-008). CI fails if a tracked file has this name.
+# A real Firebase config, at any path, is never committed. app/google-services.placeholder.json is.
+# CI fails if a tracked file has this name.
 google-services.json
 
-# Firebase (ADR-010): dependencies, emulator logs, and the local project alias
+# Firebase: dependencies, emulator logs, and the local project alias
 firebase/node_modules/
 firebase/.firebaserc
 firebase/*-debug.log
 
-# Signing keys (ADR-035): the upload keystore lives outside the repo, and none is ever committed, at any path.
+# Signing keys: the upload keystore lives outside the repo, and none is ever committed, at any path.
 # CI fails if a tracked file has one of these extensions.
-*.jks
-*.keystore
-*.p12
+* jks.
+* keystore.
+* p12
 
-# Real artwork for the README's screenshots (ADR-039): read at render time, never committed.
+# Real artwork for the README's screenshots: read at render time, never committed.
 .screenshots-local/

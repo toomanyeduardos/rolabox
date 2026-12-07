@@ -25,11 +25,11 @@ import com.eduardoflores.rolabox.device.host.rememberListHighlight
 import com.eduardoflores.rolabox.device.settings.api.SettingsRow
 
 /**
- * The settings list, a device screen (ADR-018, rule 11). Turning moves the highlight, which stops at the first and last
+ * The settings list, a device screen. Turning moves the highlight, which stops at the first and last
  * rows. Center on Shuffle, Repeat, Clicker, Theme or Online Artwork changes its value in place, without leaving the
  * list. Center on Main Menu reports [onMainMenuClick], on Podcasts [onPodcastsClick], on About [onAboutClick], and on
- * a contributed section's row [onOpenFullScreen] with the key it opens, the generic exit that leaves the display
- * (ADR-020, rule 17). The highlight is saved with the entry (ADR-018, rule 7).
+ * a contributed section's row [onOpenFullScreen] with the key it opens, the generic exit that leaves the display.
+ * The highlight is saved with the entry.
  */
 @Composable
 internal fun SettingsRoute(
@@ -67,7 +67,7 @@ internal fun SettingsRoute(
     SettingsList(state = state, highlightedIndex = highlight.index)
 }
 
-/** The stateless list that previews and screenshot tests call (ADR-021, rule 4). */
+/** The stateless list that previews and screenshot tests call. */
 @Composable
 internal fun SettingsList(state: SettingsUiState, highlightedIndex: Int) {
     val rows = settingsListRows(state.sections).map { row ->
@@ -164,7 +164,7 @@ private fun SettingsPreview() {
     }
 }
 
-// The other values of Shuffle and Repeat (ADR-028), stepped in place on center.
+// The other values of Shuffle and Repeat, stepped in place on center.
 @PreviewLightDark
 @Composable
 private fun SettingsShuffleAndRepeatPreview() {

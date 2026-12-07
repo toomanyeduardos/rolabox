@@ -5,7 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The app's version from `rolabox.versionName` (ADR-035, rule 4). */
+/** The app's version from `rolabox.versionName` (ADR-008, rule 4). */
 class AppVersionTest {
     private fun valid(value: String): AppVersion = (appVersion(value) as AppVersionResult.Valid).version
 

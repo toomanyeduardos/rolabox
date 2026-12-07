@@ -6,7 +6,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 
-/** The Gradle property, in the repo's `gradle.properties`, that the app's version comes from (ADR-035). */
+/** The Gradle property, in the repo's `gradle.properties`, that the app's version comes from (ADR-008). */
 internal const val VERSION_NAME_PROPERTY = "rolabox.versionName"
 
 private const val MAX_MAJOR = 209_999
@@ -59,11 +59,11 @@ internal fun appVersionViolation(expected: AppVersion, versionCode: Int?, versio
     } else {
         "the version is $versionName ($versionCode) instead of ${expected.name} (${expected.code}) from " +
             "$VERSION_NAME_PROPERTY. Only the rolabox.android.application convention sets versionCode and " +
-            "versionName (ADR-035, rule 4)."
+            "versionName (ADR-008, rule 4)."
     }
 
 /**
- * Sets the app's `versionName` and `versionCode` from `rolabox.versionName` (ADR-035), and fails the build when
+ * Sets the app's `versionName` and `versionCode` from `rolabox.versionName` (ADR-008), and fails the build when
  * it's missing or malformed, or when a variant ends up with any other version, for example because a module set
  * `versionCode`.
  */

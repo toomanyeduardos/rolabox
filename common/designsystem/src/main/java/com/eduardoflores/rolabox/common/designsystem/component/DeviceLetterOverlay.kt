@@ -38,7 +38,7 @@ private const val FADE_OUT_MILLIS = 250
  * the list, fades in with a [letter] and fades out when it is null. Put it over a [DeviceList], in
  * the same box.
  *
- * The square grows with the letter, which follows the font scale (ADR-017). It is decorative: the
+ * The square grows with the letter, which follows the font scale. It is decorative: the
  * highlighted row is what a screen reader reads.
  */
 @Composable

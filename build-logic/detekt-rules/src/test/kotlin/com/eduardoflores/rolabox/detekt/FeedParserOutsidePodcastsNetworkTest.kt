@@ -25,7 +25,7 @@ class FeedParserOutsidePodcastsNetworkTest {
         )
 
         assertEquals(listOf(1, 2, 3, 6, 7), findings.map { it.entity.location.source.line })
-        assertTrue(findings.all { it.message.startsWith("ADR-031 rule 13:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-007 rule 13:") })
     }
 
     @Test

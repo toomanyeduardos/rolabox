@@ -9,7 +9,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The files of the artwork are named for what they are of and their URL (ADR-031, Artwork). */
+/** The files of the artwork are named for what they are of and their URL. */
 class ArtworkFileNameTest {
     @Test
     fun aName_isItsOwnersKindAndId_andItsUrls() {

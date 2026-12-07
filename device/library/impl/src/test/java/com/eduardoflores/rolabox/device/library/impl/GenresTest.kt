@@ -28,7 +28,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The genre of a song, from its sources to the lists of a genre (ADR-024, Genre). */
+/** The genre of a song, from its sources to the lists of a genre. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GenresTest {
     private val files = FakeAudioFilesLocalDataSource()

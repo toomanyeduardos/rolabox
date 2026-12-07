@@ -1,6 +1,6 @@
 name: Release
 
-# Builds the signed bundle for Play from a tag v<version>, which sets the version (ADR-047). The only
+# Builds the signed bundle for Play from a tag v<version>, which sets the version (ADR-008). The only
 # workflow with secrets: they are in the `release` environment, which only v* tags can use, and only the
 # `bundle` job names it. See docs/releasing.md, "Each release".
 on:
@@ -31,7 +31,7 @@ jobs:
           # Every tag and main's history, for the checks below.
           fetch-depth: 0
 
-      # ADR-047 rule 2, before any secret is used: the tag is vMAJOR.MINOR.PATCH (ADR-035's form), greater
+      # ADR-008 rule 25, before any secret is used: the tag is vMAJOR.MINOR.PATCH (ADR-008's form), greater
       # than every other v* tag, so versionCode always grows and is never reused, and on main.
       - name: Check the tag
         id: tag
@@ -39,17 +39,17 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if ! [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]?)\.(0|[1-9][0-9]?)$ ]]; then
-            echo "::error::$TAG isn't vMAJOR.MINOR.PATCH with no leading zeros, and MINOR and PATCH from 0 to 99 (ADR-035). Delete it and push a release tag."
+            echo "::error::$TAG isn't vMAJOR.MINOR.PATCH with no leading zeros, and MINOR and PATCH from 0 to 99 (ADR-008). Delete it and push a release tag."
             exit 1
           fi
           version="${TAG#v}"
           latest="$(git tag --list 'v*' | grep -vxF "$TAG" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)"
           if [[ -n "$latest" && "$(printf '%s\n%s\n' "$latest" "$TAG" | sort -V | tail -n 1)" != "$TAG" ]]; then
-            echo "::error::$TAG isn't greater than $latest, so its versionCode would go down or repeat, which Play rejects. Delete it and tag a higher version (ADR-047)."
+            echo "::error::$TAG isn't greater than $latest, so its versionCode would go down or repeat, which Play rejects. Delete it and tag a higher version (ADR-008)."
             exit 1
           fi
           if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
-            echo "::error::$TAG is on a commit that isn't on main. Merge the change first, then tag main (ADR-047)."
+            echo "::error::$TAG is on a commit that isn't on main. Merge the change first, then tag main (ADR-008)."
             exit 1
           fi
           echo "Releasing $version (previous tag: ${latest:-none})"
@@ -90,7 +90,7 @@ jobs:
           set -o pipefail
           ./gradlew :app:bundleRelease -Prolabox.versionName="$VERSION" | tee "$RUNNER_TEMP/bundle.log"
 
-      # ADR-047 rule 3: the bundle uses the real Firebase config and isn't signed by the debug key.
+      # ADR-008 rule 26: the bundle uses the real Firebase config and isn't signed by the debug key.
       - name: Check the bundle
         run: |
           if grep -q 'Firebase config: the placeholder' "$RUNNER_TEMP/bundle.log"; then
@@ -158,7 +158,7 @@ jobs:
           gh release create "$TAG" --draft --verify-tag --generate-notes --title "Rolabox $VERSION" \
             "$RUNNER_TEMP/rolabox-$VERSION.aab" "$RUNNER_TEMP/rolabox-$VERSION-mapping.txt"
 
-      # ADR-047: main is protected, so gradle.properties is brought up to the tag by a PR.
+      # ADR-008: main is protected, so gradle.properties is brought up to the tag by a PR.
       - name: Open the version PR
         run: |
           if grep -qxF "rolabox.versionName=$VERSION" gradle.properties; then
@@ -177,6 +177,6 @@ jobs:
           git commit -am "Set rolabox.versionName to $VERSION, released as $TAG"
           git push origin "$branch"
           gh pr create --base main --head "$branch" --title "Set rolabox.versionName to $VERSION" --body \
-            "$TAG was released by the Release workflow, which built it with the tag's version (ADR-047). This brings \`gradle.properties\` up to it, so local builds have the released version.
+            "$TAG was released by the Release workflow, which built it with the tag's version (ADR-008). This brings \`gradle.properties\` up to it, so local builds have the released version.
 
           CI doesn't start by itself on a PR opened by a workflow: close and reopen this PR to run it, then merge it."

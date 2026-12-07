@@ -15,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** ADR-030 and ADR-031: which database failures the podcasts report, and how each can be told apart. */
+/** Which database failures the podcasts report, and how each can be told apart. */
 @RunWith(RobolectricTestRunner::class)
 class PodcastErrorReportsTest {
     private val report = FakeNonFatalReport()

@@ -11,7 +11,7 @@ dependencies {
     implementation(project(":device:library:network:api"))
     implementation(project(":common:util"))
     implementation(libs.arrow.core)
-    // HTTP and JSON are dependencies of :network:impl modules only (ADR-027, rule 7).
+    // HTTP and JSON are dependencies of :network:impl modules only.
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.json)
 

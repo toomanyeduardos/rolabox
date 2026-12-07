@@ -14,8 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 
 /**
- * How long after each answer of no cover an album is tried again: a day, then a week. After the last, it isn't
- * (ADR-027, Retries).
+ * How long after each answer of no cover an album is tried again: a day, then a week. After the last, it isn't.
  */
 internal val RetryAfter: List<Duration> = listOf(1.days, 7.days)
 
@@ -24,7 +23,7 @@ internal val MaxAttempts: Int = RetryAfter.size + 1
 
 /**
  * What the source is asked for this album, or `null` when it is never asked: an album with no title, or by the
- * unknown artist (ADR-027, How a match is judged).
+ * unknown artist.
  */
 internal fun ArtworkAlbum.toQuery(): CoverQuery? {
     val title = title
@@ -53,7 +52,7 @@ internal fun ArtworkRecord?.isDueAt(nowMillis: Long): Boolean = when (this) {
 }
 
 /**
- * Whether a request may be made now: the setting is on and offline mode isn't chosen (ADR-027, ADR-008 rule 6). A
+ * Whether a request may be made now: the setting is on and offline mode isn't chosen. A
  * setting that can't be read allows nothing, since sending is what it is there to stop.
  */
 internal class DownloadPermit @Inject constructor(

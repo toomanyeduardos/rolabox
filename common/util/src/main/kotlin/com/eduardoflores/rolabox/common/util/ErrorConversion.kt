@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 
-// Where exceptions become typed errors (ADR-007). `toError` names the exceptions to convert and
+// Where exceptions become typed errors. `toError` names the exceptions to convert and
 // returns null for anything else, which is rethrown so bugs still crash. Cancellation is never
 // converted.
 

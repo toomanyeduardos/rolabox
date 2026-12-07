@@ -81,7 +81,7 @@ class SettingsViewModelTest {
         assertEquals(listOf(changed), viewModel.uiState.value.sections)
     }
 
-    // ADR-028, rule 1: Off, Songs, Albums, Off, stored by :common:userdata.
+    // ADR-006, rule 37: Off, Songs, Albums, Off, stored by :common:userdata.
     @Test
     fun shuffle_stepsThroughEveryValueAndAround_andIsStored() = runTest {
         val viewModel = viewModel()
@@ -95,7 +95,7 @@ class SettingsViewModelTest {
         assertEquals(Shuffle.OFF, userData.observeUserData().first().getOrNull()?.shuffle)
     }
 
-    // ADR-028, rule 1: Off, One, All, Off, stored by :common:userdata.
+    // ADR-006, rule 37: Off, One, All, Off, stored by :common:userdata.
     @Test
     fun repeat_stepsThroughEveryValueAndAround_andIsStored() = runTest {
         val viewModel = viewModel()

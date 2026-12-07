@@ -5,7 +5,7 @@ import com.eduardoflores.rolabox.device.podcasts.api.ShowKind
 import java.time.Instant
 import kotlin.time.Duration
 
-/** Shows' RSS feeds, read on the phone (ADR-031, Feeds). */
+/** Shows' RSS feeds, read on the phone. */
 interface FeedNetworkDataSource {
     /**
      * The feed at [url], asking only for what changed since the answer [since] describes. A feed is read whole or not
@@ -38,7 +38,7 @@ sealed interface FeedAnswer {
 /**
  * A show as its feed has it. [ownerName] is `itunes:author`, then `itunes:owner`'s `itunes:name`, or `null`.
  * [imageUrl] is `itunes:image`, then `image/url`. [episodes] are the items with an audio enclosure, newest first, and
- * those with no date last, in the feed's order: the order a show is listed in is applied where it is read (ADR-043).
+ * those with no date last, in the feed's order: the order a show is listed in is applied where it is read.
  * [kind] is `itunes:type`, or `null` when the feed says none, or a value Apple's spec hasn't.
  */
 data class Feed(
@@ -66,7 +66,7 @@ data class FeedEpisode(
     val imageUrl: String?,
 )
 
-/** Why a feed gave no answer (ADR-007). */
+/** Why a feed gave no answer. */
 sealed interface FeedNetworkError {
     /** No network, a connection that failed, or a timeout. */
     data object Unreachable : FeedNetworkError

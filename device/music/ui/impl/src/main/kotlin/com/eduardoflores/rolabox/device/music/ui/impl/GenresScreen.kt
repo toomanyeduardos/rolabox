@@ -15,7 +15,7 @@ import com.eduardoflores.rolabox.device.host.DeviceScreen
 import com.eduardoflores.rolabox.device.host.ScreenTitle
 
 /**
- * Connects the Genres list to its ViewModel, which the entry creates (ADR-021). Center on a genre reports
+ * Connects the Genres list to its ViewModel, which the entry creates. Center on a genre reports
  * [onGenreClick] with its id, which opens its artists. The genre of songs with none is "Unknown Genre", last.
  */
 @Composable

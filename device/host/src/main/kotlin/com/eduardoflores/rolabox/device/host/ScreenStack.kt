@@ -9,9 +9,9 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import com.eduardoflores.rolabox.common.designsystem.wheel.WheelEvent
 
 /**
- * The stack of screens inside the device's display (ADR-018): linear, and starting at its first
- * screen. `:device:ui:impl` decides every push (ADR-020), and only the host pops, in response to the wheel
- * (ADR-019). The system's back never changes it: on every screen it leaves the app (ADR-018, rule 9). The one
+ * The stack of screens inside the device's display: linear, and starting at its first
+ * screen. `:device:ui:impl` decides every push, and only the host pops, in response to the wheel.
+ * The system's back never changes it: on every screen it leaves the app. The one
  * pop the host is asked for is [popIfTop].
  */
 class ScreenStack internal constructor(private val backStack: NavBackStack<NavKey>) {
@@ -25,7 +25,7 @@ class ScreenStack internal constructor(private val backStack: NavBackStack<NavKe
 
     /**
      * Goes back one screen if [key] is the one on top, and does nothing otherwise. For a screen that can't stay
-     * once what it shows is gone: Now Playing when the queue ends (ADR-018, rule 8). The first screen stays.
+     * once what it shows is gone: Now Playing when the queue ends. The first screen stays.
      */
     fun popIfTop(key: NavKey) {
         if (top == key) pop()
@@ -55,7 +55,7 @@ fun rememberScreenStack(startKey: NavKey): ScreenStack {
  * one on top. A screen registers for MENU apart, and only while it is in a mode of its own, and for ⏯
  * apart, and only while its highlighted row can be played. A screen in a mode of its own also registers to
  * be told of the playback buttons, which it never takes. A screen's field registers while the device is typing
- * into it (ADR-032), with how to end typing.
+ * into it (ADR-005), with how to end typing.
  */
 // A register, an unregister and a dispatch for each of the five ways a screen receives input.
 @Suppress("TooManyFunctions")
@@ -142,7 +142,7 @@ internal class ScreenInputs {
 }
 
 /**
- * The titles the screens gave for the display's header (ADR-019, rule 9). A screen gives its own by its
+ * The titles the screens gave for the display's header. A screen gives its own by its
  * key, and the header shows the one of the screen on top of [ScreenStack]. A title is kept while its
  * screen is under the top one and no longer composed, so it is there when MENU returns to it.
  */
@@ -164,12 +164,12 @@ internal class ScreenTitles {
 }
 
 /**
- * Decides where each wheel event goes (ADR-018, rule 5). The screens never see hold MENU, ⏮, ⏭ or
+ * Decides where each wheel event goes. The screens never see hold MENU, ⏮, ⏭ or
  * their holds, so none of them can change what those do. They see MENU only while they are in a mode of
- * their own, and ⏯ only while their highlighted row can be played (ADR-019, rule 6). The playback buttons
- * go to [onPlaybackEvent], so the host doesn't depend on the playback area (ADR-019). A top screen in a mode
- * of its own is told of them first, so the mode ends before the button does what it does (ADR-018, rule 16).
- * While the device is typing into the top screen's field, the wheel sends nothing (ADR-032, rule 3).
+ * their own, and ⏯ only while their highlighted row can be played. The playback buttons
+ * go to [onPlaybackEvent], so the host doesn't depend on the playback area. A top screen in a mode
+ * of its own is told of them first, so the mode ends before the button does what it does.
+ * While the device is typing into the top screen's field, the wheel sends nothing.
  */
 internal class WheelEventRouter(
     private val stack: ScreenStack,

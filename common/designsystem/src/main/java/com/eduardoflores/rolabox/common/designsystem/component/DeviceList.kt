@@ -32,13 +32,13 @@ private val MessageHorizontalPadding = 22.dp
 private val MessageVerticalPadding = 12.dp
 
 /**
- * The list of a device's display (ADR-018): one row per item, the row at [highlightedIndex] in the
+ * The list of a device's display: one row per item, the row at [highlightedIndex] in the
  * selection color, a `›` on the rows that open a submenu, a row's value on the right, and a thin
  * scrollbar on the right when the list doesn't fit. Put it in the content of a [DeviceDisplay].
  *
  * The list doesn't take taps, drags or scrolls: the highlight is the screen's state, moved by the
  * wheel, and the list scrolls only to keep it in view. A row is one line at every font scale, so at
- * large font scales fewer rows fit and the highlight still reaches every one (ADR-018, rule 14). A
+ * large font scales fewer rows fit and the highlight still reaches every one. A
  * label that doesn't fit ends in an ellipsis, and on the highlighted row it scrolls sideways after a
  * moment, to its end and around again, so its full text can be read. Where the system's animations
  * are off, the highlighted row wraps its label instead. A value or a `›` keeps its place, and a long
@@ -48,7 +48,7 @@ private val MessageVerticalPadding = 12.dp
  * A [message] sits under the rows, centered in the space they leave. When the rows don't fit with it,
  * they scroll above it.
  *
- * A [field], a [DeviceTextField], is the first row of a list that takes text (ADR-032). It stays at the top
+ * A [field], a [DeviceTextField], is the first row of a list that takes text. It stays at the top
  * while the rows under it scroll, and the scrollbar starts under it. It draws its own highlight, and
  * [highlightedIndex] counts the [rows] only.
  */

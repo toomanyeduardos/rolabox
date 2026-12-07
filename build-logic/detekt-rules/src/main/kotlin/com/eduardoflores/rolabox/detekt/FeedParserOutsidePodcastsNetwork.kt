@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.psi.KtImportDirective
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 
 /**
- * ADR-031 rule 13: only the podcasts' network side reads feeds. Every other module reads shows and
+ * ADR-007 rule 13: only the podcasts' network side reads feeds. Every other module reads shows and
  * episodes through the podcasts' `:api`, which the parsed feed reaches as the part's own models.
  *
  * The rule reports an import of the XML pull parser, `org.xmlpull.v1` or anything inside it, or of
@@ -42,7 +42,7 @@ class FeedParserOutsidePodcastsNetwork(config: Config) :
         report(
             Finding(
                 Entity.from(element),
-                "ADR-031 rule 13: an XML pull parser is used outside :device:podcasts:network:impl. Read " +
+                "ADR-007 rule 13: an XML pull parser is used outside :device:podcasts:network:impl. Read " +
                     "shows and episodes through the podcasts' :api.",
             ),
         )

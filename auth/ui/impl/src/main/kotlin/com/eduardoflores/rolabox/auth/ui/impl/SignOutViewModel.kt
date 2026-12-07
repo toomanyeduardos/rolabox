@@ -12,7 +12,7 @@ internal data class SignOutUiState(
 )
 
 /**
- * What the Sign out screen shows, and what the user does on it (ADR-021).
+ * What the Sign out screen shows, and what the user does on it.
  * [SignOutViewModelImpl] implements it.
  */
 internal abstract class SignOutViewModel : ViewModel() {

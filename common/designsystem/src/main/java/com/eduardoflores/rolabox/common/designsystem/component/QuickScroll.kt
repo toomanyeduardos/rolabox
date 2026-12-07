@@ -29,7 +29,7 @@ internal const val QUICK_SCROLL_OTHER = "#"
  * while it shows keeps it up to date, and it goes away [QUICK_SCROLL_HIDE_MILLIS] after the last fast
  * turn. A list shorter than [QUICK_SCROLL_MIN_ROWS] never shows it.
  *
- * Fast is read from the turn's steps, which have the wheel's acceleration in them (ADR-018, rule 4).
+ * Fast is read from the turn's steps, which have the wheel's acceleration in them.
  */
 @Stable
 class QuickScroll internal constructor(private val scope: CoroutineScope) {
@@ -67,7 +67,7 @@ fun rememberQuickScroll(): QuickScroll {
 
 /**
  * The first character of [label], in upper case, or [QUICK_SCROLL_OTHER] when it isn't a letter. A leading "The" is
- * skipped, because the library sorts without it: "The Beatles" is with the B's (ADR-024, Grouping).
+ * skipped, because the library sorts without it: "The Beatles" is with the B's.
  */
 internal fun quickScrollLetterOf(label: String): String {
     val trimmed = label.trimStart()

@@ -12,8 +12,8 @@ import kotlinx.coroutines.sync.withLock
 /**
  * Runs every [Syncer] for the user to sync for. The worker calls it. It asks the [SyncUserProvider]
  * again itself, so work enqueued before the user signed out or chose offline mode makes no Firebase
- * requests (ADR-008 rule 6). Nothing runs for a user whose account's data is being deleted, and a
- * sync that was running when the delete started finishes before it (ADR-037).
+ * requests. Nothing runs for a user whose account's data is being deleted, and a
+ * sync that was running when the delete started finishes before it.
  */
 internal class SyncRunner @Inject constructor(
     private val syncUserProvider: SyncUserProvider,
@@ -32,7 +32,7 @@ internal class SyncRunner @Inject constructor(
             errors.any { it.isRetryable } -> SyncOutcome.Retry
             else -> SyncOutcome.Failed
         }
-        // Nobody sees a sync fail, so every error is logged (ADR-029, rule 1).
+        // Nobody sees a sync fail, so every error is logged.
         errors.forEach { failureLog.failed(it, outcome) }
         return outcome
     }

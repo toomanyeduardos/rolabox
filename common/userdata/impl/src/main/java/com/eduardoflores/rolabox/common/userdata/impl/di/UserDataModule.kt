@@ -19,7 +19,7 @@ abstract class UserDataModule {
 }
 
 /**
- * Adds the preferences to what sync runs (ADR-022). It's apart from [UserDataModule] so that a test
+ * Adds the preferences to what sync runs. It's apart from [UserDataModule] so that a test
  * that replaces the repository keeps the `Syncer` in the graph.
  */
 @Module

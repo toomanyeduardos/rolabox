@@ -17,8 +17,8 @@ import com.eduardoflores.rolabox.device.ui.api.DeviceKey
 internal enum class NavigationFlow { Auth, Main }
 
 /**
- * The app stack (ADR-012), and the only thing that changes it. Screens report their exits, and
- * `:app` turns each one into a call here. `:app` declares no key of its own (ADR-020): the stacks
+ * The app stack, and the only thing that changes it. Screens report their exits, and
+ * `:app` turns each one into a call here. `:app` declares no key of its own: the stacks
  * start at keys of the two areas, which this is where they meet.
  *
  * The auth flow is a stack of its own. Leaving it replaces it with the main stack, which starts at
@@ -82,7 +82,7 @@ internal class AppNavigator(
 
 /**
  * The navigation state for a start destination. It's only used the first time: after that, `:app`
- * changes the state, and the saved one is restored (ADR-012).
+ * changes the state, and the saved one is restored.
  */
 @Composable
 internal fun rememberAppNavigator(startDestination: StartDestination): AppNavigator {

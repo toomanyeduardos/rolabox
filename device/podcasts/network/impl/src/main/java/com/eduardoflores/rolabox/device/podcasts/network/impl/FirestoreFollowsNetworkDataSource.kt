@@ -16,12 +16,12 @@ import java.util.Date
 import javax.inject.Inject
 
 /**
- * Stores the follows in `users/{uid}/podcastFollows/{showKey}` (ADR-031, Syncing follows), where `showKey` is the
+ * Stores the follows in `users/{uid}/podcastFollows/{showKey}`, where `showKey` is the
  * show's directory id, `itunes-<collectionId>`, with `feedUrl`, `followed` and `updatedAt`. The fields are checked by
  * `firebase/firestore.rules`, so they change only together with the rules. Sync never deletes a follow: Off is the
- * record that wins over an older On. Only deleting the account does, every one of them (ADR-037).
+ * record that wins over an older On. Only deleting the account does, every one of them.
  *
- * Firestore is created on the first sync, never before, so no-account mode never creates it (ADR-008, rule 8).
+ * Firestore is created on the first sync, never before, so no-account mode never creates it.
  */
 internal class FirestoreFollowsNetworkDataSource @Inject constructor(
     firestore: Lazy<FirebaseFirestore>,

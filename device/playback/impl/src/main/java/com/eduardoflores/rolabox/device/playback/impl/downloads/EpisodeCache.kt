@@ -23,13 +23,13 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Where episodes are downloaded to and played from: one [SimpleCache] in `filesDir/episodes/`, which never evicts
- * (ADR-031, Downloads), and the database where Media3 keeps its record of it and of the downloads. A `SimpleCache` may
+ * Where episodes are downloaded to and played from: one [SimpleCache] in `filesDir/episodes/`, which never evicts,
+ * and the database where Media3 keeps its record of it and of the downloads. A `SimpleCache` may
  * be opened once per folder in a process, so the download and the player share this one. Both are made on first use,
  * since opening them reads the disk.
  *
- * [upstream] is how an episode's bytes are fetched: Media3's own HTTP, never OkHttp (ADR-027, rule 7). [progress] is
- * where each download is, which the player waits for (ADR-046). The tests give their own folder, database, HTTP,
+ * [upstream] is how an episode's bytes are fetched: Media3's own HTTP, never OkHttp. [progress] is
+ * where each download is, which the player waits for. The tests give their own folder, database, HTTP,
  * [freeSpace] and [progress].
  */
 @OptIn(UnstableApi::class)
@@ -45,7 +45,7 @@ internal class EpisodeCache(
     constructor(@ApplicationContext context: Context) : this(
         File(context.filesDir, EPISODES_FOLDER),
         { StandaloneDatabaseProvider(context) },
-        // An http:// enclosure is tried as HTTPS first (ADR-034, rule 4).
+        // An http:// enclosure is tried as HTTPS first.
         HttpsFirstDataSource.Factory(
             DefaultHttpDataSource.Factory()
                 // Enclosures go through tracking redirects, some of which go from http to https.
@@ -62,7 +62,7 @@ internal class EpisodeCache(
 
     /**
      * What the download writes the cache through: [upstream], into pieces of [PIECE_BYTES], each of which the player
-     * can read once it is written (ADR-046, rule 3). Both tell [progress] where the download is, until its last piece
+     * can read once it is written. Both tell [progress] where the download is, until its last piece
      * is written. The pieces of an episode are all under its cache key, so removing the key removes them all, however
      * many there are (rule 4).
      */
@@ -80,11 +80,11 @@ internal class EpisodeCache(
      * What the player reads an item through. A song's `content://` URI is read by [DefaultDataSource] as it is. An
      * episode's URL goes through the cache, read-only: what is downloaded is read from it. What isn't yet, the player
      * waits for while the download is about to have it, and fetches from [upstream] itself, without writing it, only
-     * when the download is stalled, gone or far behind (ADR-046, rule 1). The cache key is the item's own, which
+     * when the download is stalled, gone or far behind. The cache key is the item's own, which
      * [episodeCacheKey] gives.
      *
      * A fetch is refused while [needsWifi] says so, as a connection that failed, so no byte of an episode comes over a
-     * metered network with Use Mobile Data Off (ADR-031, rule 9).
+     * metered network with Use Mobile Data Off.
      */
     fun playerDataSource(context: Context, needsWifi: () -> Boolean = { false }): DataSource.Factory =
         DefaultDataSource.Factory(
@@ -114,7 +114,7 @@ internal class EpisodeCache(
 
 /**
  * The cache key and the download's id of an episode: its id, not its URL, which goes through tracking redirects that
- * change from one request to the next (ADR-031, Downloads).
+ * change from one request to the next.
  */
 internal fun episodeCacheKey(episode: EpisodeId): String = "$EPISODE_KEY_PREFIX${episode.value}"
 
@@ -126,7 +126,7 @@ private const val EPISODES_FOLDER = "episodes"
 
 /**
  * The size of the pieces a download writes, each readable once it is written: small enough that the first comes in
- * about 2 s on a 1 Mbps network, where Media3's default of 5 MB would take 40 s (ADR-046, rule 3).
+ * about 2 s on a 1 Mbps network, where Media3's default of 5 MB would take 40 s.
  */
 internal const val PIECE_BYTES: Long = 256L * 1024
 private const val EPISODE_KEY_PREFIX = "episode-"

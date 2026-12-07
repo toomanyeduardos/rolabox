@@ -33,7 +33,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * Typing on the device (ADR-032) in a real window: the keyboard shows over the wheel, the display stays above
+ * Typing on the device in a real window: the keyboard shows over the wheel, the display stays above
  * it, the wheel sends nothing while typing, and it comes back when the keyboard goes.
  */
 class TypingFieldTest {

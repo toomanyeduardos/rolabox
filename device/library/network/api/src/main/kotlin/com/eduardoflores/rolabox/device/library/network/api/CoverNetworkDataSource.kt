@@ -3,7 +3,7 @@ package com.eduardoflores.rolabox.device.library.network.api
 import arrow.core.Either
 
 /**
- * Where the covers missing from the phone are found online (ADR-027). Only the album's title and its artist are sent,
+ * Where the covers missing from the phone are found online. Only the album's title and its artist are sent,
  * and the source's own ids: the rest of a [CoverQuery] is read on the phone.
  */
 interface CoverNetworkDataSource {
@@ -16,7 +16,7 @@ interface CoverNetworkDataSource {
 }
 
 /**
- * An album, as the source is asked for it and its answer is judged (ADR-027, How a match is judged). [title] is never
+ * An album, as the source is asked for it and its answer is judged. [title] is never
  * blank, and an album with no title isn't asked for. [songArtists] are the artists of its songs, [highestTrackNumber]
  * the highest of their track numbers, and [year] the one year all of its songs that have one share: `null` when the
  * index has none, or the songs don't agree.
@@ -46,7 +46,7 @@ class Cover(val sourceId: String, val bytes: ByteArray) {
     override fun toString(): String = "Cover($sourceId, ${bytes.size} bytes)"
 }
 
-/** Why the source couldn't be asked (ADR-007). None of these is an attempt: the album is tried again later. */
+/** Why the source couldn't be asked. None of these is an attempt: the album is tried again later. */
 sealed interface CoverSourceError {
     /** No network, a connection that failed, or a timeout. */
     data object Unreachable : CoverSourceError

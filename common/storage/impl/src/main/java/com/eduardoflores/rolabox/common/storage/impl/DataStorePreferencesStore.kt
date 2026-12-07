@@ -43,7 +43,7 @@ internal class DataStorePreferencesStore @Inject constructor(
         }
     }
 
-    // A file that can't be parsed means something wrote it wrong, so it's reported. An I/O error isn't (ADR-030).
+    // A file that can't be parsed means something wrote it wrong, so it's reported. An I/O error isn't.
     private fun toError(error: Throwable): StorageError? = error.asDataStoreError()?.also {
         if (it == StorageError.Corrupted) report.report("StorageError.Corrupted DataStore", error)
     }

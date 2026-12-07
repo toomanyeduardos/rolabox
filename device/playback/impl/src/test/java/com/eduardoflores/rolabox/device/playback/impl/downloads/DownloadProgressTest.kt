@@ -15,7 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** When the player waits for an episode's download, and when it fetches the bytes itself (ADR-046, rule 2). */
+/** When the player waits for an episode's download, and when it fetches the bytes itself (ADR-006, rule 45). */
 @RunWith(RobolectricTestRunner::class)
 @OptIn(UnstableApi::class)
 class DownloadProgressTest {

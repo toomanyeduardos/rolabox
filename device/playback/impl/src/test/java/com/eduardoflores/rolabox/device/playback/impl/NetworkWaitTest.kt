@@ -47,7 +47,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /**
- * An episode that runs out of bytes waits for the network, still playing, and goes on by itself (ADR-031, rule 15): a
+ * An episode that runs out of bytes waits for the network, still playing, and goes on by itself (ADR-007, rule 15): a
  * real [ExoPlayer] streaming from [FakeEpisodeServer], behind [MediaPlayback]. What it waits for is the downloads'
  * [FakeEpisodeDownloader.waitsFor], which the tests set as the network and Use Mobile Data would.
  */

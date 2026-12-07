@@ -52,7 +52,7 @@ class CreateAccountValidationTest {
         ).forEach { assertNull("$it should be valid", validateEmail(it)) }
     }
 
-    // The policy is a fake (ADR-021): its rules are tested in :auth:data:impl. These cover which error
+    // The policy is a fake: its rules are tested in :auth:data:impl. These cover which error
     // each of its answers becomes.
     @Test
     fun password_notLongEnoughIsTooShort_withThePolicysMinimum() {

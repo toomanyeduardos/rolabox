@@ -68,6 +68,10 @@ gradlePlugin {
             id = "rolabox.android.robolectric"
             implementationClass = "RolaboxAndroidRobolectricConventionPlugin"
         }
+        register("adrs") {
+            id = "rolabox.adrs"
+            implementationClass = "RolaboxAdrsConventionPlugin"
+        }
         register("moduleGraph") {
             id = "rolabox.module.graph"
             implementationClass = "RolaboxModuleGraphConventionPlugin"

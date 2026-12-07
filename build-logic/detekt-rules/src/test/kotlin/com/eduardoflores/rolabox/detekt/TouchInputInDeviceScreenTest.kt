@@ -28,7 +28,7 @@ class TouchInputInDeviceScreenTest {
 
         assertEquals(3, findings.size)
         assertEquals(listOf(6, 7, 8), findings.map { it.entity.location.source.line })
-        assertTrue(findings.all { it.message.startsWith("ADR-018 rule 3:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-005 rule 3:") })
     }
 
     @Test

@@ -379,7 +379,7 @@ class LibraryIndexDaoTest {
         assertEquals(2, locations.size)
     }
 
-    // The cover of an album (ADR-026), with whether a song has a picture as the parser reads library/02's fixtures.
+    // The cover of an album, with whether a song has a picture as the parser reads library/02's fixtures.
 
     private fun hasPicture(set: AudioFixtureSet, name: String): Boolean? =
         parseTags(ArrayByteSource(set.fixtures.first { it.path.endsWith(name) }.bytes()))?.hasEmbeddedPicture
@@ -428,7 +428,7 @@ class LibraryIndexDaoTest {
         assertNull(index.getSongFile(SongId(99)).getOrNull())
     }
 
-    // Genres (ADR-024, Genre)
+    // Genres
 
     private suspend fun genres() = index.observeGenres().first().getOrNull().orEmpty()
 

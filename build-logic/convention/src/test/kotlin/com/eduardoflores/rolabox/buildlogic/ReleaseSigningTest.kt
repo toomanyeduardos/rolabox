@@ -6,7 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** How a release is signed from the `rolaboxUpload*` properties (ADR-035, rule 1). */
+/** How a release is signed from the `rolaboxUpload*` properties (ADR-008, rule 1). */
 class ReleaseSigningTest {
     private val all = mapOf(
         UPLOAD_STORE_FILE to "/keys/upload.jks",

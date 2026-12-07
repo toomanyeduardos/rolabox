@@ -47,11 +47,11 @@ internal fun EntryProviderScope<NavKey>.mainMenuEntry(
 /**
  * Turning moves the highlight, which stops at the first and last of the [shown] rows. Center on Now
  * Playing reports [onNowPlayingClick], on Music [onMusicClick], on Podcasts [onPodcastsClick], on Shuffle Songs
- * [onShuffleSongsClick], which plays (ADR-028), and on Settings [onSettingsClick]. Audiobooks isn't built, so it is
+ * [onShuffleSongsClick], which plays, and on Settings [onSettingsClick]. Audiobooks isn't built, so it is
  * never in [shown].
  *
  * The highlight is the row, not its place: when Now Playing appears above it, the highlight stays on the
- * row it was on. It is saved with the entry like every list's (ADR-018, rule 7).
+ * row it was on. It is saved with the entry like every list's.
  */
 @Composable
 private fun MainMenu(
@@ -68,7 +68,7 @@ private fun MainMenu(
     val highlighted = MenuRow.entries[highlightedOrdinal].takeIf { it in shown }
         ?: MenuRow.Music.takeIf { it in shown }
         ?: shown.first()
-    // The app's name is this screen's title, and no other's (ADR-018, rule 19).
+    // The app's name is this screen's title, and no other's.
     ScreenTitle(stringResource(R.string.device_title))
     HandleWheelEvents { event ->
         when (event) {
@@ -92,7 +92,7 @@ private fun MainMenu(
     MainMenuList(rows = shown, highlightedIndex = shown.indexOf(highlighted))
 }
 
-/** The stateless main menu that previews and the store screenshots call (ADR-039). */
+/** The stateless main menu that previews and the store screenshots call. */
 @Composable
 internal fun MainMenuList(rows: List<MenuRow>, highlightedIndex: Int) {
     val listRows = rows.map { row ->

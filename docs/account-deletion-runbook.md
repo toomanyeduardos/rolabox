@@ -3,7 +3,7 @@
 How to handle a request to delete an account that arrives at `rolabox.app@gmail.com` and not
 through the app. The promise, on the [deletion page](../site/delete-account/index.html), is
 **done within 30 days, with a reply when it's done**. The in-app deletion and the order of its steps
-are [ADR-037](adr/037-deleting-an-account.md). This runbook follows the same order by hand.
+are [ADR-003](adr/003-account-firebase-and-sync.md). This runbook follows the same order by hand.
 
 Do this in the **production** Firebase project, from the Firebase console, or with the Firebase CLI
 signed in as an owner.
@@ -20,7 +20,7 @@ signed in as an owner.
 ## 2. Delete the synced data
 
 Everything the account has in Firestore lives under `users/{uid}`: `settings/preferences` and the
-`podcastFollows` collection (ADR-037, "What each `Syncer` does").
+`podcastFollows` collection (ADR-003, "Deleting an account").
 
 With the CLI (recommended, deletes everything under the user at once):
 

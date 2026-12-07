@@ -7,7 +7,7 @@ android {
 }
 
 dependencies {
-    // The one place where auth depends on the device (ADR-020, rule 3).
+    // The one place where auth depends on the device.
     implementation(project(":device:settings:api"))
     implementation(project(":auth:data:api"))
     implementation(project(":auth:ui:api"))

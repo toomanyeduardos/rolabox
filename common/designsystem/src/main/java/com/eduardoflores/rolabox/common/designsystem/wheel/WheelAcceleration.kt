@@ -2,7 +2,7 @@ package com.eduardoflores.rolabox.common.designsystem.wheel
 
 /**
  * How many times each step counts at a given spin speed, so a long list can be crossed with one
- * flick and no screen does that math (ADR-018). Slow turning is exact: one step is one row.
+ * flick and no screen does that math. Slow turning is exact: one step is one row.
  *
  * Speed is in full turns per second, so the tiers stay where they are if the step size changes.
  */
@@ -18,7 +18,7 @@ internal object WheelAcceleration {
 
     /**
      * The fewest steps of a turn from the faster tier on, where the rows go by too fast to be read. A
-     * list tells a fast turn from its steps alone, so the wheel's vocabulary doesn't change (ADR-018, rule 4).
+     * list tells a fast turn from its steps alone, so the wheel's vocabulary doesn't change.
      */
     const val FAST_TURN_STEPS = 3
 

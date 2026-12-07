@@ -10,7 +10,7 @@ import org.jetbrains.kotlin.psi.KtNamedDeclaration
 import org.jetbrains.kotlin.psi.KtNamedFunction
 
 /**
- * ADR-018 rule 12: the device's body, display, rows and wheel, and the wheel's event vocabulary, live
+ * ADR-005 rule 12: the device's body, display, rows and wheel, and the wheel's event vocabulary, live
  * in `:common:designsystem`. The rule reports a class, object, interface or function declared with the
  * name of one of them, in a place that isn't the design system.
  *
@@ -37,7 +37,7 @@ class DeviceComponentOutsideDesignSystem(config: Config) :
         report(
             Finding(
                 Entity.atName(declaration),
-                "ADR-018 rule 12: `$name` is declared outside :common:designsystem. The device's parts and the " +
+                "ADR-005 rule 12: `$name` is declared outside :common:designsystem. The device's parts and the " +
                     "wheel's events are defined there only: use the design system's, or add the change to it.",
             ),
         )

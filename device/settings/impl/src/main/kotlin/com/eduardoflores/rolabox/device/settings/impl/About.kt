@@ -20,7 +20,7 @@ import com.eduardoflores.rolabox.device.host.rememberListHighlight
 /**
  * About, a device screen: the app's name and version and the number of songs in the library that can be played, which
  * can't be selected, and under them the rows that open something (launch/06, card 96). Turning moves the highlight over
- * those rows only, and it is saved with the entry (ADR-018, rule 7). Center on Made By opens the author's GitHub
+ * those rows only, and it is saved with the entry. Center on Made By opens the author's GitHub
  * profile and on Privacy Policy the policy, both in the browser, and on Send Feedback an email to Rolabox in the email
  * app, all through [ExternalApps]. Center on Open-Source Licences reports [onLicencesClick], and on Legal, which says
  * Rolabox isn't Apple's, [onLegalClick]. MENU, the host's, goes back.
@@ -54,7 +54,7 @@ internal fun AboutRoute(viewModel: AboutViewModel, onLicencesClick: () -> Unit, 
     AboutList(state, highlighted = AboutAction.entries.getOrNull(highlight.index))
 }
 
-/** The stateless list that previews and screenshot tests call (ADR-021, rule 4). */
+/** The stateless list that previews and screenshot tests call. */
 @Composable
 internal fun AboutList(state: AboutUiState, highlighted: AboutAction?) {
     val songs = when (val songs = state.songs) {

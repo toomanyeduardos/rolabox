@@ -7,7 +7,7 @@ import androidx.media3.datasource.HttpDataSource
 import com.eduardoflores.rolabox.common.util.NonFatalReport
 import com.eduardoflores.rolabox.device.playback.api.PlaybackError
 
-/** Media3's error codes as the kinds the user can tell apart. `PlaybackException` stops here (ADR-023, rule 10). */
+/** Media3's error codes as the kinds the user can tell apart. `PlaybackException` stops here. */
 internal fun PlaybackException.toUnplayable(): PlaybackError.Unplayable = when (errorCode) {
     PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> PlaybackError.Unplayable.Missing
 
@@ -34,7 +34,7 @@ internal fun PlaybackException.toUnplayable(): PlaybackError.Unplayable = when (
     else -> PlaybackError.Unplayable.EngineFailed
 }
 
-/** The answers that mean the server refuses the audio, as a publisher does a paid episode (ADR-031, Errors). */
+/** The answers that mean the server refuses the audio, as a publisher does a paid episode. */
 private val REFUSALS = setOf(401, 403, 410)
 
 /**
@@ -51,7 +51,7 @@ private fun PlaybackException.httpStatus(): Int? = generateSequence<Throwable>(c
 private val IO_CODES = 2000..2999
 private val DRM_CODES = 6000..6999
 
-/** Whether a stream failed for the network or the server, which is the phone's state and not a bug (ADR-030). */
+/** Whether a stream failed for the network or the server, which is the phone's state and not a bug. */
 internal fun PlaybackException.isNetworkState(): Boolean = errorCode in NETWORK_CODES
 
 private val NETWORK_CODES = setOf(
@@ -64,7 +64,7 @@ private val NETWORK_CODES = setOf(
 /**
  * Reports an item that couldn't be played to [report], unless it is the phone's state and not a bug: a deleted or
  * protected file, a stream that lost its network, a server that answered with an error, or one that refused the audio,
- * which is the publisher's choice (ADR-030). An Unplayable is a data object, whose toString() is its name.
+ * which is the publisher's choice. An Unplayable is a data object, whose toString() is its name.
  */
 internal fun reportUnplayable(report: NonFatalReport, unplayable: PlaybackError.Unplayable, error: PlaybackException) {
     if (unplayable !in NotBugs && !error.isNetworkState()) {

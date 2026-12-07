@@ -16,15 +16,15 @@ private const val RSS = ""
 /** The extensions of an enclosure with no audio type that is still audio. */
 private val AudioExtensions = setOf("mp3", "m4a", "aac", "ogg", "oga", "opus", "wav", "flac")
 
-/** A feed that isn't RSS, or ends early: none of it is kept (ADR-031, Feeds). */
+/** A feed that isn't RSS, or ends early: none of it is kept. */
 internal class UnreadableFeedException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /** A feed as read: [newFeedUrl] is its `itunes:new-feed-url`, when it has one. */
 internal data class ParsedFeed(val feed: Feed, val newFeedUrl: String?)
 
 /**
- * Reads an RSS 2.0 feed with the iTunes namespace from [input], streaming, with the platform's pull parser (ADR-031,
- * rule 13). The rest of the feed is ignored, and so are items with no audio enclosure. Throws
+ * Reads an RSS 2.0 feed with the iTunes namespace from [input], streaming, with the platform's pull parser.
+ * The rest of the feed is ignored, and so are items with no audio enclosure. Throws
  * [UnreadableFeedException] for a body that isn't RSS or ends early, and [IOException] for a connection that fails
  * while it is read.
  */

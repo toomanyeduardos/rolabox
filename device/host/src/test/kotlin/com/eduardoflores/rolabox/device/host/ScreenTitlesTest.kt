@@ -8,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-/** The header's title is the one of the screen on top of the stack (ADR-018, rule 19). */
+/** The header's title is the one of the screen on top of the stack (ADR-005, rule 19). */
 class ScreenTitlesTest {
     private data object First : NavKey
 

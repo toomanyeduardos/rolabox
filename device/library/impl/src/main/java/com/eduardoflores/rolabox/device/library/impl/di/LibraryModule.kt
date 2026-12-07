@@ -30,13 +30,13 @@ abstract class LibraryModule {
     ): ArtworkDownloadScheduler
 
     internal companion object {
-        /** Each start of the process scans, if the permission is granted (ADR-024). */
+        /** Each start of the process scans, if the permission is granted. */
         @Provides
         @IntoSet
         fun providesCheckPermissionOnStart(repository: LibraryRepository) =
             ProcessStartTask(repository::checkPermission)
 
-        /** Each start of the process follows the scans, to download the covers missing from the phone (ADR-027). */
+        /** Each start of the process follows the scans, to download the covers missing from the phone. */
         @Provides
         @IntoSet
         fun providesFollowScansForArtwork(downloads: ArtworkDownloads) = ProcessStartTask(downloads::start)

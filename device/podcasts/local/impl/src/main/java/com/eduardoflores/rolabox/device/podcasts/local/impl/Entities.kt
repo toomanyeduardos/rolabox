@@ -5,15 +5,15 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-// Every table is the user's data (ADR-031, rule 5): a change to any of them has a migration tested against the
-// exported schema (ADR-024, rule 10). Times are milliseconds since the epoch.
+// Every table is the user's data: a change to any of them has a migration tested against the
+// exported schema. Times are milliseconds since the epoch.
 
 /**
  * A show of the library. [directoryId] is its identity across phones, and [ownerKey] the grouping key of
  * [ownerName], empty for a show with no owner. [titleSortKey] and [ownerSortKey] are what the lists sort by, ignoring
  * case and accents, as the part's `:impl` gives them. The feed's [etag], [lastModified] and [feedReadAt] are written
  * by the follow check (podcasts/09), and [imageUrl] by the feed. [kind] is the feed's `itunes:type`, the name of a
- * `ShowKind`, or `null` when it says none (ADR-043).
+ * `ShowKind`, or `null` when it says none.
  */
 @Entity(tableName = "shows", indices = [Index(value = ["directoryId"], unique = true), Index("ownerKey")])
 internal data class ShowEntity(
@@ -36,7 +36,7 @@ internal data class ShowEntity(
 /**
  * An episode, as its feed says. [itemKey] identifies it within its show: its GUID, or its enclosure URL when it has
  * none. [lengthMillis] is the feed's length. [listedAt] is when it was first stored, and [leftFeedAt] when a check last
- * found the feed without it, `null` while it is in it (ADR-031, The database).
+ * found the feed without it, `null` while it is in it.
  */
 @Entity(
     tableName = "episodes",
@@ -78,7 +78,7 @@ internal data class ProgressEntity(
 
 /**
  * The Follow switch of a show, by its directory id, apart from the shows: a follow can arrive by sync before its show,
- * and an unfollow is kept as the record that wins over an older follow (ADR-031, Syncing follows).
+ * and an unfollow is kept as the record that wins over an older follow.
  */
 @Entity(tableName = "follows")
 internal data class FollowEntity(
@@ -90,7 +90,7 @@ internal data class FollowEntity(
 
 /**
  * The user's choice of a show's episode order, by its directory id, apart from the shows and the follows: a choice can
- * arrive by sync before its show, and is synced apart from the follow (ADR-043). [value] is the name of an
+ * arrive by sync before its show, and is synced apart from the follow. [value] is the name of an
  * `EpisodeOrderChoice`, `Feed` for a choice cleared, kept as the record that wins over an older one.
  */
 @Entity(tableName = "episodeOrders")

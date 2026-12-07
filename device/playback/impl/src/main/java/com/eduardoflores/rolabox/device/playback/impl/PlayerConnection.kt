@@ -30,9 +30,9 @@ internal interface PlayerConnection {
 }
 
 /**
- * A `MediaController` connected to [PlaybackService]'s session (ADR-023, rule 3). Connecting starts the service,
+ * A `MediaController` connected to [PlaybackService]'s session. Connecting starts the service,
  * and a controller that lost its connection is made again. The session refusing the connection is the one failure
- * Media3 reports, as a `SecurityException` (ADR-007, rule 4), and the next call tries again.
+ * Media3 reports, as a `SecurityException`, and the next call tries again.
  */
 internal class SessionConnection @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -56,7 +56,7 @@ internal class SessionConnection @Inject constructor(
                 .buildAsync()
                 .await().also { controller = it }.right()
         } catch (error: SecurityException) {
-            // Our own session turned our own controller down, which should never happen (ADR-030).
+            // Our own session turned our own controller down, which should never happen.
             report.report("PlaybackError.PlayerUnavailable", error)
             PlaybackError.PlayerUnavailable.left()
         }

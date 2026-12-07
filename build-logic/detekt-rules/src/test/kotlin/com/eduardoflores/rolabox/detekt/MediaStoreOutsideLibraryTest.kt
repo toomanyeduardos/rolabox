@@ -23,7 +23,7 @@ class MediaStoreOutsideLibraryTest {
         )
 
         assertEquals(listOf(1, 2, 5), findings.map { it.entity.location.source.line })
-        assertTrue(findings.all { it.message.startsWith("ADR-024 rule 2:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-006 rule 13:") })
     }
 
     @Test
@@ -58,7 +58,7 @@ class MediaStoreOutsideLibraryTest {
         )
 
         assertEquals(listOf(6), findings.map { it.entity.location.source.line })
-        assertTrue(findings.single().message.startsWith("ADR-026 rule 3:"))
+        assertTrue(findings.single().message.startsWith("ADR-006 rule 26:"))
     }
 
     @Test

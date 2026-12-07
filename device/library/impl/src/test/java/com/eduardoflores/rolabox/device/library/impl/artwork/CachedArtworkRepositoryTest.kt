@@ -148,7 +148,7 @@ class CachedArtworkRepositoryTest {
         assertNull(repository.loadArtwork(ArtworkRef(SongId(99))).getOrNull())
     }
 
-    // Downloaded covers (ADR-027)
+    // Downloaded covers
 
     private val green = FakeArtworkRepository.solid(GREEN)
 
@@ -241,7 +241,7 @@ class CachedArtworkRepositoryTest {
         assertEquals(green, seen.last())
     }
 
-    // The album shown goes first (ADR-027, The work)
+    // The album shown goes first
 
     private fun TestScope.observe(ref: ArtworkRef): Job =
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { repository.observeArtwork(ref).collect {} }

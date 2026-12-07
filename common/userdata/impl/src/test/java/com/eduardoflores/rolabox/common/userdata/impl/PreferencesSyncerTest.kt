@@ -157,7 +157,7 @@ class PreferencesSyncerTest {
         assertEquals(expected.right(), tablet.local.getSyncedPreferences())
     }
 
-    // ADR-011 rule 9: each row is a field, so two rows hidden on two devices offline both stay hidden.
+    // ADR-003 rule 26: each row is a field, so two rows hidden on two devices offline both stay hidden.
     @Test
     fun mainMenuRowsHiddenOnTwoDevices_bothSurvive() = runTest {
         val phone = device()
@@ -263,7 +263,7 @@ class PreferencesSyncerTest {
     }
 
     // Each device has its own local storage, and they all share the one remote.
-    // ADR-037: deleting the account deletes the user's preferences in the cloud, and nobody else's.
+    // deleting the account deletes the user's preferences in the cloud, and nobody else's.
     @Test
     fun deleteRemote_deletesTheUsersPreferencesOnly() = runTest {
         network.byUser[USER] = SyncedPreferences(darkThemeConfig = synced(DarkThemeConfig.DARK, 1))
@@ -281,7 +281,7 @@ class PreferencesSyncerTest {
         assertEquals(RemoteError.Unavailable.left(), device().syncer.deleteRemote(USER))
     }
 
-    // ADR-037, rule 3: sync never deletes the preferences.
+    // ADR-003, rule 39: sync never deletes the preferences.
     @Test
     fun sync_neverDeletes() = runTest {
         network.byUser[USER] = SyncedPreferences(darkThemeConfig = synced(DarkThemeConfig.DARK, 1))

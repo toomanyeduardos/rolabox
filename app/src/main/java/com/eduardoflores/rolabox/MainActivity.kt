@@ -29,11 +29,11 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     // The activity is where these ViewModels are created, so it names their concrete classes. The
-    // content below reads them through the abstract ones (ADR-021).
+    // content below reads them through the abstract ones.
     private val viewModel: MainActivityViewModel by viewModels<MainActivityViewModelImpl>()
     private val startupViewModel: StartupViewModel by viewModels<StartupViewModelImpl>()
 
-    // The entry contracts of the two areas. What is under each one is theirs to know (ADR-020).
+    // The entry contracts of the two areas. What is under each one is theirs to know.
     @Inject
     lateinit var authUiEntries: AuthUiEntries
 

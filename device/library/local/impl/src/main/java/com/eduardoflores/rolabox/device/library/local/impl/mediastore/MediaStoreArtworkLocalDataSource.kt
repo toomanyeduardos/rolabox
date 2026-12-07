@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
 private const val TAG = "LibraryArtwork"
 
 /**
- * MediaStore's thumbnail of a song (ADR-026). The media provider makes it: the picture embedded in the tags, or else
+ * MediaStore's thumbnail of a song. The media provider makes it: the picture embedded in the tags, or else
  * the best `.jpg` or `.png` in the song's folder, which it reads itself, so the audio permission is enough.
  */
 internal class MediaStoreArtworkLocalDataSource @Inject constructor(

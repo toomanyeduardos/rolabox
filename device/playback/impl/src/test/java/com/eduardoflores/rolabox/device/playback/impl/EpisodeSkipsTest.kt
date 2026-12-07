@@ -32,7 +32,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The session's player (ADR-031, rule 11): what the notification, the lock screen and a headset send. Previous and next
+ * The session's player (ADR-007, rule 11): what the notification, the lock screen and a headset send. Previous and next
  * skip by seconds while an episode is loaded, and are offered for it, and a song is left as the player plays it.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -92,7 +92,7 @@ class EpisodeSkipsTest {
 
     @Test
     fun skipBack_andSkipForward_areTheSame15s() {
-        // ADR-044: ⏭ then ⏮ comes back to the same place.
+        // ⏭ then ⏮ comes back to the same place.
         assertEquals(15.seconds, SkipBack)
         assertEquals(SkipBack, SkipForward)
     }

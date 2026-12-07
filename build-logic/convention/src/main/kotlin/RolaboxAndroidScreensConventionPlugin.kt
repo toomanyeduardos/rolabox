@@ -4,7 +4,7 @@ import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.project
 
 /**
- * The `:impl` of a part with screens (ADR-020): a library with Compose, Hilt for its ViewModels and
+ * The `:impl` of a part with screens (ADR-001): a library with Compose, Hilt for its ViewModels and
  * its entry contract, and Navigation 3 for its keys and entries.
  */
 class RolaboxAndroidScreensConventionPlugin : Plugin<Project> {
@@ -16,7 +16,7 @@ class RolaboxAndroidScreensConventionPlugin : Plugin<Project> {
             pluginManager.apply("rolabox.navigation")
 
             // Only what every part with screens needs. Each one declares the :api modules it uses
-            // itself, so its build file shows what it depends on (ADR-003, rule 15).
+            // itself, so its build file shows what it depends on (ADR-001, rule 30).
             dependencies {
                 add("implementation", project(":common:designsystem"))
             }

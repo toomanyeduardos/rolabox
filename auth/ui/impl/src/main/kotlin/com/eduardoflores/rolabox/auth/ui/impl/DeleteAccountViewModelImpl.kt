@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 
 /**
  * The user re-authenticates with what their account has, which also proves the phone is online before anything is
- * deleted (ADR-037). Leaving the screen without deleting lifts the pause a failed deletion keeps on sync. A deletion
+ * deleted. Leaving the screen without deleting lifts the pause a failed deletion keeps on sync. A deletion
  * that succeeds has Android erase the app's data, which closes the app, so the exit to Sign in rarely shows.
  */
 @HiltViewModel

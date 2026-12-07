@@ -52,8 +52,8 @@ import com.eduardoflores.rolabox.device.settings.api.SettingsKey
 import com.eduardoflores.rolabox.device.ui.api.MainMenuKey
 
 /**
- * The device's destination (ADR-018): the device host with this product's screens. The device
- * assembles itself here (ADR-020): it gives the host its first screen and its entries, maps their
+ * The device's destination: the device host with this product's screens. The device
+ * assembles itself here: it gives the host its first screen and its entries, maps their
  * exits to keys, pushes on the screen stack, handles the playback buttons, and asks the host to take
  * Now Playing off the display when the queue ends.
  *
@@ -65,7 +65,7 @@ import com.eduardoflores.rolabox.device.ui.api.MainMenuKey
  * keys here.
  * [settingsEntries] adds the settings screens, which the main menu's Settings row and their own rows push.
  * [onOpenFullScreen] is the generic exit, which leaves the display for a full screen on the app stack. Only a
- * contributed settings section's row uses it (ADR-020, rule 17).
+ * contributed settings section's row uses it.
  */
 @Composable
 internal fun DeviceRoute(
@@ -84,14 +84,14 @@ internal fun DeviceRoute(
     val mainMenuRows by viewModel.mainMenuRows.collectAsStateWithLifecycle()
     val clicks by viewModel.clicks.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    // A song click that couldn't play says why (ADR-007, rule 7), once for each failure.
+    // A song click that couldn't play says why, once for each failure.
     LaunchedEffect(playFailure) {
         val failure = playFailure ?: return@LaunchedEffect
         Toast.makeText(context, failure.message, Toast.LENGTH_SHORT).show()
         viewModel.onPlayFailureShown()
     }
     val queueStoppedUnplayable by viewModel.queueStoppedUnplayable.collectAsStateWithLifecycle()
-    // The queue ended: nothing is loaded, so Now Playing leaves the display if it is showing (ADR-018, rule 8), unless
+    // The queue ended: nothing is loaded, so Now Playing leaves the display if it is showing, unless
     // it stays to say that nothing left could be played, until MENU.
     // Only a song that was loaded and no longer is counts, not the state before the first one is known.
     var wasLoaded by remember { mutableStateOf(false) }
@@ -122,7 +122,7 @@ internal fun DeviceRoute(
                 onShowClick = { showId -> stack.push(PodcastShowKey(showId)) },
                 onEpisodeClick = { episodeId -> stack.push(PodcastEpisodeKey(episodeId)) },
                 onPlaying = { stack.push(NowPlayingKey) },
-                // The podcasts' settings, a device screen, so MENU comes back to the episode (ADR-031, frame 36).
+                // The podcasts' settings, a device screen, so MENU comes back to the episode.
                 onAllowMobileData = { stack.push(PodcastSettingsKey) },
                 onSearchShowClick = { key -> stack.push(key) },
                 onSearchEpisodeClick = { key -> stack.push(key) },
@@ -137,7 +137,7 @@ internal fun DeviceRoute(
 
 /**
  * The settings screens, with each exit mapped to its key and pushed. A contributed section's row leaves the display
- * through [onOpenFullScreen] (ADR-020, rule 17).
+ * through [onOpenFullScreen].
  */
 private fun EntryProviderScope<NavKey>.settingsScreens(
     settingsEntries: SettingsEntries,
@@ -183,7 +183,7 @@ private fun EntryProviderScope<NavKey>.musicScreens(
 )
 
 /**
- * What each playback button does (ADR-018, the control table). ⏯ arrives here only when the top screen
+ * What each playback button does. ⏯ arrives here only when the top screen
  * didn't play its highlighted row with it, so here it plays or pauses what is loaded. The host keeps the
  * other wheel events to itself and its screens.
  */

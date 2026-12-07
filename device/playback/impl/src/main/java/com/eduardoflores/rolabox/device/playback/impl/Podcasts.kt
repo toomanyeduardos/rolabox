@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
 /**
- * What playback reads and writes of the podcasts (ADR-031, The layout): the episodes and their shows, which make an
+ * What playback reads and writes of the podcasts: the episodes and their shows, which make an
  * episode's item, their positions, and their artwork.
  */
 internal class Podcasts @Inject constructor(
@@ -27,13 +27,13 @@ internal class Podcasts @Inject constructor(
     val artwork: PodcastArtworkRepository,
 )
 
-/** Where [item] resumes from: an episode's position, kept by the podcasts (ADR-031, rule 7), and 0:00 for a song. */
+/** Where [item] resumes from: an episode's position, kept by the podcasts, and 0:00 for a song. */
 internal suspend fun Podcasts.storedPositionOf(item: PlaybackItemId): Either<PlaybackError, Duration> = when (item) {
     is PlaybackItemId.Song -> Duration.ZERO.right()
     is PlaybackItemId.Episode -> progress.getPosition(item.id).mapLeft(PlaybackError::Podcasts)
 }
 
-/** Each change of [item]'s artwork: its song's cover, or its episode's artwork (ADR-031). */
+/** Each change of [item]'s artwork: its song's cover, or its episode's artwork. */
 internal fun artworkChangesOf(item: PlaybackItem, artwork: ArtworkRepository, podcasts: Podcasts): Flow<*> =
     when (val id = item.id) {
         is PlaybackItemId.Song -> item.artwork?.let(artwork::observeArtwork) ?: emptyFlow<Unit>()

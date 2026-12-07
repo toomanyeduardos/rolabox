@@ -36,8 +36,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 
 /**
- * The folder of the downloaded covers, in the app's files, which the system doesn't clear as it can the cache
- * (ADR-027).
+ * The folder of the downloaded covers, in the app's files, which the system doesn't clear as it can the cache.
  */
 internal const val ARTWORK_FOLDER = "artwork"
 
@@ -45,7 +44,7 @@ private const val DOWNLOAD_ENABLED_KEY = "library.artwork.download_enabled"
 
 /**
  * The records in the library's database, the images in [ARTWORK_FOLDER], and the setting in [PreferencesStore], on
- * this phone and unsynced, as the library's flag for the permission request is (ADR-027).
+ * this phone and unsynced, as the library's flag for the permission request is (ADR-006).
  */
 @Suppress("TooManyFunctions") // One function for each of the store's.
 internal class RoomAlbumArtworkLocalDataSource(
@@ -115,7 +114,7 @@ internal class RoomAlbumArtworkLocalDataSource(
 
     override fun observeDownloadEnabled(): Flow<Either<LibraryError, Boolean>> =
         preferences.observeString(DOWNLOAD_ENABLED_KEY).map { stored ->
-            // On until the user turns it off (ADR-027).
+            // On until the user turns it off.
             stored.mapLeft(LibraryError::Storage).map { it != false.toString() }
         }
 

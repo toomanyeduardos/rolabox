@@ -17,8 +17,8 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
 /**
- * Syncs the preferences field by field, with last-write-wins (ADR-011). It is the only class that
- * uses both the local and the network side of the preferences (ADR-022, rule 2).
+ * Syncs the preferences field by field, with last-write-wins. It is the only class that
+ * uses both the local and the network side of the preferences.
  */
 internal class PreferencesSyncer @Inject constructor(
     private val local: PreferencesLocalDataSource,
@@ -28,7 +28,7 @@ internal class PreferencesSyncer @Inject constructor(
     // The first value is what's stored when collection starts, not a change.
     override fun observeLocalChanges(): Flow<Unit> = local.observeSyncedPreferences()
         .drop(1)
-        // A read error isn't a change, so it's dropped here (ADR-007 rule 7). It isn't lost: sync()
+        // A read error isn't a change, so it's dropped here. It isn't lost: sync()
         // reads the same storage through getSyncedPreferences() and reports it there, where it's
         // retried or failed. The Left ends this flow, so local changes stop triggering sync until
         // the app restarts, but sign-in and foreground still do. Retrying here instead would loop on
@@ -50,7 +50,7 @@ internal class PreferencesSyncer @Inject constructor(
     override suspend fun deleteRemote(userId: String): Either<RemoteError, Unit> = network.delete(userId)
 
     // Each field is resolved on its own, so a change to one never overwrites a newer change to another.
-    // Each main menu row is a field (ADR-011, rule 9), so hiding two rows on two devices keeps both.
+    // Each main menu row is a field, so hiding two rows on two devices keeps both.
     private fun SyncedPreferences.mergedWith(remote: SyncedPreferences) = SyncedPreferences(
         darkThemeConfig = lastWriteWins.resolve(darkThemeConfig, remote.darkThemeConfig),
         accentColor = lastWriteWins.resolve(accentColor, remote.accentColor),

@@ -10,7 +10,7 @@ import kotlin.math.cos
 import kotlin.math.sign
 import kotlin.math.sin
 
-// The wheel's gestures, as a finger makes them (ADR-018), for the tests that drive the device with it.
+// The wheel's gestures, as a finger makes them, for the tests that drive the device with it.
 
 internal fun SemanticsNodeInteraction.pressCenter() {
     performTouchInput { click(center) }

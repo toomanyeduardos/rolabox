@@ -4,7 +4,7 @@ plugins {
 
 dependencies {
     // Flow and Either appear in the public signatures. Consumers declare the modules of StorageError,
-    // SyncedValue and the preferences themselves (ADR-003, rule 15).
+    // SyncedValue and the preferences themselves.
     api(libs.kotlinx.coroutines.core)
     api(libs.arrow.core)
     implementation(project(":common:storage:api"))

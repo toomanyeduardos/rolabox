@@ -10,9 +10,9 @@ android {
 dependencies {
     implementation(project(":device:podcasts:ui:api"))
     implementation(project(":device:host"))
-    // The data of the screens (ADR-020: a part with screens reaches data through a data part's :api).
+    // The data of the screens (a part with screens reaches data through a data part's :api).
     implementation(project(":device:podcasts:api"))
-    // Playing an episode (ADR-031, The layout).
+    // Playing an episode.
     implementation(project(":device:playback:api"))
 
     implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)

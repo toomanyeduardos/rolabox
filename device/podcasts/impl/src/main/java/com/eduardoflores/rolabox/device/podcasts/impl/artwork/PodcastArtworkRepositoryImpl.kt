@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 
 /**
- * The episodes' artwork from the files the download keeps (ADR-031, Artwork): the episode's own image, else its show's,
+ * The episodes' artwork from the files the download keeps: the episode's own image, else its show's,
  * else none. An episode observed with none has its download enqueued, once for each start of the process, while the
  * Online Artwork setting allows it: what is observed is what is shown.
  */

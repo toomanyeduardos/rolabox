@@ -25,14 +25,14 @@ import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
 
 /**
- * Runs sync as unique WorkManager work that waits for a network connection (ADR-011). Changes made
+ * Runs sync as unique WorkManager work that waits for a network connection. Changes made
  * offline are already in local storage with their timestamps, so the pending work is the whole
  * queue: when it runs, the merge pushes whatever is newer locally. The work survives the process
  * being killed, and WorkManager retries it with backoff.
  *
  * Nothing is requested while the [SyncUserProvider] has nobody to sync for, which is while signed out
- * or in offline mode. So in offline mode no work is ever enqueued (ADR-008 rule 6). Nor is anything
- * requested for a user whose account's data is being deleted (ADR-037).
+ * or in offline mode. So in offline mode no work is ever enqueued. Nor is anything
+ * requested for a user whose account's data is being deleted.
  */
 internal class WorkManagerSyncRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,

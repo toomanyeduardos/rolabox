@@ -1,4 +1,4 @@
-# Keeps the GitHub Actions, which are pinned to commit SHAs (ADR-047, rule 7), up to date: a weekly PR moves
+# Keeps the GitHub Actions, which are pinned to commit SHAs (ADR-008, rule 30), up to date: a weekly PR moves
 # each pin, and its `# vX.Y.Z` comment, to the action's newest release.
 version: 2
 updates:

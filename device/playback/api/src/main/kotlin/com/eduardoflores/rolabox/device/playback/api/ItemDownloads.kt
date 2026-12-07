@@ -3,7 +3,7 @@ package com.eduardoflores.rolabox.device.playback.api
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The download of each item that has one, which only playing an episode starts (ADR-031, Downloads). An item missing
+ * The download of each item that has one, which only playing an episode starts. An item missing
  * from the map has no download: it was never played, or its download was removed.
  */
 interface ItemDownloads {
@@ -11,7 +11,7 @@ interface ItemDownloads {
     fun observe(): Flow<Map<PlaybackItemId, ItemDownload>>
 }
 
-/** Where an item's download is (ADR-031, Downloads). Every [fraction] is of the bytes, from 0 to 1. */
+/** Where an item's download is. Every [fraction] is of the bytes, from 0 to 1. */
 sealed interface ItemDownload {
     /** Added and not running: queued, or waiting for a network it may use, with what it has so far. */
     data class Waiting(val fraction: Float) : ItemDownload

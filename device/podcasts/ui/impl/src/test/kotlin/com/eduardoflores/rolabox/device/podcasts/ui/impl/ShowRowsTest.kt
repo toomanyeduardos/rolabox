@@ -67,7 +67,7 @@ class ShowRowsTest {
         assertEquals(listOf(DeviceListRow("Follow", value = "Off"), DeviceListRow("Order", value = "Newest")), off)
     }
 
-    // ADR-043: Order says the order the episodes are listed in, the user's or the feed's.
+    // Order says the order the episodes are listed in, the user's or the feed's.
     @Test
     fun order_saysOldest_forAShowListedOldestFirst() {
         val show = PodcastSamples.theDaily.copy(episodeOrder = EpisodeOrder.Oldest)

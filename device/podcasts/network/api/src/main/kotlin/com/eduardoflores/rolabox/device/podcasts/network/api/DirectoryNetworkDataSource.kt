@@ -5,7 +5,7 @@ import com.eduardoflores.rolabox.device.podcasts.api.DirectoryShow
 import com.eduardoflores.rolabox.device.podcasts.api.FoundEpisode
 
 /**
- * The podcast directory (ADR-031, The directory). Only the text and the phone's country are sent. Its answers are the
+ * The podcast directory. Only the text and the phone's country are sent. Its answers are the
  * part's own models, so another directory can replace it. A show with no feed URL, and an episode with no audio, are
  * left out of an answer. No results is an empty list.
  */
@@ -17,7 +17,7 @@ interface DirectoryNetworkDataSource {
     suspend fun searchEpisodes(text: String): Either<DirectoryNetworkError, List<FoundEpisode>>
 }
 
-/** Why the directory gave no answer (ADR-007). */
+/** Why the directory gave no answer. */
 sealed interface DirectoryNetworkError {
     /** No network, a connection that failed, or a timeout. */
     data object Unreachable : DirectoryNetworkError

@@ -19,13 +19,13 @@ import java.io.File
 private const val PAPARAZZI_PLUGIN = "app.cash.paparazzi"
 private const val TASK_NAME = "checkScreenshotTests"
 
-// Set by CI's `build` job, which leaves the screenshot tests to their own job (ADR-016).
+// Set by CI's `build` job, which leaves the screenshot tests to their own job (ADR-004).
 private const val SKIP_PROPERTY = "rolabox.skipScreenshotTests"
 
-// Every screenshot test class is named *SnapshotTest (ADR-016 rule 4), which is how it is skipped.
+// Every screenshot test class is named *SnapshotTest (ADR-004 rule 13), which is how it is skipped.
 private const val SNAPSHOT_TEST_PATTERN = "*SnapshotTest"
 
-// Store and README screenshots (ADR-039): the task that renders them, their tests, and where their files are.
+// Store and README screenshots (ADR-008): the task that renders them, their tests, and where their files are.
 private const val STORE_TASK = "storeScreenshots"
 private const val STORE_TEST_TASK = "testDebugUnitTest"
 private const val STORE_TEST_PATTERN = "*StoreScreenshotTest"
@@ -36,7 +36,7 @@ private const val STORE_ART = ".screenshots-local"
 private val PREVIEW_ANNOTATION = Regex("""^\s*@Preview\w*\b""")
 
 /**
- * Checks ADR-016 rule 2: a module with `@Preview` composables applies `rolabox.android.paparazzi` and
+ * Checks ADR-004 rule 11: a module with `@Preview` composables applies `rolabox.android.paparazzi` and
  * has a screenshot test (`*SnapshotTest.kt` in `src/test`) that snapshots them.
  * It runs before every build of the module (`preBuild`), and reads the sources in a task rather than
  * while configuring, so it doesn't invalidate the configuration cache.
@@ -45,7 +45,7 @@ internal fun Project.registerScreenshotPluginCheck() {
     val projectPath = path
     val check = tasks.register(TASK_NAME, CheckScreenshotPluginTask::class.java) {
         group = "verification"
-        description = "Checks that modules with @Preview composables apply rolabox.android.paparazzi (ADR-016)."
+        description = "Checks that modules with @Preview composables apply rolabox.android.paparazzi (ADR-004)."
         modulePath.set(projectPath)
         appliesPaparazzi.set(provider { pluginManager.hasPlugin(PAPARAZZI_PLUGIN) })
         sources.from(fileTree("src") { include("main/**/*.kt", "debug/**/*.kt") })
@@ -57,7 +57,7 @@ internal fun Project.registerScreenshotPluginCheck() {
 
 /**
  * `-Prolabox.skipScreenshotTests` leaves the screenshot tests out of the module's test runs. Store and README
- * screenshots (ADR-039) run only under `./gradlew storeScreenshots`, and every other test run leaves them out.
+ * screenshots (ADR-008) run only under `./gradlew storeScreenshots`, and every other test run leaves them out.
  */
 internal fun Project.configureScreenshotTests() {
     if (providers.gradleProperty(SKIP_PROPERTY).isPresent) {
@@ -70,7 +70,7 @@ internal fun Project.configureScreenshotTests() {
 }
 
 /**
- * ADR-039 rule 2. Asking for `storeScreenshots` makes the unit test tasks run only the `StoreScreenshotTest`s, never
+ * ADR-008 rule 16. Asking for `storeScreenshots` makes the unit test tasks run only the `StoreScreenshotTest`s, never
  * up to date, and tells them where to write the images and where the README's real art is. Without it, those tests
  * are excluded, so `check`, `recordPaparazziDebug` and `verifyPaparazziDebug` never run them.
  */
@@ -93,7 +93,7 @@ private fun Project.configureStoreScreenshots() {
     }
     tasks.register(STORE_TASK) {
         group = "documentation"
-        description = "Renders the store and README screenshots to build/store-screenshots (ADR-039)."
+        description = "Renders the store and README screenshots to build/store-screenshots (ADR-008)."
         dependsOn(STORE_TEST_TASK)
     }
 }
@@ -126,14 +126,14 @@ internal abstract class CheckScreenshotPluginTask : DefaultTask() {
         if (previews.isNotEmpty() && !appliesPaparazzi.get()) {
             throw GradleException(
                 "Screenshot rule violated in ${modulePath.get()}: it has @Preview composables but doesn't apply " +
-                    "rolabox.android.paparazzi. ADR-016 rule 2: add the plugin and a PreviewSnapshotTest, then " +
+                    "rolabox.android.paparazzi. ADR-004 rule 11: add the plugin and a PreviewSnapshotTest, then " +
                     "record the goldens with ./gradlew recordPaparazziDebug.\n$listing",
             )
         }
         if (previews.isNotEmpty() && tests.isEmpty) {
             throw GradleException(
                 "Screenshot rule violated in ${modulePath.get()}: it has @Preview composables but no screenshot " +
-                    "test. ADR-016 rule 2: add a PreviewSnapshotTest to src/test (copy one from another module), " +
+                    "test. ADR-004 rule 11: add a PreviewSnapshotTest to src/test (copy one from another module), " +
                     "then record the goldens with ./gradlew recordPaparazziDebug.\n$listing",
             )
         }

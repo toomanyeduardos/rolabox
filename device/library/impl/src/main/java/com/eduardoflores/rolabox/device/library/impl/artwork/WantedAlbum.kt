@@ -5,7 +5,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * The album whose artwork is shown, which the download asks for next (ADR-027, The work). Only the last one shown is
+ * The album whose artwork is shown, which the download asks for next. Only the last one shown is
  * wanted, and only in memory: a new process starts in the library's order.
  */
 @Singleton

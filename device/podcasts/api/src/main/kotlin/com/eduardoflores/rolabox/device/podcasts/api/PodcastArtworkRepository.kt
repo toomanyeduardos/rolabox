@@ -5,7 +5,7 @@ import com.eduardoflores.rolabox.device.library.api.ArtworkImage
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The artwork of the episodes, as pixels (ADR-031, Artwork, rule 12): the episode's own image from its feed, else its
+ * The artwork of the episodes, as pixels: the episode's own image from its feed, else its
  * show's, else none. The images are downloaded by the podcasts part, decoded down to Now Playing's size, and kept on
  * the phone. No podcasts model holds an image or its URL.
  */

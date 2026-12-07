@@ -70,7 +70,7 @@ class FoundShowViewModelTest {
         },
     )
 
-    // ADR-043: a serial feed from search is listed oldest first, and center goes to the episode its row shows.
+    // a serial feed from search is listed oldest first, and center goes to the episode its row shows.
     @Test
     fun serialFeed_isListedOldestFirst() = runTest {
         val feed = strangerFeed.dated(ShowKind.Serial)

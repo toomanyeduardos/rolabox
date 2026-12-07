@@ -94,7 +94,7 @@ class FakePlayback @Inject constructor() :
         downloadState.value = download
     }
 
-    /** Whether the queue plays shuffled, and which repeat mode applies (ADR-028). */
+    /** Whether the queue plays shuffled, and which repeat mode applies. */
     fun order(shuffled: Boolean, repeat: RepeatMode) {
         shuffledState.value = shuffled
         repeatModeState.value = repeat

@@ -58,7 +58,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /**
- * What the player does when the phone needs the audio (ADR-023, "Audio focus, noise and buttons"), and what
+ * What the player does when the phone needs the audio, and what
  * [MediaPlayback] says about it. The real player of [buildPlayer], as in [MediaPlaybackTest], and what the system
  * would tell it is told by hand. That the real system tells it is checked by hand on a device.
  */

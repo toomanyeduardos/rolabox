@@ -1,6 +1,6 @@
 package com.eduardoflores.rolabox.common.sync.api
 
-/** How synced data resolves conflicts (ADR-011). */
+/** How synced data resolves conflicts. */
 interface LastWriteWins {
     /**
      * The more recently changed of [local] and [remote]. Null means the value was never set on that

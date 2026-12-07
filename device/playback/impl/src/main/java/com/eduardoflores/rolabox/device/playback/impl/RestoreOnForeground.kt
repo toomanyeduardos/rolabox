@@ -12,9 +12,9 @@ import kotlinx.coroutines.launch
 
 /**
  * Loads what was stored each time the app comes to the front, and stores where it is each time it goes to the
- * background (ADR-023). Never at the start of the process alone: a process the system starts in the background, for a
+ * background. Never at the start of the process alone: a process the system starts in the background, for a
  * bind of the session, a job or a media button, leaves the player empty, so no media notification shows with the app
- * never opened (ADR-045, rule 1). A play with nothing loaded gets the stored point through the session's resumption.
+ * never opened. A play with nothing loaded gets the stored point through the session's resumption.
  */
 internal class RestoreOnForeground(
     private val playback: MediaPlayback,

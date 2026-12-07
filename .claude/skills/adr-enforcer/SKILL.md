@@ -49,7 +49,7 @@ The check always covers **committed** state, because that's what merges. Uncommi
 
 1. Read every ADR whose status is `accepted`. Read ADRs with status `unknown` too, and treat them as enforced. Note in the report that their status couldn't be parsed, since silently skipping them could hide a violation.
 2. Skip `proposed`, `draft`, `rejected`, `deprecated`, and `superseded`. List them in the report as skipped so the user can see nothing was dropped silently.
-3. If the branch itself adds or changes an ADR (`adrs_changed_in_branch.tsv`), use the branch's version. A newly accepted ADR on the branch applies to the branch's own code. Also check each edit to an already-accepted ADR against ADR-000's rules for changing a decision. For example, before 1.0 a revision must add a dated **Revised** line saying what changed and why, and from 1.0 on only typo, link and status edits are allowed. An edit that doesn't follow ADR-000 is a Violation of ADR-000.
+3. If the branch itself adds or changes an ADR (`adrs_changed_in_branch.tsv`), use the branch's version. A newly accepted ADR on the branch applies to the branch's own code. Also check each edit to an already-accepted ADR against ADR-000's rules for changing a decision. ADRs are living documents: a revision is made in place and adds a dated **Revised** line saying what changed and why; new rules are appended; no rule is renumbered or deleted, and a rule no longer in force stays as `N. (Removed YYYY-MM-DD: why)`. Compare the Rules sections of `merge_base` and `target_ref` to check the numbering. A new ADR file must be for a new area that no ADR owns (ADR-000 rule 6), and product behaviour belongs in `docs/features/`, not in an ADR. An edit that doesn't follow ADR-000 is a Violation of ADR-000.
 4. For each enforced ADR, write down its **checkable rules** in one line each, e.g. "UI layer must not import from `data` packages" or "new persistence uses SQLDelight, not Room". Some ADRs are purely rationale with nothing checkable. Mark those "Not applicable: no checkable rule" rather than inventing a rule.
 
 ## Step 3: Check the code
@@ -69,7 +69,7 @@ The check always covers **committed** state, because that's what merges. Uncommi
 - A **Pass** for an applicable ADR must say briefly what you checked, e.g. "3 new ViewModels, all expose StateFlow; no UI→repository imports".
 - **Needs review** is for real ambiguity: the ADR's wording allows two readings, or checking it would require running the app.
 
-**Uncovered decisions:** also note significant architectural choices the branch makes that no ADR covers, such as a new third-party library, a new Gradle module, a new threading or concurrency approach, or a new persistence or network mechanism. List these as "Consider an ADR". They don't block the merge.
+**Uncovered decisions:** also note significant architectural choices the branch makes that no ADR covers, such as a new third-party library, a new Gradle module, a new threading or concurrency approach, or a new persistence or network mechanism. List these as "Consider recording", with where each belongs by ADR-000's "When to write what": nothing if the code explains it; the area's feature doc in `docs/features/` if it is product behaviour; a revision of the area's ADR if it changes or adds an architectural rule; a new ADR only for a new area no ADR owns. Most belong in the first three. They don't block the merge.
 
 ## Step 4: Report
 
@@ -100,7 +100,7 @@ Use this exact structure:
 ## Pre-existing issues in touched files (non-blocking)
 …
 
-## Consider an ADR (non-blocking)
+## Consider recording (non-blocking)
 …
 
 ## Skipped ADRs
@@ -122,6 +122,6 @@ If there are Violations introduced by the branch:
    In PR mode, the working tree isn't the PR's branch. If the current branch isn't the PR's branch, say so and ask before switching with `gh pr checkout <n>`. If the working tree has uncommitted changes, stop and let the user deal with them first rather than stashing them yourself. If the PR comes from a fork, say the fixes belong to its author and offer the proposed fixes as text instead of applying them.
 3. Apply only the chosen fixes. Then re-read the edited files from the working tree and re-check only the affected ADRs. Label that result "verified in working tree, not committed yet". Do not commit. Tell the user to commit and run `/adr-enforcer` again for the official verdict, since the check runs against committed state. In PR mode they also need to push before `/adr-enforcer --pr <n>` sees the fixes.
 
-Never propose editing an Accepted ADR to make a violation go away. If the user says the ADR itself is outdated, suggest changing the decision the way ADR-000 ("Changing a decision" and its rules) allows at the time. Before 1.0, that's a revision in place with a dated **Revised** line saying what changed and why. From 1.0 on, it's a new ADR that supersedes the old one, with the old one's status updated. Read ADR-000 rather than assuming which applies. Either way the change is explicit and recorded, which keeps the decision history honest, the point of having ADRs.
+Never propose editing an Accepted ADR to make a violation go away. If the user says the ADR itself is outdated, suggest changing the decision the way ADR-000 allows: a revision of that ADR in place, in the same PR, with a dated **Revised** line saying what changed and why, and its rules appended or marked removed, never renumbered. Read ADR-000 rather than assuming. The change is explicit and recorded, which keeps the decision history honest, the point of having ADRs.
 
 For **Needs review** items, ask the user how to interpret the ADR. If their answer reveals the ADR is ambiguous, suggest clarifying its wording in a follow-up.

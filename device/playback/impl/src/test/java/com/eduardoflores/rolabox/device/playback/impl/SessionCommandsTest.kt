@@ -24,8 +24,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /**
- * ADR-028, rule 8: only Rolabox's own controller may set the shuffle and repeat modes and send the play order. A second
- * controller connects to the same session as [PlaybackService]'s, and finds the commands missing.
+ * ADR-006, rule 40: only Rolabox's own controller may set the shuffle and repeat modes and send the play order. A
+ * second controller connects to the same session as [PlaybackService]'s, and finds the commands missing.
  */
 @RunWith(RobolectricTestRunner::class)
 @OptIn(UnstableApi::class)

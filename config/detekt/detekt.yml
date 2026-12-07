@@ -6,7 +6,7 @@ naming:
     # @Composable functions are PascalCase by convention.
     ignoreAnnotated: ['Composable']
     # Test names use underscores. detekt's defaults exclude src/test but not the per-flavor test
-    # source sets (ADR-008).
+    # source sets (ADR-003).
     excludes: ['**/test/**', '**/testOffline/**', '**/testCloud/**', '**/androidTest/**']
 
 complexity:
@@ -15,20 +15,20 @@ complexity:
     ignoreDefaultParameters: true
     ignoreAnnotated: ['Composable']
   TooManyFunctions:
-    # A screen's previews live in its file, one for each state (ADR-016 rule 10), so they don't count.
+    # A screen's previews live in its file, one for each state (ADR-004 rule 19), so they don't count.
     ignoreAnnotatedFunctions: ['Preview', 'PreviewLightDark']
 
 coroutines:
   GlobalCoroutineUsage:
-    # ADR-006 rule 7: work that must outlive a screen uses the injected @ApplicationScope.
+    # ADR-002 rule 16: work that must outlive a screen uses the injected @ApplicationScope.
     active: true
   InjectDispatcher:
     # Hilt @Provides functions are where dispatchers get injected from.
     ignoreAnnotated: ['Provides']
-    # Main isn't in the rule's default list, and ADR-005 rule 5 covers every dispatcher.
+    # Main isn't in the rule's default list, and ADR-001 rule 40 covers every dispatcher.
     dispatcherNames: ['IO', 'Default', 'Unconfined', 'Main']
   SuspendFunSwallowedCancellation:
-    # ADR-007 rule 5: CancellationException is never swallowed.
+    # ADR-002 rule 21: CancellationException is never swallowed.
     active: true
 
 style:
@@ -36,39 +36,39 @@ style:
     # Dagger/Hilt modules with @Binds are abstract classes by convention.
     ignoreAnnotated: ['Module']
   ForbiddenImport:
-    # ADR-015 rule 3: text sizes and weights come from the design system's text styles.
+    # ADR-004 rule 3: text sizes and weights come from the design system's text styles.
     active: true
     excludes: ['**/common/designsystem/**']
     forbiddenImports:
       - value: 'androidx.compose.ui.unit.sp'
-        reason: 'ADR-015 rule 3: text sizes are defined only in :common:designsystem. Use a RolaboxType.styles role.'
+        reason: 'ADR-004 rule 3: text sizes are defined only in :common:designsystem. Use a RolaboxType.styles role.'
       - value: 'androidx.compose.ui.unit.em'
-        reason: 'ADR-015 rule 3: letter spacing is defined only in :common:designsystem. Use a RolaboxType.styles role.'
+        reason: 'ADR-004 rule 3: letter spacing is defined only in :common:designsystem. Use a RolaboxType.styles role.'
       - value: 'androidx.compose.ui.text.font.FontWeight'
-        reason: 'ADR-015 rule 3: font weights are defined only in :common:designsystem. Use a RolaboxType.styles role.'
+        reason: 'ADR-004 rule 3: font weights are defined only in :common:designsystem. Use a RolaboxType.styles role.'
   ForbiddenMethodCall:
-    # ADR-015 rules 2 and 3: colors, fonts, text styles and shapes are defined only in the design system.
-    # ADR-017 rule 2: no Density is built to override the font scale.
-    # ADR-024 rule 11: no Room database is built with a destructive fallback.
+    # ADR-004 rules 2 and 3: colors, fonts, text styles and shapes are defined only in the design system.
+    # ADR-004 rule 21: no Density is built to override the font scale.
+    # ADR-006 rule 22: no Room database is built with a destructive fallback.
     active: true
     excludes: ['**/common/designsystem/**']
     methods:
       - value: 'androidx.compose.ui.graphics.Color'
-        reason: 'ADR-015 rule 2: colors are defined only in :common:designsystem. Read a role from the theme.'
+        reason: 'ADR-004 rule 2: colors are defined only in :common:designsystem. Read a role from the theme.'
       - value: 'androidx.compose.ui.text.font.FontFamily'
-        reason: 'ADR-015 rule 2: fonts are defined only in :common:designsystem.'
+        reason: 'ADR-004 rule 2: fonts are defined only in :common:designsystem.'
       - value: 'androidx.compose.ui.text.font.Font'
-        reason: 'ADR-015 rule 2: fonts are defined only in :common:designsystem.'
+        reason: 'ADR-004 rule 2: fonts are defined only in :common:designsystem.'
       - value: 'androidx.compose.ui.text.TextStyle.<init>'
-        reason: 'ADR-015 rule 3: text styles are defined only in :common:designsystem. Use a RolaboxType.styles role.'
+        reason: 'ADR-004 rule 3: text styles are defined only in :common:designsystem. Use a RolaboxType.styles role.'
       - value: 'androidx.compose.foundation.shape.RoundedCornerShape'
-        reason: 'ADR-015 rule 3: shapes are defined only in :common:designsystem. Use MaterialTheme.shapes.'
+        reason: 'ADR-004 rule 3: shapes are defined only in :common:designsystem. Use MaterialTheme.shapes.'
       - value: 'androidx.compose.foundation.shape.CutCornerShape'
-        reason: 'ADR-015 rule 3: shapes are defined only in :common:designsystem. Use MaterialTheme.shapes.'
+        reason: 'ADR-004 rule 3: shapes are defined only in :common:designsystem. Use MaterialTheme.shapes.'
       - value: 'androidx.compose.ui.unit.Density'
-        reason: 'ADR-017 rule 2: text follows the system font scale. Do not build a Density to override or cap it.'
+        reason: 'ADR-004 rule 21: text follows the system font scale. Do not build a Density to override or cap it.'
       - value: 'androidx.room.RoomDatabase.Builder.fallbackToDestructiveMigration'
-        reason: 'ADR-024 rule 11: a migration drops only cache tables. Write a Migration instead.'
+        reason: 'ADR-006 rule 22: a migration drops only cache tables. Write a Migration instead.'
   MagicNumber:
     # Color literals and dimensions in the design system are the definitions themselves.
     ignorePropertyDeclaration: true
@@ -82,25 +82,25 @@ style:
 # Rolabox's own rules (build-logic/detekt-rules).
 rolabox:
   UseCaseOrRepositoryClassInApi:
-    # ADR-021 rule 1: in an :api, a use case or a repository is an interface. The rule runs on :api
+    # ADR-001 rule 42: in an :api, a use case or a repository is an interface. The rule runs on :api
     # modules only, which this is what says so.
     active: true
     includes: ['**/api/src/**']
   ViewModelImplInComposable:
-    # ADR-021 rule 2: composables take the abstract ViewModel. Only an entry names a …ViewModelImpl.
+    # ADR-001 rule 43: composables take the abstract ViewModel. Only an entry names a …ViewModelImpl.
     active: true
   DefaultPrefixedClass:
-    # ADR-050 rule 1: no class or object Rolabox declares is named Default…. The only implementation of an
+    # ADR-001 rule 69: no class or object Rolabox declares is named Default…. The only implementation of an
     # interface is <Interface>Impl, unless its name says which backend or role it is.
     active: true
   TouchInputInDeviceScreen:
-    # ADR-018 rule 3: a device screen is operated by the wheel only. A file is a device screen when it
+    # ADR-005 rule 3: a device screen is operated by the wheel only. A file is a device screen when it
     # imports the device host or a device component, so a full screen such as the account is not checked.
     # The host and the design system implement the wheel's input, and are left out.
     active: true
     excludes: ['**/device/host/**', '**/common/designsystem/**']
   TouchComponentInDeviceScreen:
-    # ADR-018 rule 11: a screen that needs touch or the keyboard is a full screen, and no screen mixes
+    # ADR-005 rule 11: a screen that needs touch or the keyboard is a full screen, and no screen mixes
     # the two. The rule reports a component that is operated by touch or by the keyboard in a device
     # screen file. A new touch component of the design system is added to `components` (the rule's own
     # default is the same list).
@@ -131,18 +131,18 @@ rolabox:
       - 'RadioButton'
       - 'Slider'
   KeyboardInDeviceScreen:
-    # ADR-032 rule 2: only the device host shows the keyboard, gives focus and reads the keyboard's inset,
+    # ADR-005 rule 26: only the device host shows the keyboard, gives focus and reads the keyboard's inset,
     # and a device screen types only through the host's field, not the design system's DeviceTextField.
     # The host and the design system implement them, and are left out.
     active: true
     excludes: ['**/device/host/**', '**/common/designsystem/**']
   SystemBackInDevice:
-    # ADR-018 rule 9: the system's back leaves the app from every device screen. The rule reports a back
+    # ADR-005 rule 9: the system's back leaves the app from every device screen. The rule reports a back
     # handler, or a NavDisplay that isn't built from its sceneState, in the device host and in a device
     # screen file (one that imports the host or a device component). A full screen is not checked.
     active: true
   DeviceComponentOutsideDesignSystem:
-    # ADR-018 rule 12: the device's parts and the wheel's events are declared in the design system only.
+    # ADR-005 rule 12: the device's parts and the wheel's events are declared in the design system only.
     # A new device component or event type is added to `names` (the rule's own default is the same list).
     active: true
     excludes: ['**/common/designsystem/**']
@@ -165,34 +165,34 @@ rolabox:
       - 'DeviceLetterOverlay'
       - 'DeviceTextField'
   DeviceDisplayOutsideHost:
-    # ADR-019 rule 9: only the device host draws the display and its header. The design system declares
+    # ADR-005 rule 24: only the device host draws the display and its header. The design system declares
     # and previews the two, and is left out with the host.
     active: true
     excludes: ['**/device/host/**', '**/common/designsystem/**']
   AppCheckAutoRefresh:
-    # ADR-048 rule 1: App Check's token is fetched only when Firestore or Auth asks for one.
+    # ADR-003 rule 44: App Check's token is fetched only when Firestore or Auth asks for one.
     active: true
   MediaStoreOutsideLibrary:
-    # ADR-024 rule 2: only the library's local side finds the music on the phone, and ADR-026 rule 3: loads thumbnails.
+    # ADR-006 rule 13: only the library's local side finds the music on the phone, and ADR-006 rule 26: loads thumbnails.
     active: true
     excludes: ['**/device/library/local/impl/**']
   FeedParserOutsidePodcastsNetwork:
-    # ADR-031 rule 13: only the podcasts' network side parses feeds.
+    # ADR-007 rule 13: only the podcasts' network side parses feeds.
     active: true
     excludes: ['**/device/podcasts/network/impl/**']
   CleartextUrlOutsidePodcasts:
-    # ADR-034 rule 3: only the podcasts area and tests write http:// URLs.
+    # ADR-007 rule 18: only the podcasts area and tests write http:// URLs.
     active: true
     excludes: ['**/device/podcasts/**', '**/test/**', '**/testOffline/**', '**/testCloud/**', '**/androidTest/**']
   PreviewOutsideItsFile:
-    # ADR-016 rule 10: a preview is in the file that creates the screen or component it shows, and no
+    # ADR-004 rule 19: a preview is in the file that creates the screen or component it shows, and no
     # file holds previews alone.
     active: true
   FixedHeightAroundText:
-    # ADR-017 rule 3: a container of text grows with it.
+    # ADR-004 rule 22: a container of text grows with it.
     active: true
     # Compose's text composables, then the components of the design system, the sign-in step of
-    # :auth:ui:impl and the device host that show text. A new one is added here (ADR-017 rule 9).
+    # :auth:ui:impl and the device host that show text. A new one is added here (ADR-004 rule 28).
     textComposables:
       - 'Text'
       - 'BasicText'

@@ -6,7 +6,7 @@ import com.eduardoflores.rolabox.common.designsystem.screenshot.previewCases
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 
-/** Screenshots of every `@Preview` in this module (ADR-016). */
+/** Screenshots of every `@Preview` in this module. */
 @RunWith(Parameterized::class)
 class PreviewSnapshotTest(case: PreviewCase) : PreviewSnapshot(case) {
     companion object {

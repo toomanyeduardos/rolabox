@@ -59,11 +59,11 @@ private val QueueIconsGap = 8.dp
 private const val TITLE_MAX_LINES = 2
 
 /**
- * Connects Now Playing to its ViewModel, which the entry creates (ADR-021). Turn and center go to the
- * ViewModel, and MENU too while scrubbing, so it leaves scrub and the host doesn't go back a screen
- * (ADR-018, rule 16). While scrubbing it is also told of the playback buttons, which leave scrub and then do
+ * Connects Now Playing to its ViewModel, which the entry creates. Turn and center go to the
+ * ViewModel, and MENU too while scrubbing, so it leaves scrub and the host doesn't go back a screen.
+ * While scrubbing it is also told of the playback buttons, which leave scrub and then do
  * what they do. The ViewModel is also told when the app goes to the background, with the system's
- * back or with Home, which ends scrub: the screen takes no back of its own (ADR-018, rule 9).
+ * back or with Home, which ends scrub: the screen takes no back of its own.
  */
 @Composable
 internal fun NowPlayingRoute(viewModel: NowPlayingViewModel) {
@@ -83,7 +83,7 @@ internal fun NowPlayingRoute(viewModel: NowPlayingViewModel) {
     NowPlayingScreen(state)
 }
 
-/** The stateless screen that previews and screenshot tests call (ADR-021, rule 4). */
+/** The stateless screen that previews and screenshot tests call. */
 @Composable
 internal fun NowPlayingScreen(state: NowPlayingUiState) {
     when (state) {
@@ -127,7 +127,7 @@ private fun SkipReason.text(): String = stringResource(
 
 /**
  * The song on the display, top to bottom: its place in the queue, its cover art, its title, artist and
- * album, and the bar with the time. It can't scroll, since the wheel is its volume (ADR-018), so at large
+ * album, and the bar with the time. It can't scroll, since the wheel is its volume, so at large
  * font scales the text keeps its space and the cover art shrinks to what is left, down to a minimum.
  * The long lines of the song end in an ellipsis, so they never push the bar off the display.
  */
@@ -144,9 +144,9 @@ private fun NowPlayingContent(state: NowPlayingUiState.Playing) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            // The icons follow the place in the queue, since both describe the queue (ADR-028). At large font scales
+            // The icons follow the place in the queue, since both describe the queue. At large font scales
             // the place gives way first, so the icons and the mode always fit. An episode is a queue of its own, with
-            // neither (ADR-031, frame 27).
+            // neither.
             Row(
                 Modifier.weight(1f, fill = false),
                 horizontalArrangement = Arrangement.spacedBy(QueueIconsGap),
@@ -272,7 +272,7 @@ private fun SongNames(state: NowPlayingUiState.Playing, modifier: Modifier = Mod
     }
 }
 
-/** The icons of how the queue plays: Shuffle while it is shuffled, and Repeat or Repeat One (ADR-028). */
+/** The icons of how the queue plays: Shuffle while it is shuffled, and Repeat or Repeat One. */
 private val NowPlayingUiState.Playing.queueIcons: List<DeviceQueueIcon>
     get() = listOfNotNull(
         DeviceQueueIcon.Shuffle.takeIf { shuffled },
@@ -339,7 +339,7 @@ private fun NowPlayingLongTitlePreview() {
     }
 }
 
-// The song's cover in the placeholder's place, shrinking the same way at 1.5x (ADR-026).
+// The song's cover in the placeholder's place, shrinking the same way at 1.5x.
 @PreviewLightDark
 @Composable
 private fun NowPlayingArtworkPreview() {
@@ -424,7 +424,7 @@ private fun NowPlayingNothingLeftToPlayPreview() {
     }
 }
 
-// Shuffle and Repeat All, as frame 22 of the designs shows them (ADR-028).
+// Shuffle and Repeat All, as frame 22 of the designs shows them.
 @PreviewLightDark
 @Composable
 private fun NowPlayingShuffleRepeatAllPreview() {
@@ -460,7 +460,7 @@ private fun NowPlayingQueueIconsWithVolumePreview() {
 }
 
 // An episode, as frame 27 shows it: its title, its show and its owner, and no place in a queue or icons of one, even
-// with Shuffle and Repeat on (ADR-031). At 1.5x the artwork is smaller, above the text, and the title wraps.
+// with Shuffle and Repeat on. At 1.5x the artwork is smaller, above the text, and the title wraps.
 @PreviewLightDark
 @Composable
 private fun NowPlayingEpisodePreview() {

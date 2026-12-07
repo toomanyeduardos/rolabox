@@ -72,7 +72,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * How often the position is read from the player while it moves, which is how often its observers see it move.
- * Media3 doesn't push its position (ADR-023).
+ * Media3 doesn't push its position.
  */
 internal val Tick: Duration = 250.milliseconds
 
@@ -80,9 +80,9 @@ internal val Tick: Duration = 250.milliseconds
 internal const val SEEK_SPEED = 10
 
 /**
- * How far into an item ⏮ stops going to the previous one and starts the loaded one again (ADR-018, rule 17). At
+ * How far into an item ⏮ stops going to the previous one and starts the loaded one again. At
  * this position or before it, ⏮ goes to the previous item. It is the player's `maxSeekToPreviousPosition`, so
- * the media buttons share it (ADR-023, rule 7).
+ * the media buttons share it.
  */
 internal val RestartThreshold: Duration = 3.seconds
 
@@ -101,27 +101,27 @@ private val SILENT_EVENTS = intArrayOf(
 )
 
 /**
- * [PlaybackState] and [PlaybackController] on Media3 (ADR-023). Every action is a command on the player that
+ * [PlaybackState] and [PlaybackController] on Media3. Every action is a command on the player that
  * [connection] gives, a `MediaController` of [PlaybackService]'s session, and the state is built from its events.
  * The volume is the exception: [phoneVolume] changes it, and the session reports it like any other change.
  *
  * It keeps what Media3 doesn't: the [PlaybackItem]s of the queue, the count of starts, the hold of ⏮ or ⏭, and the
  * items that couldn't be played. While an item plays or is being sought, the position is read every [Tick]. When the
  * queue ends, the items are cleared, so nothing is loaded. It runs in the application scope, since playback outlives
- * the screens (ADR-006, rule 6), and calls the player on its thread, where every field below is read and written.
+ * the screens, and calls the player on its thread, where every field below is read and written.
  * Nothing blocks.
  *
  * It also stores where it is in [local], and restores that when the app was killed: loaded and paused from [restore],
- * and for a media button or the system's controls from [resumption], which plays it (ADR-023).
+ * and for a media button or the system's controls from [resumption], which plays it.
  *
- * Shuffle and Repeat are the user's settings, which it reads from [userData] and applies at once (ADR-028). The repeat
+ * Shuffle and Repeat are the user's settings, which it reads from [userData] and applies at once. The repeat
  * mode is the player's, and so is the shuffle order, which [playQueue] makes and the player is given: the playlist
  * stays in the list's order.
  *
- * An episode is queued alone, from [podcasts] (ADR-031): it starts where it was left when asked to resume, ⏮ and ⏭
+ * An episode is queued alone, from [podcasts]: it starts where it was left when asked to resume, ⏮ and ⏭
  * skip by seconds, it is never shuffled or repeated, and its position is stored in the podcasts with the resume point.
  * Playing one adds its download to [downloads] first, unless it is done or under way, and the player reads it through
- * the cache that the download writes, by the episode's own key (ADR-031, Downloads).
+ * the cache that the download writes, by the episode's own key.
  */
 // One function for each action of the controller, and the few that every action shares. One parameter for each of
 // what it plays with: the library, the player, the volume, the stored point, the scope, the clock, the artwork, the
@@ -146,13 +146,13 @@ internal class MediaPlayback @Inject constructor(
     SessionResumption {
     private val state = MutableStateFlow(Snapshot())
 
-    /** An episode that ran out of bytes, waiting for the network (ADR-031, rule 15). */
+    /** An episode that ran out of bytes, waiting for the network. */
     private val wait = NetworkWait(downloads.waitsFor, scope) { action -> onPlayer(action) }
 
     /** The items the player was given, in its order, which is the list's. Empty when nothing is loaded. */
     private var items: List<PlaybackItem> = emptyList()
 
-    /** The order [items] play in, and the rounds of Repeat All (ADR-028). */
+    /** The order [items] play in, and the rounds of Repeat All. */
     private val playQueue = PlayQueue(orders)
 
     /** [items] in the order they play, made again only when the items or their order change. */
@@ -162,7 +162,7 @@ internal class MediaPlayback @Inject constructor(
     /** The order the player was last given, so the same one isn't sent again. */
     private var playerOrder: List<Int>? = null
 
-    /** The Shuffle and Repeat settings, `null` until they are read (ADR-028, rule 1). */
+    /** The Shuffle and Repeat settings, `null` until they are read. */
     private val settings = MutableStateFlow<Settings?>(null)
 
     /** Where the player was told each item's audio is. */
@@ -192,7 +192,7 @@ internal class MediaPlayback @Inject constructor(
         override fun onPlayerError(error: PlaybackException) = onItemFailed(error)
 
         override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
-            // A new list counts its own start in play(). Repeat One starting the item again is a start too (ADR-028).
+            // A new list counts its own start in play(). Repeat One starting the item again is a start too.
             if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO ||
                 reason == Player.MEDIA_ITEM_TRANSITION_REASON_SEEK ||
                 reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT
@@ -203,8 +203,7 @@ internal class MediaPlayback @Inject constructor(
         }
 
         override fun onPlaybackStateChanged(playbackState: Int) {
-            // ⏮'s direction lasts until an item plays: one with no audio is ready too, and is skipped on backward
-            // (ADR-023).
+            // ⏮'s direction lasts until an item plays: one with no audio is ready too, and is skipped on backward.
             if (playbackState == Player.STATE_READY && listenedTo?.hasNoAudio() != true) goingBack = false
             if (playbackState == Player.STATE_READY) wait.end()
             // An item with no audio can end without ever being ready, at once: it didn't play, it failed.
@@ -229,9 +228,9 @@ internal class MediaPlayback @Inject constructor(
         }
     }
 
-    /** The current item failed: it is reported unless it is the phone's state, and skipped (ADR-023). */
+    /** The current item failed: it is reported unless it is the phone's state, and skipped. */
     private fun onItemFailed(error: PlaybackException) {
-        // An episode out of bytes with no network it may use isn't broken: it waits (ADR-031, rule 15).
+        // An episode out of bytes with no network it may use isn't broken: it waits.
         if (wait.onError(error, isEpisodeLoaded)) return
         val unplayable = error.toUnplayable()
         reportUnplayable(nonFatalReport, unplayable, error)
@@ -262,7 +261,7 @@ internal class MediaPlayback @Inject constructor(
             }
         }
         // A cover that arrives for the item playing, downloaded for its album, reaches the notification and the lock
-        // screen (ADR-027), and so does an episode's artwork (ADR-031): its first value is the one the session loads
+        // screen, and so does an episode's artwork: its first value is the one the session loads
         // anyway.
         scope.launch {
             state.map { it.currentItem }.distinctUntilChanged { old, new -> old?.id == new?.id }.collectLatest { item ->
@@ -284,7 +283,7 @@ internal class MediaPlayback @Inject constructor(
                 }
             }
         }
-        // A point that can't be written loses nothing but where to carry on from, so nothing is told (ADR-007, rule 7).
+        // A point that can't be written loses nothing but where to carry on from, so nothing is told.
         scope.launch {
             for (first in toStore) {
                 val writes = generateSequence(first) { toStore.tryReceive().getOrNull() }.toList()
@@ -295,7 +294,7 @@ internal class MediaPlayback @Inject constructor(
                 }
             }
         }
-        // Each change applies at once to what is loaded, and a value that arrives by sync as one set here (ADR-028). A
+        // Each change applies at once to what is loaded, and a value that arrives by sync as one set here. A
         // setting that can't be read is its default.
         scope.launch {
             userData.observeUserData()
@@ -331,8 +330,8 @@ internal class MediaPlayback @Inject constructor(
     override val download: Flow<ItemDownload?> =
         combine(currentItem, downloads.downloads) { item, all -> item?.let { all[it.id] } }.distinctUntilChanged()
 
-    // The queue holds only the songs that can be played: a protected one selected plays from the nearest that can be
-    // (ADR-023). An episode resumes from the podcasts' position, which a song doesn't keep (ADR-031).
+    // The queue holds only the songs that can be played: a protected one selected plays from the nearest that can be.
+    // An episode resumes from the podcasts' position, which a song doesn't keep.
     override suspend fun play(
         source: PlaybackSource,
         from: PlaybackItemId,
@@ -347,7 +346,7 @@ internal class MediaPlayback @Inject constructor(
             loadNothingPlayable(all).bind()
         } else {
             val startAt = if (resume) podcasts.storedPositionOf(first.item.id).bind() else Duration.ZERO
-            // An episode plays from its download, which playing it adds (ADR-031, rule 8).
+            // An episode plays from its download, which playing it adds.
             (first.item.id as? PlaybackItemId.Episode)?.let {
                 downloads.download(it.id, first.uri, first.sizeBytes).bind()
             }
@@ -355,8 +354,7 @@ internal class MediaPlayback @Inject constructor(
         }
     }
 
-    // Shuffle Songs: shuffled by songs whatever the setting says, from a random item, of those that can be played
-    // (ADR-028, rule 5).
+    // Shuffle Songs: shuffled by songs whatever the setting says, from a random item, of those that can be played.
     override suspend fun shuffle(source: PlaybackSource): Either<PlaybackError, Unit> = either {
         val all = queueOf(source, library, podcasts).bind()
         ensure(all.isNotEmpty()) { PlaybackError.NothingToPlay(source) }
@@ -369,8 +367,8 @@ internal class MediaPlayback @Inject constructor(
     }
 
     /**
-     * A list none of whose songs can be played, since all are protected: nothing is loaded, and the state says why
-     * (ADR-023, ADR-018 rule 8), with the last of them and their count.
+     * A list none of whose songs can be played, since all are protected: nothing is loaded, and the state says why,
+     * with the last of them and their count.
      */
     private suspend fun loadNothingPlayable(all: List<QueuedItem>): Either<PlaybackError, Unit> = onPlayer { player ->
         unload(player)
@@ -381,7 +379,7 @@ internal class MediaPlayback @Inject constructor(
 
     /**
      * Loads [list] in place of what was loaded, in an order shuffled [by] a value or in its own, and plays [index] from
-     * [startAt]. An episode is never shuffled or repeated (ADR-031, rule 11).
+     * [startAt]. An episode is never shuffled or repeated.
      */
     private suspend fun start(
         source: PlaybackSource,
@@ -391,7 +389,7 @@ internal class MediaPlayback @Inject constructor(
         startAt: Duration = Duration.ZERO,
     ): Either<PlaybackError, Unit> = onPlayer { player ->
         load(source, list, by.takeUnless { source.isEpisode }, index)
-        // The whole queue, so the next item is prepared before the current one ends (ADR-023).
+        // The whole queue, so the next item is prepared before the current one ends.
         player.setMediaItems(list.map { it.toMediaItem() }, index, startAt.inWholeMilliseconds)
         settings.value?.let { applyRepeat(it, player) }
         applyOrder(player)
@@ -470,8 +468,8 @@ internal class MediaPlayback @Inject constructor(
 
     /**
      * Loads what was stored, in the stored order when there is one. The settings are read as they are now, so a queue
-     * stored shuffled comes back in the list's order when Shuffle is off, as if it had been turned off while it played
-     * (ADR-028, "What is restored").
+     * stored shuffled comes back in the list's order when Shuffle is off, as if it had been turned off while it
+     * played.
      */
     private fun load(stored: StoredQueue, settings: Settings) {
         loadItems(stored.source, stored.queue)
@@ -504,12 +502,12 @@ internal class MediaPlayback @Inject constructor(
         playerOrder = null
     }
 
-    /** The settings once they are read: what is played is in the order they say (ADR-028, rule 1). */
+    /** The settings once they are read: what is played is in the order they say. */
     private suspend fun currentSettings(): Settings = settings.filterNotNull().first()
 
     /**
-     * Applies the settings to the player and to what is loaded, at once and without interrupting the loaded item
-     * (ADR-028, rule 4). A change of Shuffle gives a new order from the loaded item, or the list's order again, except
+     * Applies the settings to the player and to what is loaded, at once and without interrupting the loaded item.
+     * A change of Shuffle gives a new order from the loaded item, or the list's order again, except
      * to a queue of Shuffle Songs. A queue already in the order the setting says is left as it is.
      */
     private fun follow(settings: Settings, player: Player) {
@@ -526,22 +524,22 @@ internal class MediaPlayback @Inject constructor(
     }
 
     /**
-     * Gives the player the repeat mode of the setting, or none while an episode is loaded, which is never repeated
-     * (ADR-031, rule 11). [PlaybackState.repeatMode] stays the setting's.
+     * Gives the player the repeat mode of the setting, or none while an episode is loaded, which is never repeated.
+     * [PlaybackState.repeatMode] stays the setting's.
      */
     private fun applyRepeat(settings: Settings, player: Player) {
         val mode = if (isEpisodeLoaded) Player.REPEAT_MODE_OFF else settings.repeat.media3
         if (player.repeatMode != mode) player.repeatMode = mode
     }
 
-    /** Whether the queue is an episode, which plays alone (ADR-031). */
+    /** Whether the queue is an episode, which plays alone. */
     private val isEpisodeLoaded: Boolean get() = items.isNotEmpty() && source.isEpisode
 
     /** The repeat mode the queue follows: the setting's, and none for an episode. */
     private val queueRepeat: RepeatMode get() = if (isEpisodeLoaded) RepeatMode.Off else state.value.repeatMode
 
     /**
-     * Gives the player the shuffle mode and the order for the item it is on (ADR-028, rule 6), and starts the next
+     * Gives the player the shuffle mode and the order for the item it is on, and starts the next
      * round when the queue just wrapped to it.
      */
     private fun applyOrder(player: Player) {
@@ -554,7 +552,7 @@ internal class MediaPlayback @Inject constructor(
         playerOrder = order
     }
 
-    // The index is where the item is in the play order (ADR-028), which is the list's when it isn't shuffled.
+    // The index is where the item is in the play order, which is the list's when it isn't shuffled.
     private fun store(player: Player) {
         val list = source ?: return
         val index = player.currentMediaItemIndex
@@ -562,7 +560,7 @@ internal class MediaPlayback @Inject constructor(
         if (item != null && player.mediaItemCount == items.size) {
             val position = player.currentPosition.coerceAtLeast(0).milliseconds
             val point = ResumePoint(list, item.id, playQueue.positionOf(index), position)
-            // An episode's position is the podcasts', stored with the point (ADR-031, rule 7).
+            // An episode's position is the podcasts', stored with the point.
             val episode = (item.id as? PlaybackItemId.Episode)?.let {
                 EpisodeProgress(it.id, position, player.length())
             }
@@ -570,7 +568,7 @@ internal class MediaPlayback @Inject constructor(
         }
     }
 
-    /** The episode playing played to its end, which the podcasts mark played (ADR-031, rule 6). */
+    /** The episode playing played to its end, which the podcasts mark played. */
     private fun storeEnded(player: Player) {
         val episode = items.getOrNull(player.currentMediaItemIndex)?.id as? PlaybackItemId.Episode ?: return
         toStore.trySend(Write.Ended(episode.id, player.length()))
@@ -583,7 +581,7 @@ internal class MediaPlayback @Inject constructor(
         toStore.trySend(Write.Order(order))
     }
 
-    // A paused episode never goes on by itself, so pausing ends a wait for the network (ADR-031, rule 15).
+    // A paused episode never goes on by itself, so pausing ends a wait for the network.
     override suspend fun pause() = onLoaded { player ->
         hold?.let { it.wasPlaying = false } ?: player.pause()
         wait.end()
@@ -621,12 +619,12 @@ internal class MediaPlayback @Inject constructor(
 
     override suspend fun next() = onLoaded { player ->
         goingBack = false
-        // Does nothing on the last item. An episode skips forward, to its end at most, which ends it (ADR-031).
+        // Does nothing on the last item. An episode skips forward, to its end at most, which ends it.
         if (isEpisodeLoaded) player.seekForward() else player.seekToNext()
     }
 
     override suspend fun previous() = onLoaded { player ->
-        // An episode skips back, to 0:00 at most, and starts nothing again (ADR-031, rule 11).
+        // An episode skips back, to 0:00 at most, and starts nothing again.
         if (isEpisodeLoaded) {
             player.seekBack()
             return@onLoaded
@@ -691,7 +689,7 @@ internal class MediaPlayback @Inject constructor(
 
     /**
      * The current item couldn't be played: says so, moves past it as playing or as paused as it was, and it leaves the
-     * queue (ADR-023). When nothing is left to move to, the queue stops, and says that before nothing is loaded, so Now
+     * queue. When nothing is left to move to, the queue stops, and says that before nothing is loaded, so Now
      * Playing isn't popped for it.
      */
     private fun skip(player: Player, error: PlaybackError.Unplayable) {
@@ -711,7 +709,7 @@ internal class MediaPlayback @Inject constructor(
             // Past the first item backward, a skip goes forward from there.
             goingBack = goingBack && playQueue.positionOf(next) < playQueue.positionOf(index)
             player.seekTo(next, 0)
-            // A skip past the end of a shuffled round under Repeat All started the next round (ADR-028).
+            // A skip past the end of a shuffled round under Repeat All started the next round.
             val startedRound = playQueue.order !== round
             leaveQueue(index, player)
             if (startedRound || playQueue.shuffledBy != null) storeOrder()
@@ -723,8 +721,8 @@ internal class MediaPlayback @Inject constructor(
 
     /**
      * The item at [index], which failed and isn't the current one any more, leaves the queue and the player's
-     * playlist, so the count and ⏮ and ⏭ see only items that play (ADR-023). Its place in a shuffled order goes with
-     * it, and the items after it keep theirs (ADR-028).
+     * playlist, so the count and ⏮ and ⏭ see only items that play. Its place in a shuffled order goes with
+     * it, and the items after it keep theirs.
      */
     private fun leaveQueue(index: Int, player: Player) {
         items = items.filterIndexed { itemIndex, _ -> itemIndex != index }
@@ -736,7 +734,7 @@ internal class MediaPlayback @Inject constructor(
     /**
      * Whether the current item has no audio the phone can play. Media3 drops a track it can't read, such as an iTunes
      * Store purchase's FairPlay one, and plays the item anyway, with no error: ready, the time moves with no end and
-     * nothing is heard. That item is as unplayable as one that fails (ADR-023). Media3 doesn't say why, so it is
+     * nothing is heard. That item is as unplayable as one that fails. Media3 doesn't say why, so it is
      * `Unsupported`. Asked only once the item is ready or ended, when its tracks are known.
      */
     private fun Player.isReadyWithNoAudio(events: Player.Events): Boolean =
@@ -766,7 +764,7 @@ internal class MediaPlayback @Inject constructor(
 
     /**
      * Whether it plays, buffering included. Losing the focus for a while leaves `playWhenReady` on, so that it
-     * resumes when the focus returns, but it is paused until then (ADR-023).
+     * resumes when the focus returns, but it is paused until then.
      */
     private fun Player.playsOrIsAboutTo(): Boolean =
         playWhenReady && playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS
@@ -807,7 +805,7 @@ internal class MediaPlayback @Inject constructor(
 
     /**
      * Gives the item playing an artwork URI of a new version, so Media3 loads its artwork again, through the session's
-     * bitmap loader (ADR-027). Only the metadata changes, so the player goes on without a pause.
+     * bitmap loader. Only the metadata changes, so the player goes on without a pause.
      */
     private fun showNewArtwork(item: PlaybackItem, player: Player) {
         val index = player.currentMediaItemIndex
@@ -831,7 +829,7 @@ internal class MediaPlayback @Inject constructor(
         }
     }
 
-    /** The queue ended (ADR-018): nothing is loaded. */
+    /** The queue ended: nothing is loaded. */
     private fun unload(player: Player) {
         if (items.isEmpty()) return
         items = emptyList()
@@ -868,7 +866,7 @@ internal class MediaPlayback @Inject constructor(
         }
     }
 
-    /** The items in the order they play (ADR-028, rule 7), made again only when the items or the order change. */
+    /** The items in the order they play, made again only when the items or the order change. */
     private fun inPlayOrder(): List<PlaybackItem> {
         val from = orderedFrom
         if (from == null || from.first !== items || from.second !== playQueue.order) {
@@ -879,7 +877,7 @@ internal class MediaPlayback @Inject constructor(
     }
 }
 
-/** The settings playback follows (ADR-028). */
+/** The settings playback follows. */
 private data class Settings(val shuffle: Shuffle, val repeat: RepeatMode)
 
 private fun UserData?.toSettings() = Settings(
@@ -905,7 +903,7 @@ private val RepeatMode.media3: Int
         RepeatMode.All -> Player.REPEAT_MODE_ALL
     }
 
-/** Where an episode is, as the podcasts store it, with the length the player knows (ADR-031, rule 7). */
+/** Where an episode is, as the podcasts store it, with the length the player knows. */
 private data class EpisodeProgress(val episode: EpisodeId, val position: Duration, val length: Duration?)
 
 /**
@@ -972,8 +970,8 @@ private data class Snapshot(
 
 /**
  * An item of the queue, where its audio is, which the player needs and the `:api` doesn't show, and where it is in its
- * album, which the Albums order needs (ADR-028). A [isProtected] song is in the library's list, and never in a queue
- * (ADR-023). [sizeBytes] is an episode's size as its feed gives it, which its download is checked against.
+ * album, which the Albums order needs. A [isProtected] song is in the library's list, and never in a queue.
+ * [sizeBytes] is an episode's size as its feed gives it, which its download is checked against.
  */
 private class QueuedItem(
     val item: PlaybackItem,
@@ -983,12 +981,12 @@ private class QueuedItem(
     val isProtected: Boolean = false,
     val sizeBytes: Long? = null,
 ) {
-    // The custom cache key is unstable in Media3, and what reads an episode from its download (ADR-031).
+    // The custom cache key is unstable in Media3, and what reads an episode from its download.
     @OptIn(UnstableApi::class)
     fun toMediaItem(): MediaItem = MediaItem.Builder()
         .setMediaId(item.id.mediaId)
         .setUri(uri)
-        // An episode is read through the cache by its own key, not its URL (ADR-031, Downloads).
+        // An episode is read through the cache by its own key, not its URL.
         .setCustomCacheKey((item.id as? PlaybackItemId.Episode)?.let { episodeCacheKey(it.id) })
         // A controller in another process drops the URI, and the session puts it back from here.
         .setRequestMetadata(MediaItem.RequestMetadata.Builder().setMediaUri(Uri.parse(uri)).build())
@@ -1003,7 +1001,7 @@ private class QueuedItem(
         )
         .build()
 
-    /** A song's cover, or an episode's artwork, which the session loads through Rolabox's repositories (ADR-031). */
+    /** A song's cover, or an episode's artwork, which the session loads through Rolabox's repositories. */
     private fun artworkUri(): Uri? = when (val id = item.id) {
         is PlaybackItemId.Song -> item.artwork?.let { artworkUriOf(it, artworkVersion) }
         is PlaybackItemId.Episode -> episodeArtworkUriOf(id.id, artworkVersion)
@@ -1026,7 +1024,7 @@ private class StoredOrder(val by: ShuffledBy, val round: List<Int>)
  * The stored list as it is now, and where in it to carry on. A song that is gone leaves the next one at its index,
  * from 0:00. Nothing is left when that is past the end, or the list is gone, so nothing is stored any more. A
  * library that can't be read says nothing about the songs, so what is stored stays. A shuffled queue comes back in
- * its stored order, and an order that can't be used is dropped (ADR-028, "What is restored").
+ * its stored order, and an order that can't be used is dropped.
  */
 private suspend fun storedQueue(
     local: PlaybackLocalDataSource,
@@ -1042,7 +1040,7 @@ private suspend fun storedQueue(
             null
         },
         ifRight = { all ->
-            // A song found protected since it was stored is left out, as it is of any queue (ADR-023).
+            // A song found protected since it was stored is left out, as it is of any queue.
             val list = all.playable()
             val stored = list.resumedAt(point, order?.roundIn(list, point, orders))
             if (stored == null) local.clear()
@@ -1121,12 +1119,12 @@ private suspend fun LibraryRepository.queueOf(source: PlaybackSource): Either<Pl
 
 private val Song.place get() = AlbumPlace(albumId, discNumber, trackNumber)
 
-/** What of a list a queue holds: its songs that can be played (ADR-023). */
+/** What of a list a queue holds: its songs that can be played. */
 private fun List<QueuedItem>.playable(): List<QueuedItem> = filterNot { it.isProtected }
 
 /**
  * Where a queue of [list]'s songs that can be played starts, for a selected [at]: that song, or the next one after it
- * that can be played, or the one before it when none comes after (ADR-023). `null` when none can be played.
+ * that can be played, or the one before it when none comes after. `null` when none can be played.
  */
 private fun List<QueuedItem>.playableFrom(at: Int): QueuedItem? =
     drop(at).firstOrNull { !it.isProtected } ?: take(at).lastOrNull { !it.isProtected }
@@ -1135,7 +1133,7 @@ private const val MAX_VOLUME = 100
 
 /**
  * An episode alone, as a queue: its title, its show as the artist and the show's owner as the album, its length, and
- * its enclosure's URL (ADR-031, Episodes in playback). An episode with no length known plays with none until the
+ * its enclosure's URL. An episode with no length known plays with none until the
  * player knows it.
  */
 private suspend fun Podcasts.queueOf(episodeId: EpisodeId): Either<PlaybackError, List<QueuedItem>> = either {
@@ -1159,7 +1157,7 @@ private suspend fun Podcasts.queueOf(episodeId: EpisodeId): Either<PlaybackError
     )
 }
 
-/** The list of [source]: the library's songs, or an episode alone, from the podcasts (ADR-031). */
+/** The list of [source]: the library's songs, or an episode alone, from the podcasts. */
 private suspend fun queueOf(
     source: PlaybackSource,
     library: LibraryRepository,
@@ -1170,7 +1168,7 @@ private suspend fun queueOf(
 }
 
 /**
- * An episode carries on from the podcasts' position, so the two never disagree (ADR-031, Positions). One that can't be
+ * An episode carries on from the podcasts' position, so the two never disagree. One that can't be
  * read is the point's.
  */
 private suspend fun StoredQueue.withPositionOf(point: ResumePoint, podcasts: Podcasts): StoredQueue {

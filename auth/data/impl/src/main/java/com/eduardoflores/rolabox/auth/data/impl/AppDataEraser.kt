@@ -6,8 +6,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /**
- * Erases everything the app keeps on the phone, as Settings → Apps → Clear storage does, once the account is deleted
- * (ADR-037). It's an interface so that the use case's tests can check when it runs, without erasing anything.
+ * Erases everything the app keeps on the phone, as Settings → Apps → Clear storage does, once the account is deleted.
+ * It's an interface so that the use case's tests can check when it runs, without erasing anything.
  */
 internal fun interface AppDataEraser {
     /**

@@ -43,7 +43,7 @@ private val ShownRows = MusicMenuRow.entries.filter { it.built }
  * Music: its menu, or why there is none. Turning moves the highlight, which stops at the first and last
  * rows. Center on Artists, Albums, Songs or Genres reports [onArtistsClick], [onAlbumsClick],
  * [onSongsClick] or [onGenresClick]. Playlists isn't built, so it isn't shown.
- * The first time it opens, it asks for the audio permission (ADR-024). Center on the row that takes the
+ * The first time it opens, it asks for the audio permission. Center on the row that takes the
  * menu's place asks again, or opens system settings when Android won't.
  */
 @Composable
@@ -104,7 +104,7 @@ private fun MusicMenuRow.exit(
     MusicMenuRow.Playlists -> null
 }
 
-/** The stateless screen that previews and screenshot tests call (ADR-021, rule 4). */
+/** The stateless screen that previews and screenshot tests call. */
 @Composable
 internal fun MusicMenuScreen(state: MusicMenuUiState, highlightedIndex: Int) {
     when (state) {

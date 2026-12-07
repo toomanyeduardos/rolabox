@@ -37,7 +37,7 @@ class AppCheckAutoRefreshTest {
         )
 
         assertEquals(listOf(2, 3, 4), findings.map { it.entity.location.source.line })
-        assertTrue(findings.all { it.message.startsWith("ADR-048 rule 1:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-003 rule 44:") })
     }
 
     @Test

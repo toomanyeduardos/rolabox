@@ -21,7 +21,7 @@ dependencies {
 
     testImplementation(libs.junit)
 
-    // The keyboard shows and hides over a field, in an activity that is edge to edge (ADR-032).
+    // The keyboard shows and hides over a field, in an activity that is edge to edge.
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.activity.compose)

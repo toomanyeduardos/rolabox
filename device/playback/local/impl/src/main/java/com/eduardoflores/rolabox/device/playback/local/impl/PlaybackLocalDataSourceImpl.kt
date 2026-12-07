@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.first
  * The point as one value of [PreferencesStore], so a write is never half of one. The store can't remove a key, so an
  * empty value is no point. A value that can't be read, from an older format, is no point either: the worst that loses
  * is where the user was. The order is a value of its own, under its own key, and the same holds for it: the worst an
- * order that can't be read loses is the order, which is made again (ADR-028).
+ * order that can't be read loses is the order, which is made again.
  */
 internal class PlaybackLocalDataSourceImpl @Inject constructor(private val preferences: PreferencesStore) :
     PlaybackLocalDataSource {
@@ -106,7 +106,7 @@ private fun String.toSource(): PlaybackSource? {
     }
 }
 
-// Named by its kind, so an episode gets its own (ADR-023, rule 4).
+// Named by its kind, so an episode gets its own.
 private fun PlaybackItemId.encoded(): String = when (this) {
     is PlaybackItemId.Song -> "$SONG:${id.value}"
     is PlaybackItemId.Episode -> "$EPISODE:${id.value}"

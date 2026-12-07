@@ -33,12 +33,12 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 
-// The store run sets these (ScreenshotTests.kt in build-logic, ADR-039 rule 2).
+// The store run sets these (ScreenshotTests.kt in build-logic, ADR-008 rule 16).
 private const val RUN_PROPERTY = "rolabox.storeScreenshots"
 private const val OUT_PROPERTY = "rolabox.storeScreenshots.out"
 private const val ART_PROPERTY = "rolabox.storeScreenshots.art"
 
-// A Galaxy S24 in portrait: 1080 × 2340 at 480 dpi, as `adb shell wm size` and `wm density` report it (ADR-049).
+// A Galaxy S24 in portrait: 1080 × 2340 at 480 dpi, as `adb shell wm size` and `wm density` report it.
 private val STORE_DEVICE = DeviceConfig.PIXEL_6.copy(
     screenHeight = 2340,
     screenWidth = 1080,
@@ -48,15 +48,14 @@ private val STORE_DEVICE = DeviceConfig.PIXEL_6.copy(
 )
 
 // The S24's status bar and 3-button navigation bar, in px, as `adb shell dumpsys window windows` reports them for a
-// window in portrait (ADR-049). The harness gives them to the content and draws nothing in them.
+// window in portrait. The harness gives them to the content and draws nothing in them.
 private const val STATUS_BAR_PX = 103
 private const val NAVIGATION_BAR_PX = 144
 
-// Play's icon and feature graphic keep the Pixel 6's density unless their case asks for another, and no insets
-// (ADR-041, ADR-049 rule 2).
+// Play's icon and feature graphic keep the Pixel 6's density unless their case asks for another, and no insets.
 private val GRAPHIC_DEVICE = DeviceConfig.PIXEL_6
 
-/** Which images a case is for. Play's are made up; the README's may name real things (ADR-039 rules 4 to 6). */
+/** Which images a case is for. Play's are made up; the README's may name real things. */
 enum class StoreSet(internal val folder: String) {
     Play("play"),
     Readme("readme"),
@@ -69,12 +68,12 @@ enum class StoreSet(internal val folder: String) {
 class CoverPixels(val width: Int, val height: Int, val pixels: IntArray)
 
 /**
- * Base of a module's `StoreScreenshotTest` (ADR-039). Each test calls [shoot] once per screen. It renders the
+ * Base of a module's `StoreScreenshotTest`. Each test calls [shoot] once per screen. It renders the
  * screen as a Galaxy S24 at its full resolution, with the S24's status and navigation bar insets and nothing drawn in
- * them (ADR-049), in light and then in dark, and writes `build/store-screenshots/<set>/<name>_Light.png` and
+ * them, in light and then in dark, and writes `build/store-screenshots/<set>/<name>_Light.png` and
  * `_Dark.png`. Nothing is compared against a golden.
  *
- * Play's icon and feature graphic go through [shootGraphic], at their own sizes (ADR-041).
+ * Play's icon and feature graphic go through [shootGraphic], at their own sizes.
  *
  * Its tests run only under `./gradlew storeScreenshots`. Every other run filters them out, and a run that still
  * reaches one skips it.
@@ -120,12 +119,12 @@ open class StoreScreenshot {
     }
 
     /**
-     * Renders [content] as one of Play's listing graphics (ADR-041): exactly [width] × [height] pixels, in one theme
-     * ([night] or not), to `build/store-screenshots/play/<name>.png`, with no system bar insets (ADR-049).
+     * Renders [content] as one of Play's listing graphics: exactly [width] × [height] pixels, in one theme
+     * ([night] or not), to `build/store-screenshots/play/<name>.png`, with no system bar insets.
      * Screenshots use [shoot] instead.
      *
      * [dpi] is the screen density it renders at, the Pixel 6's unless given. A higher one draws everything larger
-     * and sharper in the same pixels, as a denser screen would, with the font scale left at 1.0 (ADR-017 rule 2).
+     * and sharper in the same pixels, as a denser screen would, with the font scale left at 1.0.
      *
      * [alpha] keeps the alpha channel. Only the icon wants it (a 32-bit PNG); Play takes the feature graphic and
      * the screenshots only as 24-bit PNGs, with no alpha.
@@ -160,7 +159,7 @@ open class StoreScreenshot {
 
 /**
  * Holds a screen, added as its child, and gives it the S24's status and navigation bar insets in place of the ones
- * layoutlib reports, which are zero (ADR-049). It draws nothing: what shows behind the bars is the screen's own.
+ * layoutlib reports, which are zero. It draws nothing: what shows behind the bars is the screen's own.
  */
 private class SystemBarsHost(context: Context) : FrameLayout(context) {
     private val insets = checkNotNull(
@@ -214,7 +213,7 @@ private fun BufferedImage.withoutAlpha(): BufferedImage {
 }
 
 /**
- * A made-up cover for the Play set (ADR-039 rule 4): a diagonal blend from [from] to [to], with a few soft circles of
+ * A made-up cover for the Play set: a diagonal blend from [from] to [to], with a few soft circles of
  * [accent] placed by [seed], so the same arguments always draw the same cover. Colors are ARGB, as `0xFF336699`.
  */
 fun colorMixCover(from: Long, to: Long, accent: Long, seed: Long, size: Int = COVER_SIZE): CoverPixels {
@@ -241,8 +240,8 @@ fun colorMixCover(from: Long, to: Long, accent: Long, seed: Long, size: Int = CO
 }
 
 /**
- * Real art for the README set, read from `.screenshots-local/[fileName]` and scaled to [size] square (ADR-039 rule
- * 5). The folder is never committed, so on a machine without the file the case is skipped, not failed.
+ * Real art for the README set, read from `.screenshots-local/[fileName]` and scaled to [size] square (ADR-008 rule
+ * 19). The folder is never committed, so on a machine without the file the case is skipped, not failed.
  */
 fun localArtwork(fileName: String, size: Int = COVER_SIZE): CoverPixels {
     val file = File(checkNotNull(System.getProperty(ART_PROPERTY)) { "No $ART_PROPERTY" }, fileName)

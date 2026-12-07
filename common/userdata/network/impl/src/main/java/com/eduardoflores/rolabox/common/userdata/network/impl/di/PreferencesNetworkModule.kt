@@ -8,8 +8,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Firestore comes from `:common:firestore` (ADR-033), injected lazily and only created when a sync calls the data
- * source (ADR-008 rule 8), so having this in a test graph, or in no-account mode, creates nothing.
+ * Firestore comes from `:common:firestore`, injected lazily and only created when a sync calls the data
+ * source, so having this in a test graph, or in no-account mode, creates nothing.
  */
 @Module
 @InstallIn(SingletonComponent::class)

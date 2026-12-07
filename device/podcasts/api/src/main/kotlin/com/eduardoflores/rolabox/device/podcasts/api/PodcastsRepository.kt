@@ -4,11 +4,10 @@ import arrow.core.Either
 import kotlinx.coroutines.flow.Flow
 
 /**
- * The podcasts in the library: owners, their shows and the shows' episodes, read from the podcasts' own database
- * (ADR-031, rule 4).
+ * The podcasts in the library: owners, their shows and the shows' episodes, read from the podcasts' own database.
  *
  * Owners and shows are sorted A to Z without a leading "The", ignoring case, and the owner with no name last. A
- * show's episodes are in its [Show.episodeOrder] (ADR-043). Any read can fail, and a `Left` ends the flow.
+ * show's episodes are in its [Show.episodeOrder] (ADR-007). Any read can fail, and a `Left` ends the flow.
  */
 @Suppress("TooManyFunctions") // One for each question the screens ask of the library, and each change they make.
 interface PodcastsRepository {
@@ -21,9 +20,9 @@ interface PodcastsRepository {
     fun observeShow(showId: ShowId): Flow<Either<PodcastError, Show>>
 
     /**
-     * The episodes the show lists, in its [Show.episodeOrder] (ADR-043): with Follow On, every episode its feed has
+     * The episodes the show lists, in its [Show.episodeOrder]: with Follow On, every episode its feed has
      * listed since it was followed or added, but those that left it. With Follow Off, only the episodes with a
-     * download, done or in progress, and an episode that left the feed only with one too (ADR-031, The database).
+     * download, done or in progress, and an episode that left the feed only with one too.
      * Emits [PodcastError.ShowNotFound] and ends when there is no such show.
      */
     fun observeEpisodesByShow(showId: ShowId): Flow<Either<PodcastError, List<Episode>>>
@@ -35,22 +34,22 @@ interface PodcastsRepository {
 
     /**
      * Turns the show's Follow On or Off. The switch is kept even when Off, as the record that wins over an older On.
-     * Turning it On reads the show's feed once there is a connection, so its new episodes are listed (ADR-031, Follow
-     * checks).
+     * Turning it On reads the show's feed once there is a connection, so its new episodes are
+     * listed.
      */
     suspend fun setFollowed(showId: ShowId, followed: Boolean): Either<PodcastError, Unit>
 
     /**
-     * Lists the show's episodes in [order] (ADR-043, The user's choice). An [order] that is the one the show's feed
+     * Lists the show's episodes in [order]. An [order] that is the one the show's feed
      * asks for clears the user's choice, so the show follows its feed again; any other is stored as the choice. Either
      * is kept with when it was made, to sync.
      */
     suspend fun setEpisodeOrder(showId: ShowId, order: EpisodeOrder): Either<PodcastError, Unit>
 
     /**
-     * Adds the show, with Follow Off, and that one of its episodes, as playing from search does (ADR-031). A show or
-     * an episode already in the library is kept as it is. [kind] is the feed's `itunes:type`, when the feed was read
-     * (ADR-043). Returns the id of the episode, to play it.
+     * Adds the show, with Follow Off, and that one of its episodes, as playing from search does. A show or
+     * an episode already in the library is kept as it is. [kind] is the feed's `itunes:type`, when the feed was read.
+     * Returns the id of the episode, to play it.
      */
     suspend fun addEpisode(
         show: DirectoryShow,
@@ -59,7 +58,7 @@ interface PodcastsRepository {
     ): Either<PodcastError, EpisodeId>
 
     /**
-     * Follows a show opened from search (ADR-031, Search): adds it, unless it is there, with the feed's owner and every
+     * Follows a show opened from search: adds it, unless it is there, with the feed's owner and every
      * episode of [feed] it hasn't, and turns its Follow On. What is already there is kept as it is. Returns its id.
      */
     suspend fun follow(feed: ShowFeed): Either<PodcastError, ShowId>
@@ -71,8 +70,8 @@ interface PodcastsRepository {
     suspend fun findEpisode(show: DirectoryShow, episode: DirectoryEpisode): Either<PodcastError, EpisodeId?>
 
     /**
-     * The show of [feed] as the library has it, with its episodes that are in the library, or `null` while it isn't
-     * (ADR-031, Search). It follows the library: following the show, or playing one of its episodes, emits again.
+     * The show of [feed] as the library has it, with its episodes that are in the library, or `null` while it isn't.
+     * It follows the library: following the show, or playing one of its episodes, emits again.
      */
     fun observeInLibrary(feed: ShowFeed): Flow<Either<PodcastError, ShowInLibrary?>>
 }

@@ -11,7 +11,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 
 /**
- * A release group of MusicBrainz's answer, with what the match reads of it (ADR-027, How a match is judged).
+ * A release group of MusicBrainz's answer, with what the match reads of it.
  * [firstReleaseDate] is as MusicBrainz writes it, `YYYY`, `YYYY-MM` or `YYYY-MM-DD`, so it sorts as text.
  */
 internal data class ReleaseGroup(

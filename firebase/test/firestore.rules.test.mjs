@@ -19,8 +19,8 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 
-// ADR-010: users/{uid} is owner-only, writes are validated, and everything else is denied.
-// ADR-011: users/{uid}/settings/preferences holds synced preferences as { value, updatedAt } fields.
+// ADR-003: users/{uid} is owner-only, writes are validated, and everything else is denied.
+// ADR-003: users/{uid}/settings/preferences holds synced preferences as { value, updatedAt } fields.
 // The emulator is started by `npm test` (firebase emulators:exec), which sets FIRESTORE_EMULATOR_HOST.
 
 const ALICE = 'alice';
@@ -208,7 +208,7 @@ describe('users/{uid}/settings/preferences access', () => {
     await assertFails(setDoc(preferencesDoc(db, ALICE), { darkThemeConfig: synced('LIGHT', NEWER) }));
   });
 
-  // ADR-037: deleting the account deletes the preferences. Sync itself never deletes them.
+  // ADR-003: deleting the account deletes the preferences. Sync itself never deletes them.
   it('lets the owner delete their preferences', async () => {
     await seedPreferences(ALICE, { darkThemeConfig: synced('DARK', OLDER) });
     await assertSucceeds(deleteDoc(preferencesDoc(firestoreAs(ALICE), ALICE)));
@@ -302,7 +302,7 @@ describe('users/{uid}/settings/preferences last-write-wins', () => {
   });
 });
 
-// The device's settings (ADR-011, revised 2026-10-12, and ADR-028): each field is checked like the theme.
+// The device's settings (ADR-003, revised 2026-10-12, and ADR-006): each field is checked like the theme.
 const DEVICE_SETTINGS = {
   clicker: { values: ['ON', 'OFF'], unknown: 'LOUD' },
   shuffle: { values: ['OFF', 'SONGS', 'ALBUMS'], unknown: 'ARTISTS' },
@@ -356,7 +356,7 @@ describe('users/{uid}/settings/preferences with every field', () => {
   });
 });
 
-// ADR-031 (Syncing follows, rule 14): users/{uid}/podcastFollows/{showKey}, one document per show.
+// ADR-007 (Syncing follows, rule 14): users/{uid}/podcastFollows/{showKey}, one document per show.
 const DAILY = 'itunes-1200361736';
 const followDoc = (db, uid, showKey = DAILY) => doc(db, 'users', uid, 'podcastFollows', showKey);
 const follow = (followed, date, feedUrl = 'https://feeds.example.com/daily') => ({
@@ -397,8 +397,8 @@ describe('users/{uid}/podcastFollows access', () => {
     await assertFails(setDoc(followDoc(db, ALICE), follow(false, NEWER)));
   });
 
-  // ADR-037: deleting the account deletes every follow. Sync itself never deletes one: an unfollow is kept as
-  // followed: false (ADR-031).
+  // ADR-003: deleting the account deletes every follow. Sync itself never deletes one: an unfollow is kept as
+  // followed: false (ADR-007).
   it('lets the owner delete their follows', async () => {
     await seedFollow(ALICE, follow(true, OLDER));
     await assertSucceeds(deleteDoc(followDoc(firestoreAs(ALICE), ALICE)));
@@ -501,7 +501,7 @@ describe('users/{uid}/podcastFollows last-write-wins', () => {
   });
 });
 
-// ADR-043 (Syncing the choice, rule 4): users/{uid}/podcastEpisodeOrders/{showKey}, one document per show.
+// ADR-007 (Syncing the choice, rule 4): users/{uid}/podcastEpisodeOrders/{showKey}, one document per show.
 const orderDoc = (db, uid, showKey = DAILY) => doc(db, 'users', uid, 'podcastEpisodeOrders', showKey);
 const order = (value, date) => ({ value, updatedAt: Timestamp.fromDate(date) });
 
@@ -537,8 +537,8 @@ describe('users/{uid}/podcastEpisodeOrders access', () => {
     await assertFails(setDoc(orderDoc(db, ALICE), order('Newest', NEWER)));
   });
 
-  // ADR-037: deleting the account deletes every choice. Sync itself never deletes one: a cleared choice is kept as
-  // Feed (ADR-043).
+  // ADR-003: deleting the account deletes every choice. Sync itself never deletes one: a cleared choice is kept as
+  // Feed (ADR-007).
   it('lets the owner delete their choices', async () => {
     await seedOrder(ALICE, order('Oldest', OLDER));
     await assertSucceeds(deleteDoc(orderDoc(firestoreAs(ALICE), ALICE)));

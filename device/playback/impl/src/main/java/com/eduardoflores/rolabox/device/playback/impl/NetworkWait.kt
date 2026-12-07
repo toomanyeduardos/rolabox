@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 /**
  * An episode that ran out of bytes waits for the network, still playing, and goes on by itself when the network allows
- * it (ADR-031, rule 15). The player stopped with an error and keeps the episode, its position and `playWhenReady`, so
+ * it. The player stopped with an error and keeps the episode, its position and `playWhenReady`, so
  * it reads as playing; going on is preparing it again.
  *
  * [waitsFor] is what an episode would wait for now, from the network and Use Mobile Data. Each time it changes while

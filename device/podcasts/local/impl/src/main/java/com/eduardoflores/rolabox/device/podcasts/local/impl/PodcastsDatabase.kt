@@ -6,7 +6,7 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
- * The podcasts' own database (ADR-024, rule 5, and ADR-031). Every table is the user's data: each change has a
+ * The podcasts' own database. Every table is the user's data: each change has a
  * migration in [MIGRATIONS], tested against the schema exported into `schemas/`.
  */
 @Database(
@@ -33,7 +33,7 @@ internal abstract class PodcastsDatabase : RoomDatabase() {
     }
 }
 
-/** podcasts/09's record of when an episode left its feed (ADR-031, The database). Every row stays, as it was. */
+/** podcasts/09's record of when an episode left its feed. Every row stays, as it was. */
 internal val MIGRATION_1_2 = object : Migration(1, 2) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE `episodes` ADD COLUMN `leftFeedAt` INTEGER")
@@ -41,7 +41,7 @@ internal val MIGRATION_1_2 = object : Migration(1, 2) {
 }
 
 /**
- * ADR-043's order of a show's episodes: the feed's `itunes:type` on each show, unknown until the feed is read again,
+ * The order of a show's episodes: the feed's `itunes:type` on each show, unknown until the feed is read again,
  * and the user's choices, none yet. Every row stays, as it was.
  */
 internal val MIGRATION_2_3 = object : Migration(2, 3) {

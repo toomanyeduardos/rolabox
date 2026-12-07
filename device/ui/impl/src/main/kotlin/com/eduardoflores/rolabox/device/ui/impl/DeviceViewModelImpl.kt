@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * Observes the playback state and acts on it, and owns none of it (ADR-018, rule 10). The ends of the
+ * Observes the playback state and acts on it, and owns none of it. The ends of the
  * queue and nothing being loaded are the controller's to handle, so the buttons only ask.
  */
 @HiltViewModel

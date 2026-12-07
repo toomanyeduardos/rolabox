@@ -16,7 +16,7 @@ class FirestoreFollowsNetworkDataSourceTest {
         throw FirestoreCreated()
     }
 
-    // ADR-008 rule 8: Firestore is created by the first call, which only the follows' Syncer makes (ADR-022, rule 6).
+    // ADR-003 rule 8: Firestore is created by the first call, which only the follows' Syncer makes (ADR-001, rule 56).
     // That a sync runs for nobody in no-account mode is tested by the runner, in :common:sync:impl.
     @Test
     fun creatingTheDataSource_doesNotCreateFirestore() {

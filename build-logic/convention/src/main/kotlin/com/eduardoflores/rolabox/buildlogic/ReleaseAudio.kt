@@ -91,7 +91,7 @@ internal abstract class CheckReleaseAudioTask : DefaultTask() {
                 "A release must contain no audio but the UI sounds. Found:\n" +
                     violations.joinToString("\n") { "  - $it" } +
                     "\nAllowed: ${ALLOWED_RELEASE_AUDIO.joinToString()}. Test audio comes from " +
-                    ":device:library:testing, from test configurations only (ADR-020 rule 7).",
+                    ":device:library:testing, from test configurations only (ADR-001 rule 7).",
             )
         }
         marker.get().asFile.writeText("ok")

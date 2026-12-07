@@ -8,14 +8,14 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
-// A show, its Follow switch, Off when it has none, its feed's kind and the user's choice of order (ADR-043).
+// A show, its Follow switch, Off when it has none, its feed's kind and the user's choice of order.
 private const val SHOWS = "SELECT s.id AS id, s.directoryId AS directoryId, s.title AS title, " +
     "s.ownerKey AS ownerKey, s.ownerName AS ownerName, COALESCE(f.followed, 0) AS followed, s.kind AS kind, " +
     "o.value AS orderChoice " +
     "FROM shows s LEFT JOIN follows f ON f.directoryId = s.directoryId " +
     "LEFT JOIN episodeOrders o ON o.directoryId = s.directoryId"
 
-// Whether the show s, with its choice o, is listed oldest first: the user's choice, else its feed's (ADR-043, rule 1).
+// Whether the show s, with its choice o, is listed oldest first: the user's choice, else its feed's.
 private const val OLDEST_FIRST = "(o.value = 'Oldest' OR (COALESCE(o.value, 'Feed') = 'Feed' AND s.kind = 'Serial'))"
 
 // An episode and its progress, null when it was never started.
@@ -58,7 +58,7 @@ internal interface PodcastsDao {
     suspend fun episodeIdOf(directoryId: String, itemKey: String): Long?
 
     // In the show's order: the dated episodes newest or oldest first, the same date in the order they were added or
-    // its reverse, and the undated ones last, as newest first lists them in either order (ADR-043).
+    // its reverse, and the undated ones last, as newest first lists them in either order.
     @Query(
         "$EPISODES JOIN shows s ON s.id = e.showId LEFT JOIN episodeOrders o ON o.directoryId = s.directoryId " +
             "WHERE e.showId = :showId ORDER BY e.publishedAt IS NULL, " +
@@ -197,7 +197,7 @@ internal interface PodcastsDao {
 
     /**
      * Adds the show and the episodes that aren't there yet, turns its follow On, and returns the show's id. The feed
-     * was just read whole, so a show already there takes its kind (ADR-043).
+     * was just read whole, so a show already there takes its kind.
      */
     @Transaction
     suspend fun follow(show: ShowEntity, episodes: List<EpisodeEntity>, follow: FollowEntity): Long {

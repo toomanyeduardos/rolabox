@@ -17,7 +17,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Inject
 
-/** The unique work of the download (ADR-031, Artwork). */
+/** The unique work of the download. */
 internal const val PODCAST_ARTWORK_DOWNLOAD_WORK = "podcast-artwork-download"
 
 private const val EPISODE_ID = "episodeId"
@@ -30,8 +30,7 @@ internal interface PodcastArtworkScheduler {
 
 /**
  * Each download as a run of one unique WorkManager work, with a network of any kind: it survives the process, waits
- * for the network, and backs off when the network fails. Runs are appended, so one image is downloaded at a time
- * (ADR-031, Artwork).
+ * for the network, and backs off when the network fails. Runs are appended, so one image is downloaded at a time.
  */
 internal class WorkManagerPodcastArtworkScheduler @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -48,7 +47,7 @@ internal class WorkManagerPodcastArtworkScheduler @Inject constructor(
 
 /**
  * WorkManager creates workers itself, so this one gets the downloader from a Hilt entry point instead of its
- * constructor, as the library's covers do (ADR-027). The outcome is folded into its result (ADR-007).
+ * constructor, as the library's covers do. The outcome is folded into its result.
  */
 internal class PodcastArtworkWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {

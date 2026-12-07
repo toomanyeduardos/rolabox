@@ -44,7 +44,7 @@ Offline first, account optional, and dressed like the hi-fi you wanted in the ea
   <img src="https://media.githubusercontent.com/media/toomanyeduardos/rolabox/main/docs/images/readme/settings_Light.png" width="200" alt="Settings: Shuffle, Repeat, Clicker, Theme, Online Artwork, Main Menu, Podcasts, About and Account">
 </picture>
 
-*Rendered by Paparazzi from the app's own screens, in light or dark to match your GitHub theme ([ADR-039](docs/adr/039-store-and-readme-screenshots.md)). Album and show artwork belongs to its owners and isn't part of this repository.*
+*Rendered by Paparazzi from the app's own screens, in light or dark to match your GitHub theme. Album and show artwork belongs to its owners and isn't part of this repository.*
 
 </div>
 
@@ -67,64 +67,44 @@ data from the app.
 
 ## How it behaves
 
-- **You choose whether to have an account on first launch.** The app opens on *Sign in*, where you
-  can sign in with email and password, continue with Google, create an account, or tap **Use
-  without an account**. Rolabox remembers the choice, and opens straight on the device's main menu from then on
-  ([ADR-008](docs/adr/008-one-app-with-an-optional-account.md)).
-- **No account means nothing in the cloud.** In no-account mode the app never talks to Firebase
-  Authentication or Firestore: nothing is stored in the cloud and nothing syncs. It's a choice that
-  belongs to the device, not a separate build. It isn't a way to stay off the network: crash reports
-  still go to Crashlytics, with nothing that identifies you
-  ([ADR-030](docs/adr/030-crash-reporting.md)), missing covers are still downloaded from the Cover
-  Art Archive unless the Online Artwork setting is off
-  ([ADR-027](docs/adr/027-artwork-from-the-internet.md)), and podcasts are searched in Apple's
-  directory and fetched from their publishers ([ADR-031](docs/adr/031-podcasts.md)).
-- **Your data lives on your phone first.** The local database is the single source of truth. The
-  UI reads local data, and sync happens in the background when you're signed in
-  ([ADR-002](docs/adr/002-offline-first-data-flow.md)).
-- **Signed in, your preferences follow you.** Preferences such as the theme (light, dark or
-  system) and the accent color (blue, green, purple or pink) sync across devices through
-  Firestore, field by field, with the latest change winning
-  ([ADR-011](docs/adr/011-preferences-sync.md)).
-- **One account per email.** Signing in with Google and with a password for the same email lands in
-  the same account, linked automatically ([ADR-013](docs/adr/013-account-linking.md)).
-- **Forgot your password?** Reset it by email, with a resend cooldown so nobody gets spammed.
-- **Only you can read your data.** Firestore security rules limit each user to their own document,
-  and they're tested against the emulator on every CI run
-  ([ADR-010](docs/adr/010-firestore-security-rules.md)).
-- **The wheel drives everything.** Turn it to move through a list, press the center to open a row,
-  and MENU goes back one screen ([ADR-018](docs/adr/018-device-navigation.md)). When a screen needs
-  text, such as a podcast search, the phone's keyboard opens over the wheel
-  ([ADR-032](docs/adr/032-typing-on-the-device.md)).
-- **Podcasts without a podcast service.** Shows are found in Apple's directory, their feeds are read
-  on the phone, and episodes download before they play. Signed in, the shows you follow sync too
-  ([ADR-031](docs/adr/031-podcasts.md)).
-- **Delete your account whenever you like.** Settings → Account deletes your synced data, then the
-  account, then the app's data on the phone
-  ([ADR-037](docs/adr/037-deleting-an-account.md)). Without the app, the
+- **An account is optional.** On first launch you sign in (email and password, or Google), create
+  an account, or tap **Use without an account**. Rolabox remembers the choice.
+- **Your data lives on your phone first.** Without an account nothing is stored in the cloud. With
+  one, your preferences and the podcasts you follow sync between devices in the background.
+  Crash reports, cover downloads and podcast feeds still use the network either way.
+- **Only you can read your data,** and you can delete your account and its data from Settings →
+  Account. Without the app, the
   [account deletion page](https://toomanyeduardos.github.io/rolabox/delete-account/) says how to ask
   by email.
+- **The wheel drives everything.** Turn it to move through a list, press the center to open a row,
+  and MENU goes back one screen. When a screen needs text, the phone's keyboard opens over the
+  wheel.
+- **Podcasts without a podcast service.** Shows are found in Apple's directory, their feeds are read
+  on the phone, and episodes download before they play.
+
+The details of each feature, from what every control does to how long things are kept, are in the
+[feature docs](docs/features/README.md).
 
 ## Tech stack
 
 | | |
 | --- | --- |
 | **Language** | Kotlin 2.4, coroutines and `Flow` |
-| **UI** | Jetpack Compose, Material 3, a custom design system ([ADR-015](docs/adr/015-design-system-owns-visual-language.md)) |
-| **Navigation** | Jetpack Navigation 3 ([ADR-012](docs/adr/012-navigation.md)) |
-| **Dependency injection** | Hilt ([ADR-005](docs/adr/005-hilt-dependency-injection.md)) |
-| **Errors** | Arrow `Either` with typed errors ([ADR-007](docs/adr/007-error-handling.md)) |
-| **Storage** | DataStore for preferences, Room for the library index, found through MediaStore ([ADR-024](docs/adr/024-library-index.md)), and Room for the podcasts ([ADR-031](docs/adr/031-podcasts.md)) |
-| **Playback** | Media3: ExoPlayer and `MediaSession`, in a `MediaSessionService` ([ADR-023](docs/adr/023-playback-engine.md)), and its `DownloadManager` for episodes ([ADR-031](docs/adr/031-podcasts.md)) |
-| **Podcasts** | Apple's iTunes Search API for the directory, RSS feeds read with the platform's `XmlPullParser`, OkHttp ([ADR-031](docs/adr/031-podcasts.md)) |
+| **UI** | Jetpack Compose, Material 3, a custom design system |
+| **Navigation** | Jetpack Navigation 3 |
+| **Dependency injection** | Hilt |
+| **Errors** | Arrow `Either` with typed errors |
+| **Storage** | DataStore for preferences, Room for the library index, found through MediaStore, and Room for the podcasts |
+| **Playback** | Media3: ExoPlayer and `MediaSession`, in a `MediaSessionService`, and its `DownloadManager` for episodes |
+| **Podcasts** | Apple's iTunes Search API for the directory, RSS feeds read with the platform's `XmlPullParser`, OkHttp |
 | **Accounts and sync** | Firebase Auth, Cloud Firestore, Credential Manager, WorkManager |
-| **Build** | Gradle with convention plugins in `build-logic` ([ADR-004](docs/adr/004-convention-plugins.md)) |
+| **Build** | Gradle with convention plugins in `build-logic` |
 | **Quality** | ktlint (with Compose rules), detekt, Android Lint, Paparazzi screenshot tests, Robolectric for the player on the JVM |
 | **Targets** | minSdk 29, targetSdk 37 |
 
 ## Getting started
 
-There is one app ([ADR-008](docs/adr/008-one-app-with-an-optional-account.md)). It always includes Firebase
+There is one app ([ADR-003](docs/adr/003-account-firebase-and-sync.md)). It always includes Firebase
 and the account features, and using it without an account is a choice the user makes in the app,
 not a build variant.
 A fresh clone builds and runs with no setup:
@@ -168,7 +148,7 @@ all), not test mode, then deploy the rules below.
 ### App Check
 
 Requests to Firestore and Authentication carry a Firebase App Check token
-([ADR-048](docs/adr/048-app-check.md)). Release builds get it from Play Integrity, which passes only
+([ADR-003](docs/adr/003-account-firebase-and-sync.md)). Release builds get it from Play Integrity, which passes only
 the app installed from Google Play. Debug builds use App Check's debug provider. The first time a
 debug build signs in or syncs, it logs a secret: filter logcat on `DebugAppCheckProvider`, and add
 the secret under **App Check → Apps → Manage debug tokens** in your Firebase project. Until you do,
@@ -179,7 +159,7 @@ changes. No token is ever fetched in no-account mode.
 
 Release builds report crashes, ANRs and a short list of non-fatal errors to Firebase Crashlytics,
 from every user, with nothing that identifies them
-([ADR-030](docs/adr/030-crash-reporting.md)). Debug builds send nothing. To see reports from your
+([ADR-002](docs/adr/002-data-flow-async-and-errors.md)). Debug builds send nothing. To see reports from your
 own release builds, open **Crashlytics** in your Firebase project. A release build with
 `app/google-services.json` uploads its mapping file, so stack traces are readable. With the
 placeholder, the upload is skipped and the build says so.
@@ -188,7 +168,7 @@ placeholder, the upload is skipped and the build says so.
 
 The Firebase config is public, so the rules in
 [`firebase/firestore.rules`](firebase/firestore.rules) are the real protection
-([ADR-010](docs/adr/010-firestore-security-rules.md)): a signed-in user can only read and write
+([ADR-003](docs/adr/003-account-firebase-and-sync.md)): a signed-in user can only read and write
 `users/{their uid}` (their preferences and their podcast follows), writes are checked against a field allowlist with type and size limits, and
 everything else is denied.
 
@@ -214,7 +194,7 @@ account). The release steps are in [`docs/releasing.md`](docs/releasing.md).
 Releases are signed with an upload key that lives outside the repo, and Google holds the app signing
 key through Play App Signing, so a lost upload key can be replaced. The build derives `versionCode`
 from a semver `rolabox.versionName=MAJOR.MINOR.PATCH`
-([ADR-035](docs/adr/035-release-signing-and-versioning.md)). Without the signing values, a release
+([ADR-008](docs/adr/008-releases-and-the-store.md)). Without the signing values, a release
 build is signed with the debug key and says so.
 
 A release is cut by pushing a tag, such as `v1.1.0`, on `main`. The tag is the version: the
@@ -222,69 +202,28 @@ A release is cut by pushing a tag, such as `v1.1.0`, on `main`. The tag is the v
 builds the signed bundle with that version, using the upload key and the Firebase config from
 secrets of a GitHub environment that only `v*` tags can use, and puts the bundle on a draft GitHub
 release. Then it opens a PR that brings `gradle.properties` up to the tag, so the version is never
-edited by hand ([ADR-047](docs/adr/047-release-builds-from-tags.md)). The rest of CI uses no
+edited by hand ([ADR-008](docs/adr/008-releases-and-the-store.md)). The rest of CI uses no
 secrets. [`docs/releasing.md`](docs/releasing.md) has the one-time setup, the steps of each
 release, the store screenshots, and what to do if the upload key is lost.
 
 ## Architecture
 
 Rolabox is a layered, offline-first, multi-module app: UI → domain → data, with the domain layer
-owning the repository interfaces ([ADR-001](docs/adr/001-layered-architecture.md)), `Flow` for
+owning the repository interfaces ([ADR-001](docs/adr/001-modules-layers-and-injection.md)), `Flow` for
 observed state and `suspend` for one-off operations
-([ADR-006](docs/adr/006-async-api-shape.md)), and module boundaries that the build itself enforces.
+([ADR-002](docs/adr/002-data-flow-async-and-errors.md)), and module boundaries that the build itself enforces.
 
 ### Decisions
 
-Every architectural choice is written down as an
+Every architectural choice is written down in an
 [Architecture Decision Record](docs/adr/README.md): the context, the alternatives, the trade-offs,
-and the rules that follow. Most rules are enforced by the build or by tests, not just by review.
-
-| ADR | Decision |
-| --- | --- |
-| [000](docs/adr/000-record-architecture-decisions.md) | Record architecture decisions |
-| [001](docs/adr/001-layered-architecture.md) | Layered architecture with a domain layer that owns the repository interfaces |
-| [002](docs/adr/002-offline-first-data-flow.md) | Offline-first data flow with the local database as the single source of truth |
-| [003](docs/adr/003-module-boundaries.md) | Module boundaries and dependency rules |
-| [004](docs/adr/004-convention-plugins.md) | Share build configuration through convention plugins |
-| [005](docs/adr/005-hilt-dependency-injection.md) | Use Hilt for dependency injection |
-| [006](docs/adr/006-async-api-shape.md) | Async API shape: `Flow` for observed state, `suspend` for single operations |
-| [007](docs/adr/007-error-handling.md) | Typed errors with Arrow `Either` for every fallible operation |
-| [008](docs/adr/008-one-app-with-an-optional-account.md) | One app with Firebase built in, and an optional account |
-| [009](docs/adr/009-ui-bound-sdks.md) | SDK steps that need an Activity live in the UI, and only their results cross the `:api` |
-| [010](docs/adr/010-firestore-security-rules.md) | Firestore for synced data, with per-user security rules tested against the emulator |
-| [011](docs/adr/011-preferences-sync.md) | Sync preferences through Firestore, field by field, with last-write-wins |
-| [012](docs/adr/012-navigation.md) | Navigation with Jetpack Navigation 3, with the back stacks owned by `:app` |
-| [013](docs/adr/013-account-linking.md) | One account per email, with Google and password sign-in linked automatically |
-| [014](docs/adr/014-area-ui-modules.md) | Area UI modules for SDK steps and shared UI, `:core:<area>:ui` |
-| [015](docs/adr/015-design-system-owns-visual-language.md) | The design system is the only home of Rolabox's visual language |
-| [016](docs/adr/016-screenshot-testing.md) | Screenshot tests with Paparazzi, run on the JVM with goldens in Git LFS |
-| [017](docs/adr/017-accessibility.md) | Accessibility is an architectural rule, starting with large text |
-| [018](docs/adr/018-device-navigation.md) | Device navigation: a linear screen stack driven by the wheel |
-| [019](docs/adr/019-device-host-module.md) | The device is a host module, `:core:device`, that receives its screens from `:app` |
-| [020](docs/adr/020-modules-by-product-area.md) | Modules grouped by product area, with the device assembling its own screens |
-| [021](docs/adr/021-data-flow-through-layers.md) | Every layer is reached through an abstraction, from the screen to the data source |
-| [022](docs/adr/022-data-source-sub-parts.md) | A data part's local and network sides are sub-parts, and the part that owns synced data syncs it |
-| [023](docs/adr/023-playback-engine.md) | Playback with Media3, in a session service that the playback area owns |
-| [024](docs/adr/024-library-index.md) | The library index: MediaStore finds the files, and Rolabox's own database is what the device reads |
-| [025](docs/adr/025-process-start-tasks.md) | Parts run work at process start through a set in `:common:util`, which `:app` runs |
-| [026](docs/adr/026-artwork.md) | Artwork is a reference in the library, loaded from MediaStore's thumbnail of the song, with no image library |
-| [027](docs/adr/027-artwork-from-the-internet.md) | Covers missing from the phone are downloaded from the Cover Art Archive, in WorkManager, and kept as the user's data |
-| [028](docs/adr/028-shuffle-and-repeat.md) | Shuffle and repeat are two settings that the queue follows, in Media3's own modes |
-| [029](docs/adr/029-sync-failures-are-logged.md) | Sync failures are logged, with the backend's reason where the exception is converted |
-| [030](docs/adr/030-crash-reporting.md) | Crashlytics reports crashes, ANRs and named non-fatal errors from every user, with nothing that identifies them |
-| [031](docs/adr/031-podcasts.md) | Podcasts: Apple's directory, feeds read on the phone, downloads in playback's Media3 cache, and follows synced per show |
-| [032](docs/adr/032-typing-on-the-device.md) | Typing on the device: the phone's keyboard over the wheel, into a field that is a row of the display |
-| [033](docs/adr/033-shared-firestore-module.md) | Firestore is provided once, by `:common:firestore`, which also turns its errors into `RemoteError` |
-| [034](docs/adr/034-plain-http-for-podcasts.md) | Plain HTTP is allowed for podcast feeds, images and audio, tried as HTTPS first, and HTTPS is forced for every service Rolabox talks to |
-| [035](docs/adr/035-release-signing-and-versioning.md) | Releases are signed with an upload key kept outside the repo, Google holds the app signing key, and the version comes from one semver property |
-| [036](docs/adr/036-android-backup.md) | Android backs up only the preferences and the podcasts' database, by an include-list, the same for cloud backup and device transfer |
-| [037](docs/adr/037-deleting-an-account.md) | Deleting an account: the signed-in user re-authenticates, each `Syncer` deletes its data in the cloud, then the account, then Android erases the app's data |
-| [038](docs/adr/038-public-web-pages.md) | Rolabox's public web pages are static files in `site/`, deployed to GitHub Pages, and the privacy policy changes with the code it describes |
-| [039](docs/adr/039-store-and-readme-screenshots.md) | Store and README screenshots are rendered by Paparazzi at the device's resolution, on demand, apart from the goldens |
+and the rules that follow. There is one ADR for each area of the app, revised in place as the
+decisions change, and most rules are enforced by the build or by tests, not just by review. How
+each feature behaves for the user is described in the [feature docs](docs/features/README.md).
 
 ### Modules
 
-Modules are grouped by product area ([ADR-020](docs/adr/020-modules-by-product-area.md)): `:auth`
+Modules are grouped by product area: `:auth`
 decides whether the user may reach the device, `:device` is the music player, and `:common` is what
 both share. An area is made of parts, and a part is split into an `:api` module (a JVM module with
 interfaces, models and error types, or the keys and entry contract of its screens), an `:impl`
@@ -309,15 +248,15 @@ there is something to fake, a `:testing` module.
 | `:device:library:local:api` | The library's local sources as interfaces: the index, the audio files, and the record of downloaded covers |
 | `:device:library:local:impl` | The index in Room, the MediaStore queries, the downloaded covers, and the manifest with the audio permission |
 | `:device:library:network:api` | The library's network source as an interface: covers missing from the phone |
-| `:device:library:network:impl` | That source over OkHttp: MusicBrainz's search and the Cover Art Archive ([ADR-027](docs/adr/027-artwork-from-the-internet.md)) |
-| `:device:playback:api` | Playback's API: `PlaybackController`, `PlaybackState`, the queue's models, episode downloads and the network they wait for, `PlaybackError` ([ADR-023](docs/adr/023-playback-engine.md)) |
-| `:device:playback:impl` | Media3: the `PlaybackService` and its session, the queue and play orders, resuming, and episode downloads in a `dataSync` service, HTTPS first ([ADR-023](docs/adr/023-playback-engine.md), [ADR-031](docs/adr/031-podcasts.md), [ADR-034](docs/adr/034-plain-http-for-podcasts.md)) |
+| `:device:library:network:impl` | That source over OkHttp: MusicBrainz's search and the Cover Art Archive |
+| `:device:playback:api` | Playback's API: `PlaybackController`, `PlaybackState`, the queue's models, episode downloads and the network they wait for, `PlaybackError` |
+| `:device:playback:impl` | Media3: the `PlaybackService` and its session, the queue and play orders, resuming, and episode downloads in a `dataSync` service, HTTPS first |
 | `:device:playback:testing` | `FakePlayback`, `FakeItemDownloads`, `FakeEpisodeNetwork`, `FakePlaybackLocalDataSource` |
 | `:device:playback:ui:api` | The key and entry contract of Now Playing |
 | `:device:playback:ui:impl` | Now Playing and its ViewModel |
 | `:device:playback:local:api` | Playback's local source as an interface: the point to resume from |
 | `:device:playback:local:impl` | That point on `PreferencesStore`: on the phone, and never synced |
-| `:device:podcasts:api` | The podcasts' API: shows, owners, episodes, their repositories, `PodcastDirectory`, `EpisodeProgressRepository`, `PodcastArtworkRepository`, `PodcastError` ([ADR-031](docs/adr/031-podcasts.md)) |
+| `:device:podcasts:api` | The podcasts' API: shows, owners, episodes, their repositories, `PodcastDirectory`, `EpisodeProgressRepository`, `PodcastArtworkRepository`, `PodcastError` |
 | `:device:podcasts:impl` | The repositories over the database, the directory, the follow check and the artwork download in WorkManager, and the `Syncer` of follows |
 | `:device:podcasts:testing` | Fakes of the podcasts' API and of its local and network sources |
 | `:device:podcasts:local:api` | The podcasts' local sources as interfaces: the database and the artwork files |
@@ -331,10 +270,10 @@ there is something to fake, a `:testing` module.
 | `:device:settings:api` | The keys of the settings screens, the slots of the settings list, and the contract of a contributed section |
 | `:device:settings:impl` | The settings screens in the display: Settings, Main Menu and About |
 | `:common:util` | Coroutine dispatchers and scopes, helpers that turn exceptions into typed errors, and `ProcessStartTask` |
-| `:common:designsystem` | The visual language: theme, shared composables, the device's parts, and the screenshot harnesses in its test fixtures ([ADR-016](docs/adr/016-screenshot-testing.md), [ADR-039](docs/adr/039-store-and-readme-screenshots.md)) |
-| `:common:appcheck:impl` | Installs Firebase App Check at process start, Play Integrity in release and the debug provider in debug, with tokens fetched only when Firestore or Auth is called ([ADR-048](docs/adr/048-app-check.md)) |
-| `:common:crashreporting:impl` | Crashlytics, the only module that depends on it: crashes, ANRs and the named non-fatal errors that `:common:util`'s `NonFatalReport` sends, with nothing that identifies the user ([ADR-030](docs/adr/030-crash-reporting.md)) |
-| `:common:firestore` | The one provider of `FirebaseFirestore`, and the conversion of its exceptions to `RemoteError`, for `:network:impl` modules ([ADR-033](docs/adr/033-shared-firestore-module.md)) |
+| `:common:designsystem` | The visual language: theme, shared composables, the device's parts, and the screenshot harnesses in its test fixtures |
+| `:common:appcheck:impl` | Installs Firebase App Check at process start, Play Integrity in release and the debug provider in debug, with tokens fetched only when Firestore or Auth is called |
+| `:common:crashreporting:impl` | Crashlytics, the only module that depends on it: crashes, ANRs and the named non-fatal errors that `:common:util`'s `NonFatalReport` sends, with nothing that identifies the user |
+| `:common:firestore` | The one provider of `FirebaseFirestore`, and the conversion of its exceptions to `RemoteError`, for `:network:impl` modules |
 | `:common:testing` | Test-only: Hilt test runner, `MainDispatcherRule` |
 | `:common:storage:api` | Local storage API: `PreferencesStore` (key-value settings), `StorageError` |
 | `:common:storage:impl` | `PreferencesStore` backed by DataStore |
@@ -345,33 +284,22 @@ there is something to fake, a `:testing` module.
 | `:common:userdata:api` | User preferences API: `UserDataRepository`, `UserData`, `SyncedPreferences` |
 | `:common:userdata:impl` | User preferences, read from the local side, and the `Syncer` of the preferences |
 | `:common:userdata:testing` | `FakeUserDataRepository`, `FakePreferencesLocalDataSource`, `FakePreferencesNetworkDataSource` |
-| `:common:userdata:local:api` | The preferences as stored on the device: `PreferencesLocalDataSource` ([ADR-022](docs/adr/022-data-source-sub-parts.md)) |
+| `:common:userdata:local:api` | The preferences as stored on the device: `PreferencesLocalDataSource` |
 | `:common:userdata:local:impl` | The stored format over `PreferencesStore`: keys, timestamps, the atomic apply |
 | `:common:userdata:network:api` | The preferences in the cloud: `PreferencesNetworkDataSource` |
 | `:common:userdata:network:impl` | The preferences' Firestore mapping and transaction |
 
 ### Dependency rules
 
-The full set of rules, and the reasoning behind them, is in [ADR-020](docs/adr/020-modules-by-product-area.md). These are enforced by the build (see `build-logic/.../ModuleRules.kt`); breaking one fails configuration with an error naming the rule.
+In short: only `:app` depends on `:impl` modules, an `:impl` reaches other parts only through their
+`:api`, an `:api` is a plain JVM module, `:common` depends on nothing else, and every step from a
+screen to a data source goes through an abstraction. There is no shared model module: each type
+lives in the `:api` of the part that owns it.
 
-- `:common:*` modules depend only on `:common:*` modules.
-- No `:device` module depends on an `:auth` module.
-- The only `:auth` module that depends on a `:device` module is `:auth:settings:impl`, and it depends only on `:device:settings:api`.
-- Only `:app` depends on `:impl` modules.
-- An `:impl` depends only on `:api` modules, `:common:util` and `:common:designsystem`, a `:device` `:impl` also on `:device:host`, and a `:network:impl` also on `:common:firestore`.
-- An `:api` is a JVM module with no Android dependencies and no Hilt, and depends only on other `:api` modules and `:common:util`.
-- Testing modules (`:common:testing` and every `:testing`) are only used from test configurations.
-- `:device:host` depends only on `:common:designsystem` and `:common:util`, and only `:device` `:impl` modules depend on it.
-- `:app`'s code uses only `:auth:data:api`, `:auth:ui:api`, `:device:ui:api` and `:common` modules, besides listing every `:impl`. Its tests may also name the `:api` of a part whose assembly they assert.
-- A part's `:local:api` and `:network:api` are used only by the part's `:impl` and `:testing`, and by the sub-part's own `:impl` ([ADR-022](docs/adr/022-data-source-sub-parts.md)).
-- Firestore is a dependency of `:network:impl` modules and `:common:firestore` only, and only `:network:impl` modules depend on `:common:firestore` ([ADR-033](docs/adr/033-shared-firestore-module.md)).
-- Media3 is a dependency of `:device:playback:impl` only ([ADR-023](docs/adr/023-playback-engine.md)).
-- Room and SQLite are dependencies of `:local:impl` modules only ([ADR-024](docs/adr/024-library-index.md)).
-- No `:common:sync` module depends on a `:common:userdata` module.
-
-Every step from a screen to a data source depends on an abstraction ([ADR-021](docs/adr/021-data-flow-through-layers.md)), and detekt checks two parts of that: an `:api` module declares no class whose name ends in `UseCase` or `Repository`, since those are interfaces there, and no composable function takes or creates a `…ViewModelImpl`. detekt also keeps MediaStore inside `:device:library:local:impl`, the only module that finds the music on the phone ([ADR-024](docs/adr/024-library-index.md)).
-
-There is no shared model module: each type lives in the `:api` of the part that owns it.
+The full rules, and the reasoning behind them, are in
+[ADR-001](docs/adr/001-modules-layers-and-injection.md#rules). The build enforces them
+(`ModuleRules.kt` in `build-logic`, and Rolabox's detekt rules): breaking one fails with an error
+naming the rule.
 
 ### Module graph
 
@@ -668,7 +596,7 @@ Bypass it for a single commit with `git commit --no-verify`.
 
 ### Screenshot tests
 
-UI is covered by screenshot tests made with [Paparazzi](https://github.com/cashapp/paparazzi) ([ADR-016](docs/adr/016-screenshot-testing.md)). They run on the JVM, with no emulator, as part of the module's unit tests. Every `@Preview` composable (including `@PreviewLightDark`) is rendered as a Pixel 6 in portrait, in light, in dark, and in light at 1.5x font scale, and compared with a golden image in the module's `src/test/snapshots/`.
+UI is covered by screenshot tests made with [Paparazzi](https://github.com/cashapp/paparazzi) ([ADR-004](docs/adr/004-ui-design-system-accessibility-and-screenshots.md)). They run on the JVM, with no emulator, as part of the module's unit tests. Every `@Preview` composable (including `@PreviewLightDark`) is rendered as a Pixel 6 in portrait, in light, in dark, and in light at 1.5x font scale, and compared with a golden image in the module's `src/test/snapshots/`.
 
 | Command | What it does |
 | --- | --- |
@@ -683,7 +611,7 @@ Prefix a task with a module path to run it for one module, for example `./gradle
 - **A module with `@Preview` composables applies `rolabox.android.paparazzi`** and has a `PreviewSnapshotTest` (see [`auth/ui/impl`](auth/ui/impl/src/test/kotlin/com/eduardoflores/rolabox/auth/ui/impl/PreviewSnapshotTest.kt)). The build fails if it doesn't. The shared harness is in the design system's test fixtures.
 - **Commit the goldens with the change** that caused them, in the same pull request. CI only verifies.
 
-**Store and README screenshots** come from the same composables, rendered at a Galaxy S24's full 1080 × 2340, with room for its system bars, in light and dark by `./gradlew storeScreenshots` ([ADR-039](docs/adr/039-store-and-readme-screenshots.md), [ADR-049](docs/adr/049-store-screenshots-at-the-s24s-size.md)). They are cases in each module's `StoreScreenshotTest`, which no other test run includes, and they are written to `build/store-screenshots/`, never compared and never committed. The Play set is made up; the README set uses real music and podcasts, whose art is read from the gitignored `.screenshots-local/`. [`docs/releasing.md`](docs/releasing.md#store-and-readme-screenshots) has the steps.
+**Store and README screenshots** come from the same composables, rendered at a Galaxy S24's full 1080 × 2340, with room for its system bars, in light and dark by `./gradlew storeScreenshots` ([ADR-008](docs/adr/008-releases-and-the-store.md)). They are cases in each module's `StoreScreenshotTest`, which no other test run includes, and they are written to `build/store-screenshots/`, never compared and never committed. The Play set is made up; the README set uses real music and podcasts, whose art is read from the gitignored `.screenshots-local/`. [`docs/releasing.md`](docs/releasing.md#store-and-readme-screenshots) has the steps.
 
 ### Test audio
 

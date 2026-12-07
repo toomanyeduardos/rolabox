@@ -30,7 +30,7 @@ class TouchComponentInDeviceScreenTest {
         )
 
         assertEquals(listOf(9, 10, 10, 11), findings.map { it.entity.location.source.line }.sorted())
-        assertTrue(findings.all { it.message.startsWith("ADR-018 rule 11:") })
+        assertTrue(findings.all { it.message.startsWith("ADR-005 rule 11:") })
     }
 
     @Test

@@ -8,7 +8,7 @@ private const val FALLBACK_COUNTRY = "US"
 /** A two-letter country code: ISO 3166's. */
 private const val COUNTRY_CODE_LENGTH = 2
 
-/** The country whose directory is searched: the phone's (ADR-031, The directory). */
+/** The country whose directory is searched: the phone's. */
 internal fun interface DeviceCountry {
     fun code(): String
 

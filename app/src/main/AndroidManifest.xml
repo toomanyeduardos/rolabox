@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
-        The portrait lock (ADR-018, rule 13) makes Android assume a portrait screen is required,
+        The portrait lock makes Android assume a portrait screen is required,
         and Play then hides the app from devices without one. Large screens ignore the lock, and the
         device is drawn at its own proportions there, so the screen orientation isn't required.
     -->
@@ -22,7 +22,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Rolabox">
-        <!-- Off in debug, on in release, set by rolabox.android.application.firebase (ADR-030 rule 7). -->
+        <!-- Off in debug, on in release, set by rolabox.android.application.firebase. -->
         <meta-data
             android:name="firebase_crashlytics_collection_enabled"
             android:value="${crashlyticsCollectionEnabled}" />

@@ -3,7 +3,7 @@ package com.eduardoflores.rolabox.device.podcasts.api
 import com.eduardoflores.rolabox.common.sync.api.SyncedValue
 
 /**
- * The user's choice of a show's episode order, as sync keeps it (ADR-043, Syncing the choice). [Feed] is a choice
+ * The user's choice of a show's episode order, as sync keeps it. [Feed] is a choice
  * cleared, kept as the record that wins over an older choice from another phone: the show follows its feed again.
  */
 enum class EpisodeOrderChoice {
@@ -22,6 +22,6 @@ val EpisodeOrderChoice.order: EpisodeOrder?
 
 /**
  * Every choice the user made, by the directory id that names its show across phones, each with when the user last
- * made it. Only the podcasts' sync reads and writes it: the local and the network side both speak it (ADR-022, rule 7).
+ * made it. Only the podcasts' sync reads and writes it: the local and the network side both speak it.
  */
 typealias SyncedEpisodeOrders = Map<DirectoryId, SyncedValue<EpisodeOrderChoice>>

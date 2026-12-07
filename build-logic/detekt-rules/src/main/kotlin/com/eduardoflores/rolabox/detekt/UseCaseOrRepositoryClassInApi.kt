@@ -7,7 +7,7 @@ import dev.detekt.api.Rule
 import org.jetbrains.kotlin.psi.KtClass
 
 /**
- * ADR-021 rule 1: an `:api` module declares no class whose name ends in `UseCase` or `Repository`.
+ * ADR-001 rule 42: an `:api` module declares no class whose name ends in `UseCase` or `Repository`.
  * Those are interfaces there, and the class that implements one is in the part's `:impl`.
  *
  * The rule reports every such class it is run on, and knows nothing about modules. That it runs on
@@ -24,8 +24,8 @@ class UseCaseOrRepositoryClassInApi(config: Config) :
         report(
             Finding(
                 Entity.atName(klass),
-                "ADR-021 rule 1: `$name` is a class in an :api module. Declare it as an interface here, and " +
-                    "move the class to the part's :impl as `${name}Impl` (ADR-050), bound with @Binds.",
+                "ADR-001 rule 42: `$name` is a class in an :api module. Declare it as an interface here, and " +
+                    "move the class to the part's :impl as `${name}Impl` (ADR-001), bound with @Binds.",
             ),
         )
     }

@@ -9,9 +9,9 @@ import javax.inject.Inject
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Deletes the synced data in the cloud of an account being deleted, through each [Syncer] (ADR-037). It runs in the
- * foreground, as the user waits on it, not as WorkManager work (ADR-037, which supersedes ADR-022's
- * rule 5 for this).
+ * Deletes the synced data in the cloud of an account being deleted, through each [Syncer]. It runs in the
+ * foreground, as the user waits on it, not as WorkManager
+ * work.
  */
 internal class SyncedDataDeletion @Inject constructor(
     private val pause: SyncPause,

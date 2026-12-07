@@ -8,7 +8,7 @@ import org.jetbrains.kotlin.psi.KtLiteralStringTemplateEntry
 import org.jetbrains.kotlin.psi.KtStringTemplateExpression
 
 /**
- * ADR-034 rule 3: plain HTTP is allowed for podcast hosts, which Rolabox doesn't choose, and only there. A plain URL
+ * ADR-007 rule 18: plain HTTP is allowed for podcast hosts, which Rolabox doesn't choose, and only there. A plain URL
  * anywhere else is a mistake, since the services Rolabox talks to are all HTTPS.
  *
  * The rule reports a string literal, plain or raw, whose text starts with `http://`, in any case. It knows nothing
@@ -26,7 +26,7 @@ class CleartextUrlOutsidePodcasts(config: Config) :
             report(
                 Finding(
                     Entity.from(expression),
-                    "ADR-034 rule 3: an http:// URL outside the podcasts area. Use https://.",
+                    "ADR-007 rule 18: an http:// URL outside the podcasts area. Use https://.",
                 ),
             )
         }

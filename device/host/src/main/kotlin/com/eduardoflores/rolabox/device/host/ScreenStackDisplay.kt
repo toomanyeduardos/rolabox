@@ -30,15 +30,15 @@ import androidx.navigation3.ui.NavDisplay
 import com.eduardoflores.rolabox.common.designsystem.component.DEVICE_TRANSITION_MILLIS
 import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxMetal
 
-// The design system's, so the header's title changes in step with the slide (ADR-018, rule 19).
+// The design system's, so the header's title changes in step with the slide.
 private const val SLIDE_MILLIS = DEVICE_TRANSITION_MILLIS
 private const val BEHIND_PARALLAX = 3
 
 /**
- * The display's content: a second `NavDisplay` for the screen stack (ADR-018). Going deeper slides
+ * The display's content: a second `NavDisplay` for the screen stack. Going deeper slides
  * the new screen in from the right and going back slides it out, and only this content moves.
  *
- * The system's back is not handled here (ADR-018, rule 9): this `NavDisplay` is built from its
+ * The system's back is not handled here: this `NavDisplay` is built from its
  * scene state, without the library's back handler, which would take back whenever there is a screen
  * under the top one. So from any depth back reaches the stack the device is on and leaves the app,
  * predictive back previews that and not the screen below, and only MENU is [ScreenStack.pop].

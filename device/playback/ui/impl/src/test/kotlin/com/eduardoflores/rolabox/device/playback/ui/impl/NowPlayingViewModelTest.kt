@@ -90,7 +90,7 @@ class NowPlayingViewModelTest {
         assertEquals(LONG_TITLE, (viewModel.uiState.value as NowPlayingUiState.Playing).title)
     }
 
-    // Shuffle and repeat (ADR-028)
+    // Shuffle and repeat
 
     @Test
     fun aShuffledQueue_andItsRepeatMode_areShown() = runTest {
@@ -106,7 +106,7 @@ class NowPlayingViewModelTest {
         assertEquals(RepeatMode.One, playing().repeat)
     }
 
-    // Artwork (ADR-026)
+    // Artwork
 
     private val NowPlayingViewModel.artwork get() = (uiState.value as NowPlayingUiState.Playing).artwork
 
@@ -121,7 +121,7 @@ class NowPlayingViewModelTest {
         assertEquals(listOf(ArtworkRef(SongId(3))), artwork.loads)
     }
 
-    // Episodes (ADR-031)
+    // Episodes
 
     @Test
     fun anEpisode_showsItsOwnArtwork_andNeitherItsPlaceNorTheQueueIcons() = runTest {
@@ -253,7 +253,7 @@ class NowPlayingViewModelTest {
         playback.load(Queue, index = 2)
         assertNull(viewModel.artwork)
 
-        // Downloaded for its album (ADR-027).
+        // Downloaded for its album.
         artwork.covers[ArtworkRef(SongId(3))] = Blue.right()
 
         assertEquals(Blue, viewModel.artwork)

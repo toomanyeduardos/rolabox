@@ -68,7 +68,7 @@ private const val INNER_SHADOW_ALPHA = 0.14f
  * input, for a form that's being submitted.
  *
  * The well grows with the text, and [labelAction] goes under the label when the two don't fit side
- * by side (ADR-017).
+ * by side.
  */
 @Composable
 fun RecessedField(
@@ -186,7 +186,7 @@ private fun RevealToggle(revealed: Boolean, onClick: () -> Unit) {
 }
 
 /** A field's error message, announced when it appears. */
-@Suppress("FixedHeightAroundText") // ADR-017 rule 3: the badge's size is multiplied by the font scale.
+@Suppress("FixedHeightAroundText") // ADR-004 rule 22: the badge's size is multiplied by the font scale.
 @Composable
 fun FieldError(message: String, modifier: Modifier = Modifier) {
     val colors = RolaboxMetal.colors

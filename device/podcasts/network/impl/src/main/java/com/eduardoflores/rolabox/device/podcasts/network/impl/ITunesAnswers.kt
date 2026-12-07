@@ -23,7 +23,7 @@ private val Lenient = Json { ignoreUnknownKeys = true }
 
 /**
  * The shows of the directory's answer to `entity=podcast`, in its order, or `null` when it isn't one. A show with no
- * `collectionId`, name or `feedUrl` is dropped: it can't be played (ADR-031, The directory).
+ * `collectionId`, name or `feedUrl` is dropped: it can't be played.
  */
 internal fun parseShows(json: String): List<DirectoryShow>? =
     resultsOf(json)?.mapNotNull { (it as? JsonObject)?.toShow() }

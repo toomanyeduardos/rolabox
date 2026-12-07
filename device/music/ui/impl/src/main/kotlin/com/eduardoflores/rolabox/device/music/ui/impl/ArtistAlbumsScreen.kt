@@ -15,7 +15,7 @@ import com.eduardoflores.rolabox.device.host.ScreenTitle
 import com.eduardoflores.rolabox.device.library.api.Album
 
 /**
- * Connects the albums of the artist [artistId] to its ViewModel, which the entry creates (ADR-021).
+ * Connects the albums of the artist [artistId] to its ViewModel, which the entry creates.
  * "All Songs" comes first, and then the albums. Center on it reports [onAllSongsClick] with the
  * artist, and on an album [onAlbumClick] with its id. The screen's title is the artist's name.
  */

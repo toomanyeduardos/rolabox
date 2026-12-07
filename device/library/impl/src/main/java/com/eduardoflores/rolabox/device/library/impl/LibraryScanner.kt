@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
-/** How many songs one transaction of the index writes: the lists fill in by this many (ADR-024). */
+/** How many songs one transaction of the index writes: the lists fill in by this many. */
 internal const val SCAN_BATCH_SIZE = 300
 
 /** How quiet the system's files have to be before a scan starts, so that copying many files is one scan. */
@@ -54,7 +54,7 @@ internal sealed interface ScanPhase {
 private val ScanPhase.isRunning get() = this == ScanPhase.Running || this == ScanPhase.RunningDirty
 
 /**
- * Fills the index: pass 1 from the audio files, then pass 2 from their tags (ADR-024). It runs one scan at a time in
+ * Fills the index: pass 1 from the audio files, then pass 2 from their tags. It runs one scan at a time in
  * the application scope, so it finishes whatever the screens do. A scan that fails leaves what it wrote, which is
  * consistent, and says why in [phase]. The next start of the process tries again, and pass 2 goes on from the songs
  * still unread.

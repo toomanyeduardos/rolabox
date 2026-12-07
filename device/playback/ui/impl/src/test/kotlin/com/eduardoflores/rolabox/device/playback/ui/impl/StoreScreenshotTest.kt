@@ -14,7 +14,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import org.junit.Test
 
-/** Now Playing for the Play listing and the README (ADR-039). */
+/** Now Playing for the Play listing and the README. */
 class StoreScreenshotTest : StoreScreenshot() {
     @Test
     fun nowPlaying() = nowPlaying(

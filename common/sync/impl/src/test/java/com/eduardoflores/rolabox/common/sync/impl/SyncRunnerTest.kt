@@ -22,7 +22,7 @@ class SyncRunnerTest {
     private val pause = SyncPause()
 
     // Who there is to sync for, and so whether offline mode is on, is the provider's answer
-    // (ADR-020, rule 18). What sync owns of ADR-008 rule 6 is obeying it, which these tests cover.
+    // (ADR-001, rule 18). What sync owns of ADR-003 rule 6 is obeying it, which these tests cover.
     // That Firestore isn't created before a sync calls it (rule 8) is tested in :common:userdata:network:impl.
     @Test
     fun nobodyToSyncFor_syncsNothing() = runTest {
@@ -85,7 +85,7 @@ class SyncRunnerTest {
         assertEquals(emptyList<String>(), syncer.userIds)
     }
 
-    // ADR-029, rule 1.
+    // ADR-002, rule 25.
     @Test
     fun everyError_isLoggedWithTheOutcome() = runTest {
         signIn()
@@ -109,7 +109,7 @@ class SyncRunnerTest {
         assertEquals(emptyList<Pair<SyncError, SyncOutcome>>(), failureLog.logged)
     }
 
-    // ADR-037: the user's data is being deleted, so sync mustn't write it back.
+    // the user's data is being deleted, so sync mustn't write it back.
     @Test
     fun pausedForTheUser_syncsNothing() = runTest {
         signIn()

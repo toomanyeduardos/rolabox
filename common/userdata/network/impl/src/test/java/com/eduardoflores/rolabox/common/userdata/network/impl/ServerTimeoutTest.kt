@@ -10,7 +10,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-// ADR-037, rule 4: offline, a delete is reported as Unavailable, not left queued as done.
+// ADR-003, rule 40: offline, a delete is reported as Unavailable, not left queued as done.
 class ServerTimeoutTest {
     @Test
     fun aWriteTheServerConfirmsInTime_succeeds() = runTest {

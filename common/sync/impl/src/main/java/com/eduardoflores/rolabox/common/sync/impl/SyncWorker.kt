@@ -10,7 +10,7 @@ import dagger.hilt.components.SingletonComponent
 
 /**
  * WorkManager creates workers itself, so this one gets its dependency from a Hilt entry point
- * instead of its constructor (ADR-011).
+ * instead of its constructor.
  */
 internal class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {

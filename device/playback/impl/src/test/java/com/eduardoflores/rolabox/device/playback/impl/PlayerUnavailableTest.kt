@@ -53,7 +53,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** What [MediaPlayback] does when the session can't be connected to: a typed error, and nothing thrown (ADR-007). */
+/** What [MediaPlayback] does when the session can't be connected to: a typed error, and nothing thrown. */
 @RunWith(RobolectricTestRunner::class)
 @OptIn(UnstableApi::class)
 class PlayerUnavailableTest {

@@ -26,7 +26,7 @@ private const val TAG = "LibraryTags"
 
 /**
  * Opens a file from its `content://` URI, so no path is needed under scoped storage, and parses its tags. What goes
- * wrong is logged here, and the user doesn't see it: the song keeps the values of its other sources (ADR-024).
+ * wrong is logged here, and the user doesn't see it: the song keeps the values of its other sources.
  */
 internal class ContentResolverTagsLocalDataSource @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -47,7 +47,7 @@ internal class ContentResolverTagsLocalDataSource @Inject constructor(
     }
 }
 
-// Our own parser said no, so a parser bug shows up here too (ADR-030). The URI isn't reported.
+// Our own parser said no, so a parser bug shows up here too. The URI isn't reported.
 internal fun malformed(uri: String, report: NonFatalReport): Either<LibraryError, FileTags> {
     Log.w(TAG, "Malformed tags in $uri")
     report.report("LibraryError.TagsMalformed", null)
@@ -58,7 +58,7 @@ internal fun toFileUnreadable(error: Throwable, uri: String, report: NonFatalRep
     // The file went away, the permission did, or the system couldn't open it.
     is IOException, is SecurityException, is IllegalArgumentException -> {
         Log.w(TAG, "Couldn't read $uri", error)
-        // A file that went away, or a permission that did, is the phone's state, not a bug (ADR-030).
+        // A file that went away, or a permission that did, is the phone's state, not a bug.
         if (error !is FileNotFoundException && error !is SecurityException) {
             report.report("LibraryError.FileUnreadable", error)
         }

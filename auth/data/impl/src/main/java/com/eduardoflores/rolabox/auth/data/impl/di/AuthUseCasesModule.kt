@@ -26,8 +26,8 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 
 /**
- * Binds auth's rules: the use cases built on the repositories (ADR-021), the password policy, and
- * what auth provides to sync (ADR-020, rule 18). It's apart from [AuthModule], so a test that
+ * Binds auth's rules: the use cases built on the repositories, the password policy, and
+ * what auth provides to sync. It's apart from [AuthModule], so a test that
  * replaces the repository with a fake still gets the real rules on top of it. Credential Manager's clear is here too,
  * as the delete-account use case calls it, besides the repository.
  */
@@ -61,7 +61,7 @@ abstract class AuthUseCasesModule {
     internal abstract fun bindsSyncUserProvider(provider: AuthSyncUserProvider): SyncUserProvider
 
     companion object {
-        // The application context only: clearing needs no Activity (ADR-009, rule 6).
+        // The application context only: clearing needs no Activity.
         @Provides
         fun providesCredentialManager(@ApplicationContext context: Context): CredentialManager =
             CredentialManager.create(context)

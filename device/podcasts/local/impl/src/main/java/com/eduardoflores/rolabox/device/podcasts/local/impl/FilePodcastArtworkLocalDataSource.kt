@@ -27,16 +27,16 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.withContext
 
-/** The folder of the artwork, in the app's files, which the system doesn't clear as it can the cache (ADR-031). */
+/** The folder of the artwork, in the app's files, which the system doesn't clear as it can the cache. */
 internal const val PODCAST_ARTWORK_FOLDER = "podcasts/artwork"
 
 private const val JPEG_QUALITY = 90
 
 /**
  * The artwork as JPEG files in [folder], each at most [ARTWORK_SIZE] pixels on its longest side, decoded with a sample
- * size and then scaled, so a 3,000 pixel image is never held whole (ADR-031, Artwork; ADR-026, rule 4: no image
- * library). A file is written next to where it goes and renamed, so a file that is there is whole. It is a singleton,
- * so every observer hears of each image kept.
+ * size and then scaled, so a 3,000 pixel image is never held whole, with no image library. A file is written next to
+ * where it goes and renamed, so a file that is there is whole. It is a singleton, so every observer hears of each image
+ * kept.
  */
 @Singleton
 internal class FilePodcastArtworkLocalDataSource(
@@ -111,7 +111,7 @@ internal fun sampleSizeFor(longestSide: Int): Int {
 
 /**
  * The file of an artwork: its kind and id, and a hash of its URL, so an image the feed changes is a new file and one
- * whose name doesn't match the URL any more is downloaded again (ADR-031, Artwork).
+ * whose name doesn't match the URL any more is downloaded again.
  */
 internal fun ArtworkName.fileName(): String {
     val owner = when (this) {

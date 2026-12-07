@@ -9,16 +9,16 @@ import com.eduardoflores.rolabox.device.settings.api.SettingsRow
 import kotlinx.coroutines.flow.StateFlow
 
 internal data class SettingsUiState(
-    /** Shuffle (ADR-028), or null until it has loaded, or if it can't be read, like [clicker]. */
+    /** Shuffle, or null until it has loaded, or if it can't be read, like [clicker]. */
     val shuffle: Shuffle? = null,
-    /** Repeat (ADR-028), or null until it has loaded, or if it can't be read, like [clicker]. */
+    /** Repeat, or null until it has loaded, or if it can't be read, like [clicker]. */
     val repeat: Repeat? = null,
     /** Clicker, or null until it has loaded, or if it can't be read: then the row shows no value. */
     val clicker: Clicker? = null,
     /** The theme, or null until it has loaded, or if it can't be read, like [clicker]. */
     val darkTheme: DarkThemeConfig? = null,
     /**
-     * Whether covers missing from the phone are downloaded (ADR-027), or null until it has loaded, or if it can't be
+     * Whether covers missing from the phone are downloaded, or null until it has loaded, or if it can't be
      * read, like [clicker].
      */
     val onlineArtwork: Boolean? = null,
@@ -28,7 +28,7 @@ internal data class SettingsUiState(
     val saveFailed: Boolean = false,
 )
 
-/** What the settings list shows, and what the wheel does on it (ADR-021). [SettingsViewModelImpl] implements it. */
+/** What the settings list shows, and what the wheel does on it. [SettingsViewModelImpl] implements it. */
 internal abstract class SettingsViewModel : ViewModel() {
     abstract val uiState: StateFlow<SettingsUiState>
 

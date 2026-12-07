@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * The places of the settings list that another part can fill, in the order they are shown. This
- * list is the order of the settings list (ADR-020, rule 16). A new kind of section is a new slot here.
+ * list is the order of the settings list. A new kind of section is a new slot here.
  */
 enum class SettingsSlot {
     /** The user's account. */
@@ -15,7 +15,7 @@ enum class SettingsSlot {
 }
 
 /**
- * A section of the settings list that a part contributes (ADR-020): it is added to a Hilt set, which
+ * A section of the settings list that a part contributes: it is added to a Hilt set, which
  * may be empty. A slot nobody fills isn't shown, and a slot has at most one section.
  */
 interface SettingsSection {
@@ -24,7 +24,7 @@ interface SettingsSection {
 
     /**
      * The section's row in the settings list, and again whenever it changes: what the account's row
-     * opens depends on whether the user is signed in. It never fails, so it isn't an `Either` (ADR-007).
+     * opens depends on whether the user is signed in. It never fails, so it isn't an `Either`.
      */
     fun observeRow(): Flow<SettingsRow>
 
@@ -37,10 +37,10 @@ interface SettingsSection {
 
 /**
  * A row of the settings list. The settings list draws it as a row of the display, one line with a `›`,
- * so every row looks the same (ADR-020).
+ * so every row looks the same.
  *
  * @param title read where the row is shown, so it can come from the contributor's string resources.
  * @param opens the full screen center on the row opens, through the generic exit, or null when the
- * row opens nothing. It is a key of the contributor's own area (ADR-020, rule 17).
+ * row opens nothing. It is a key of the contributor's own area.
  */
 class SettingsRow(val title: @Composable () -> String, val opens: NavKey? = null)

@@ -29,9 +29,9 @@ internal enum class FollowCheckOutcome {
 }
 
 /**
- * The follow check (ADR-031, Follow checks): reads the feed of each followed show, with the validators of its last
+ * The follow check: reads the feed of each followed show, with the validators of its last
  * answer, and applies it to the library. A feed that can't be read, or is read with no episode, is skipped until the
- * next check and logged, and isn't reported to Crashlytics: it is the publisher's failure (ADR-030, rule 6). Nothing
+ * next check and logged, and isn't reported to Crashlytics: it is the publisher's failure. Nothing
  * is downloaded, and no progress is touched.
  */
 internal class FollowCheck @Inject constructor(
@@ -76,7 +76,7 @@ internal class FollowCheck @Inject constructor(
                 local.applyFeed(write, clock.instant())
             }
         }
-        // The database reports its own failures (ADR-031, Errors). The next check reads the feed again.
+        // The database reports its own failures. The next check reads the feed again.
         applied.onLeft { log.failed(id, it.toString()) }
     }
 
@@ -88,7 +88,7 @@ internal class FollowCheck @Inject constructor(
         val unusable = if (feed.episodes.isEmpty()) "NoEpisodes" else "NoTitle".takeIf { title == null }
         if (unusable != null) log.failed(followed.directoryId, unusable)
         if (unusable != null || title == null) return null
-        // The feed's owner, then the one the library has, which may be the directory's creator (ADR-031, Feeds).
+        // The feed's owner, then the one the library has, which may be the directory's creator.
         val owner = cleanedName(feed.ownerName) ?: followed.show?.ownerName
         return FeedWrite(
             show = ShowWrite(

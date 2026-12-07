@@ -9,7 +9,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-// ADR-043, Where the list opens, and the order of a feed's episodes from search.
+// Where a show's list opens, and the order of a feed's episodes from search.
 class EpisodeOrderingTest {
     @Test
     fun oldestFirst_withNothingPlayed_opensOnTheFirstEpisode() {

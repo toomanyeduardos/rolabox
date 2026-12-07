@@ -6,7 +6,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 /**
- * Changes the phone's media volume (ADR-023, rule 6). A `MediaController` can read the volume of a local
+ * Changes the phone's media volume. A `MediaController` can read the volume of a local
  * player but not set it, and Media3 asks apps to set their own device's volume with [AudioManager]. The
  * state reads it back through the session, which follows this as it follows the phone's keys.
  */

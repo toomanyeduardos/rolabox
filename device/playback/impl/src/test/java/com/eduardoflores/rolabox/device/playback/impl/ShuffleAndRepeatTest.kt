@@ -63,7 +63,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 
 /**
- * Shuffle and repeat (ADR-028, rules 2 to 7) on the real player: a real [ExoPlayer] with Media3's fake clock, playing
+ * Shuffle and repeat (ADR-006) on the real player: a real [ExoPlayer] with Media3's fake clock, playing
  * MP3s of library/02's fixtures behind [MediaPlayback], with a random source fixed for each test. The settings are set
  * as the device's Settings sets them, and playback reads them itself.
  */

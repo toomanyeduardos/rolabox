@@ -29,8 +29,8 @@ import com.eduardoflores.rolabox.common.designsystem.component.UnderlinedLink
 import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxTheme
 
 /**
- * Connects [SignInScreen] to its ViewModel, which the entry creates (ADR-021). The exits are reported to
- * `:app` (ADR-012).
+ * Connects [SignInScreen] to its ViewModel, which the entry creates. The exits are reported to
+ * `:app`.
  */
 @Composable
 internal fun SignInRoute(

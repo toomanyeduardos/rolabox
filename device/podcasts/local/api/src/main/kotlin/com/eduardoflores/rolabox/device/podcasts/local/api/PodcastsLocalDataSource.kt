@@ -38,7 +38,7 @@ interface PodcastsLocalDataSource {
 
     /**
      * Every episode stored for the show, in its [Show.episodeOrder]: newest or oldest first, and those with no date
-     * last (ADR-043).
+     * last.
      */
     fun observeEpisodesByShow(showId: ShowId): Flow<Either<PodcastError, List<EpisodeRecord>>>
 
@@ -47,13 +47,13 @@ interface PodcastsLocalDataSource {
     suspend fun getEpisode(episodeId: EpisodeId): Either<PodcastError, EpisodeRecord?>
 
     /**
-     * Stores the show's Follow switch, by its directory id and with its feed URL, as sync keeps it (ADR-031).
+     * Stores the show's Follow switch, by its directory id and with its feed URL, as sync keeps it.
      * Returns [PodcastError.ShowNotFound] when there is no such show.
      */
     suspend fun setFollow(showId: ShowId, followed: Boolean, updatedAt: Instant): Either<PodcastError, Unit>
 
     /**
-     * Stores the user's choice of the show's episode order, by its directory id, as sync keeps it (ADR-043). Returns
+     * Stores the user's choice of the show's episode order, by its directory id, as sync keeps it. Returns
      * [PodcastError.ShowNotFound] when there is no such show.
      */
     suspend fun setEpisodeOrder(
@@ -69,10 +69,10 @@ interface PodcastsLocalDataSource {
     suspend fun addEpisode(show: ShowWrite, episode: EpisodeWrite, addedAt: Instant): Either<PodcastError, EpisodeId>
 
     /**
-     * Follows the show, as following it from search does (ADR-031, Search): in one transaction, adds the show unless
+     * Follows the show, as following it from search does: in one transaction, adds the show unless
      * one with its directory id is there, each of [episodes] its show hasn't by item key, and its follow On at
-     * [followedAt]. What is already there is kept as it is, but the show's kind, which the feed just read says
-     * (ADR-043). Returns the show's id.
+     * [followedAt]. What is already there is kept as it is, but the show's kind, which the feed just read says.
+     * Returns the show's id.
      */
     suspend fun follow(show: ShowWrite, episodes: List<EpisodeWrite>, followedAt: Instant): Either<PodcastError, ShowId>
 
@@ -93,7 +93,7 @@ interface PodcastsLocalDataSource {
     suspend fun getFollowedFeeds(): Either<PodcastError, List<FollowedFeed>>
 
     /**
-     * Applies a feed read whole to its show (ADR-031, Follow checks), in one transaction, and only while the show's
+     * Applies a feed read whole to its show, in one transaction, and only while the show's
      * follow is On: adds the show unless one with its directory id is there, or updates it from [feed]; adds each
      * episode its show hasn't by item key, as listed at [readAt]; updates what the feed says of the others, and clears
      * when they left it; and stores [readAt] as when the episodes the show has and the feed hasn't left it, unless
@@ -114,29 +114,29 @@ interface PodcastsLocalDataSource {
         readAt: Instant,
     ): Either<PodcastError, Unit>
 
-    /** Every follow, On and Off, with when each was last set, as sync reads them (ADR-031, Syncing follows). */
+    /** Every follow, On and Off, with when each was last set, as sync reads them. */
     fun observeSyncedFollows(): Flow<Either<PodcastError, SyncedFollows>>
 
     suspend fun getSyncedFollows(): Either<PodcastError, SyncedFollows>
 
     /**
      * Applies the follows a sync merged, in one transaction, resolving each with last-write-wins against the follow
-     * stored at that moment, so a Follow the user changes while a sync runs is never overwritten by an older one
-     * (ADR-011, rule 3). A follow whose show is in the library keeps the show's feed URL: a feed's move isn't synced
+     * stored at that moment, so a Follow the user changes while a sync runs is never overwritten by an older one.
+     * A follow whose show is in the library keeps the show's feed URL: a feed's move isn't synced
      * as the user's choice, and this phone read where the feed is now. Nothing is deleted. Returns the directory ids
      * of the follows that weren't On and now are, whose feeds are to be read.
      */
     suspend fun applySyncedFollows(follows: SyncedFollows): Either<PodcastError, Set<DirectoryId>>
 
-    /** Every choice of episode order, with when each was made, as sync reads them (ADR-043, Syncing the choice). */
+    /** Every choice of episode order, with when each was made, as sync reads them. */
     fun observeSyncedEpisodeOrders(): Flow<Either<PodcastError, SyncedEpisodeOrders>>
 
     suspend fun getSyncedEpisodeOrders(): Either<PodcastError, SyncedEpisodeOrders>
 
     /**
      * Applies the choices a sync merged, in one transaction, resolving each with last-write-wins against the choice
-     * stored at that moment, so a choice the user makes while a sync runs is never overwritten by an older one
-     * (ADR-011, rule 3). A choice of a show the library hasn't is kept, for when it joins. Nothing is deleted.
+     * stored at that moment, so a choice the user makes while a sync runs is never overwritten by an older one.
+     * A choice of a show the library hasn't is kept, for when it joins. Nothing is deleted.
      */
     suspend fun applySyncedEpisodeOrders(orders: SyncedEpisodeOrders): Either<PodcastError, Unit>
 }

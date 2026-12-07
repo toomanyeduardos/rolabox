@@ -35,7 +35,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** An episode's artwork (ADR-031, Artwork): downloaded by the podcasts part, its own image, then its show's. */
+/** An episode's artwork: downloaded by the podcasts part, its own image, then its show's. */
 class PodcastArtworkTest {
     private val local = FakePodcastsLocalDataSource()
     private val files = FakePodcastArtworkLocalDataSource()

@@ -15,7 +15,7 @@ import com.eduardoflores.rolabox.device.host.DeviceScreen
 import com.eduardoflores.rolabox.device.host.ScreenTitle
 
 /**
- * Connects the Albums list to its ViewModel, which the entry creates (ADR-021). Center on an album reports
+ * Connects the Albums list to its ViewModel, which the entry creates. Center on an album reports
  * [onAlbumClick] with its id, which opens the same songs as from an artist's albums. The album of songs with no
  * album is "Unknown album", last.
  */

@@ -34,8 +34,8 @@ internal fun syncRequests(
 }
 
 /**
- * The user to sync for: [syncUser], except while that user's data is being deleted ([pausedFor],
- * ADR-037), when it's null, as for nobody. The pause names its user, so it never stops another
+ * The user to sync for: [syncUser], except while that user's data is being deleted ([pausedFor]),
+ * when it's null, as for nobody. The pause names its user, so it never stops another
  * account's sync.
  */
 internal fun allowedSyncUser(syncUser: Flow<String?>, pausedFor: Flow<String?>): Flow<String?> =

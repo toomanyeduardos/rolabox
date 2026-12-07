@@ -41,8 +41,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 /**
- * The player reading an episode through the cache that its download writes (ADR-031, Stream while downloading, and
- * ADR-046): a real [ExoPlayer] with the service's data source, a real download, and [FakeEpisodeServer] on the
+ * The player reading an episode through the cache that its download writes: a
+ * real [ExoPlayer] with the service's data source, a real download, and [FakeEpisodeServer] on the
  * loopback.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -72,7 +72,7 @@ class StreamWhileDownloadingTest {
             File(folder.root, "episodes"),
             { StandaloneDatabaseProvider(context) },
             DefaultHttpDataSource.Factory(),
-            // The player waits for a stalled download this long, well before the download gives up (ADR-046).
+            // The player waits for a stalled download this long, well before the download gives up.
             progress = DownloadProgress(stallMs = STALL_MS),
         )
         network = EpisodeNetworkPolicy(ConnectivityPhoneNetwork(context, scope), userData, scope)
@@ -142,7 +142,7 @@ class StreamWhileDownloadingTest {
             }
         }.exceptionOrNull()
 
-        // What the stalled download still wrote while the player waited for it is read too (ADR-046, rule 2).
+        // What the stalled download still wrote while the player waited for it is read too (ADR-006, rule 45).
         assertTrue(at >= downloaded)
         assertEquals(cache.cachedBytes(), at.toLong())
         assertTrue(read.copyOf(at).contentEquals(bytes.copyOf(at)))

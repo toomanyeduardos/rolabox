@@ -34,7 +34,7 @@ internal class UserDataRepositoryImpl @Inject constructor(
         // A sync that only changes timestamps changes nothing a screen shows.
         .distinctUntilChanged()
 
-    // Each change is stamped with this device's clock, so sync can tell which is newer (ADR-011).
+    // Each change is stamped with this device's clock, so sync can tell which is newer.
     override suspend fun setDarkThemeConfig(config: DarkThemeConfig): Either<StorageError, Unit> =
         local.setDarkThemeConfig(SyncedValue(config, now()))
 
@@ -69,7 +69,7 @@ internal class UserDataRepositoryImpl @Inject constructor(
     private fun now() = SyncTimestamp(clock.millis())
 }
 
-// What a field that was never set reads as (ADR-011).
+// What a field that was never set reads as.
 private fun SyncedPreferences.toUserData() = UserData(
     darkThemeConfig = darkThemeConfig?.value ?: DarkThemeConfig.FOLLOW_SYSTEM,
     accentColor = accentColor?.value ?: AccentColor.BLUE,

@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * The state of Now Playing and what the wheel does on it (ADR-021). [NowPlayingViewModelImpl] implements it.
+ * The state of Now Playing and what the wheel does on it. [NowPlayingViewModelImpl] implements it.
  */
 internal abstract class NowPlayingViewModel : ViewModel() {
     abstract val uiState: StateFlow<NowPlayingUiState>

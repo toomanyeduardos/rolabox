@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Security rules for Rolabox's Firestore database (ADR-010, ADR-011).
+// Security rules for Rolabox's Firestore database (ADR-003).
 //
 // The Firebase config is public (it's inside every cloud APK), so these rules are the only thing
 // protecting user data. Anything not matched below is denied, including subcollections under
@@ -12,7 +12,7 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == uid;
     }
 
-    // Placeholder schema until sync defines real data (ADR-010):
+    // Placeholder schema until sync defines real data (ADR-003):
     //   createdAt   timestamp, required; the server time on create, and never changed after that
     //   displayName string of 1 to 100 characters, optional
     function isValidUser(data) {
@@ -34,7 +34,7 @@ service cloud.firestore {
         && request.resource.data.createdAt == resource.data.createdAt;
     }
 
-    // Synced preferences (ADR-011). Each field is a map, { value, updatedAt }, and devices resolve
+    // Synced preferences (ADR-003). Each field is a map, { value, updatedAt }, and devices resolve
     // conflicts with last-write-wins. The values must be the enum names the app knows, so a new
     // value needs a rules change first. A timestamp may be at most a day ahead of the server, so a
     // device with a badly wrong clock can't make its value win for years, and an update may never
@@ -49,7 +49,7 @@ service cloud.firestore {
           && data[field].updatedAt <= request.time + duration.value(1, 'd'));
     }
 
-    // The device's settings are preferences too (ADR-011): Clicker, Shuffle and Repeat (ADR-028),
+    // The device's settings are preferences too (ADR-003): Clicker, Shuffle and Repeat (ADR-006),
     // and each row of the main menu that can be hidden, as a field of its own.
     function isValidPreferences(data) {
       return data.keys().hasOnly([
@@ -73,7 +73,7 @@ service cloud.firestore {
           && request.resource.data[field].updatedAt >= resource.data[field].updatedAt);
     }
 
-    // Deleting the account deletes the preferences (ADR-037). Sync never deletes them.
+    // Deleting the account deletes the preferences (ADR-003). Sync never deletes them.
     match /users/{uid}/settings/preferences {
       allow read, delete: if isOwner(uid);
       allow create: if isOwner(uid) && isValidPreferences(request.resource.data);
@@ -90,11 +90,12 @@ service cloud.firestore {
         && isNotOlder('mainMenuShuffleSongs');
     }
 
-    // Podcast follows (ADR-031, Syncing follows): one document per show, named by its directory id, with the feed a
-    // phone without the show reads it from. Devices resolve conflicts with last-write-wins on updatedAt, checked as
-    // ADR-011 rule 6 says: at most a day ahead of the server, never moved back in time, and never removed. An
+    // Podcast follows (ADR-007, Syncing follows and episode orders): one document per show, named by its directory
+    // id, with the feed a phone without the show reads it from. Devices resolve conflicts with last-write-wins on
+    // updatedAt, checked as
+    // ADR-003 rule 23 says: at most a day ahead of the server, never moved back in time, and never removed. An
     // unfollow is kept as followed: false, the record that wins over an older follow, so sync never deletes a follow.
-    // Only deleting the account does, and then it deletes every one (ADR-037).
+    // Only deleting the account does, and then it deletes every one (ADR-003).
     function isValidFollow(data) {
       return data.keys().hasOnly(['feedUrl', 'followed', 'updatedAt'])
         && data.keys().hasAll(['feedUrl', 'followed', 'updatedAt'])
@@ -116,11 +117,11 @@ service cloud.firestore {
         && request.resource.data.updatedAt >= resource.data.updatedAt;
     }
 
-    // The user's choice of a show's episode order (ADR-043): one document per show, named by its directory id, apart
+    // The user's choice of a show's episode order (ADR-007): one document per show, named by its directory id, apart
     // from its follow, so a phone that doesn't know the choice never writes over it. value is the choice's name, and
     // Feed is a choice cleared, kept as the record that wins over an older one: sync never deletes a choice. Only
-    // deleting the account does, and then it deletes every one (ADR-037). Devices resolve conflicts with
-    // last-write-wins on updatedAt, checked as ADR-011 rule 6 says.
+    // deleting the account does, and then it deletes every one (ADR-003). Devices resolve conflicts with
+    // last-write-wins on updatedAt, checked as ADR-003 rule 23 says.
     function isValidEpisodeOrder(data) {
       return data.keys().hasOnly(['value', 'updatedAt'])
         && data.keys().hasAll(['value', 'updatedAt'])

@@ -27,7 +27,7 @@ internal val MIGRATION_1_2 = object : Migration(1, 2) {
 }
 
 /**
- * library/08's record of the covers it downloads, the first table of the user's data (ADR-027). The cache tables
+ * library/08's record of the covers it downloads, the first table of the user's data. The cache tables
  * didn't change, so they stay, and nothing is rescanned.
  */
 internal val MIGRATION_2_3 = object : Migration(2, 3) {
@@ -76,7 +76,7 @@ internal val CACHE_TABLES_OF_VERSION_5 = listOf(
 ) + CACHE_TABLES_OF_VERSION_4.drop(1)
 
 /**
- * Whether a song is protected (ADR-024, Reading the tags), a change to cache tables: they are dropped and recreated,
+ * Whether a song is protected, a change to cache tables: they are dropped and recreated,
  * and the next start rescans, which reads every file's tags again (rule 10). The record of downloaded covers is the
  * user's data, and stays as it is.
  */

@@ -32,9 +32,9 @@ import com.eduardoflores.rolabox.device.podcasts.api.ShowId
 import kotlin.time.Duration
 
 /**
- * Connects a show to its ViewModel, which the entry creates (ADR-021). The title is the show's. Follow is the first
+ * Connects a show to its ViewModel, which the entry creates. The title is the show's. Follow is the first
  * row, with On or Off, and center turns it in place. Order is the second, with Newest or Oldest, and center flips it
- * in place (ADR-043). Then the episodes in that order, with their dots and downloads (frame 25). A show listed oldest
+ * in place. Then the episodes in that order, with their dots and downloads (frame 25). A show listed oldest
  * first opens on its next episode. Center on an episode reports [onEpisodeClick] with its id.
  */
 @Composable
@@ -70,7 +70,7 @@ internal fun ShowRoute(viewModel: ShowViewModel, onEpisodeClick: (episodeId: Lon
 /** The screen's words, read once from the resources so that the rows can be built outside composition. */
 internal data class ShowWords(val follow: String, val on: String, val off: String, val unknownEpisode: String)
 
-/** The Order row's words (ADR-043). */
+/** The Order row's words. */
 internal data class OrderWords(val order: String, val newest: String, val oldest: String)
 
 @Composable
@@ -91,7 +91,7 @@ internal fun showRows(content: ShowContent, words: ShowWords, orderWords: OrderW
 
 /**
  * An episode's row: a full dot for unplayed, a half dot for partly played and none for played, and after the title
- * the arrow when it isn't downloaded, or its percentage while it downloads (ADR-031).
+ * the arrow when it isn't downloaded, or its percentage while it downloads.
  */
 internal fun episodeRow(episode: Episode, unknownTitle: String): DeviceListRow = DeviceListRow(
     label = episode.title ?: unknownTitle,
@@ -113,8 +113,8 @@ private fun percentOf(fraction: Float): Int =
 
 /**
  * A row such as Follow or Order that couldn't be changed says so, once, in a toast with [message], and then calls
- * [onShow]: the row keeps its value, and a failed action is never silent (ADR-007). A toast is the system's, drawn over
- * the device (ADR-018).
+ * [onShow]: the row keeps its value, and a failed action is never silent. A toast is the system's, drawn over
+ * the device.
  */
 @Composable
 internal fun ChangeFailedToast(failed: Boolean, @StringRes message: Int, onShow: () -> Unit) {
@@ -192,7 +192,7 @@ private fun ShowPreview() {
 
 /**
  * A serial show, Order Oldest: the episodes oldest first, the played ones above, and the highlight on the next one,
- * where it opens (ADR-043).
+ * where it opens.
  */
 @PreviewLightDark
 @Composable

@@ -6,11 +6,11 @@ import com.eduardoflores.rolabox.device.library.network.api.CoverQuery
 /** MusicBrainz's own id of Various Artists, the artist of its compilations. */
 internal const val VARIOUS_ARTISTS_ID = "89ad4ac3-39f7-470e-963a-56509c546377"
 
-/** The lowest score of MusicBrainz's search that a match can have (ADR-027, How a match is judged). */
+/** The lowest score of MusicBrainz's search that a match can have. */
 internal const val MIN_SCORE = 95
 
 /**
- * Pass 1 (ADR-027, How a match is judged): the release group of [answer] that is [album], or `null` when none is, or
+ * Pass 1: the release group of [answer] that is [album], or `null` when none is, or
  * more than one is. Its title must be equal to the album's, after [comparedTitle] on both sides, by an artist that
  * matches, with a score of at least [MIN_SCORE].
  */
@@ -24,7 +24,7 @@ internal fun equalsOf(answer: List<ReleaseGroup>, album: CoverQuery): List<Relea
 }
 
 /**
- * Pass 2's candidates (ADR-027, How a match is judged): the release groups of [answer] whose first part of the title
+ * Pass 2's candidates: the release groups of [answer] whose first part of the title
  * is the album's, after [comparedFirstPart] on both sides, by an artist that matches, with a score of at least
  * [MIN_SCORE]. Each once, in the answer's order.
  */

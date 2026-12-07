@@ -8,7 +8,7 @@ import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtFile
 
 /**
- * ADR-018 rule 3: a device screen has no tap, click, drag or scroll handling. Its only inputs are the
+ * ADR-005 rule 3: a device screen has no tap, click, drag or scroll handling. Its only inputs are the
  * wheel events the device host gives it.
  *
  * It reads the syntax only. A file is a device screen file when it imports the device host's API or one
@@ -39,7 +39,7 @@ class TouchInputInDeviceScreen(config: Config) :
         report(
             Finding(
                 Entity.from(expression),
-                "ADR-018 rule 3: a device screen calls `$name`. Remove it: the screen receives the wheel's " +
+                "ADR-005 rule 3: a device screen calls `$name`. Remove it: the screen receives the wheel's " +
                     "events through HandleWheelEvents. A screen that needs touch is a full screen (rule 11).",
             ),
         )

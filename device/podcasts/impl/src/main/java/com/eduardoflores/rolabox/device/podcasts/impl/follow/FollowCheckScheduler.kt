@@ -25,7 +25,7 @@ import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** The unique work of the check of every followed show (ADR-031, Follow checks). */
+/** The unique work of the check of every followed show. */
 internal const val PODCAST_FOLLOW_CHECK_WORK = "podcast-follow-check"
 
 /** How long after a check was requested the app coming back to the front requests it again. */
@@ -47,7 +47,7 @@ internal interface FollowCheckScheduler {
 
 /**
  * Each check as one unique WorkManager work with a network of any kind, kept when one is already enqueued: it waits
- * for the network, and survives the process. With no connection nothing runs, and nothing is shown (ADR-031).
+ * for the network, and survives the process. With no connection nothing runs, and nothing is shown.
  */
 internal class WorkManagerFollowCheckScheduler @Inject constructor(
     @param:ApplicationContext private val context: Context,
@@ -67,7 +67,7 @@ internal class WorkManagerFollowCheckScheduler @Inject constructor(
 
 /**
  * WorkManager creates workers itself, so this one gets the check from a Hilt entry point instead of its constructor,
- * as the artwork download does. The outcome is folded into its result (ADR-007).
+ * as the artwork download does. The outcome is folded into its result.
  */
 internal class FollowCheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
@@ -90,7 +90,7 @@ internal interface FollowCheckEntryPoint {
 
 /**
  * When the check is requested: at each start of the process, and when the app comes back to the front more than
- * [FOLLOW_CHECK_AGAIN_AFTER] after it was last requested. There is no periodic work (ADR-031, Follow checks).
+ * [FOLLOW_CHECK_AGAIN_AFTER] after it was last requested. There is no periodic work.
  */
 @Singleton
 internal class FollowCheckRequests @Inject constructor(
@@ -112,7 +112,7 @@ internal class FollowCheckRequests @Inject constructor(
     }
 }
 
-/** Requests the follow check at each start of the process, and watches the app come back to the front (ADR-025). */
+/** Requests the follow check at each start of the process, and watches the app come back to the front. */
 internal class FollowCheckOnProcessStart @Inject constructor(private val requests: FollowCheckRequests) :
     ProcessStartTask {
     override fun onProcessStart() {

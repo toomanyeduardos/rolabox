@@ -7,7 +7,7 @@ plugins {
 android {
     namespace = "com.eduardoflores.rolabox.common.designsystem"
 
-    // The screenshot test harness other modules' tests use (ADR-016).
+    // The screenshot test harness other modules' tests use.
     testFixtures {
         enable = true
     }
@@ -24,6 +24,6 @@ dependencies {
     testFixturesImplementation(libs.composable.preview.scanner)
     testFixturesImplementation(platform(libs.androidx.compose.bom))
     testFixturesImplementation(libs.androidx.compose.ui)
-    // WindowInsetsCompat, for the store run's system bar insets on API 29 (ADR-049).
+    // WindowInsetsCompat, for the store run's system bar insets on API 29.
     testFixturesImplementation(libs.androidx.core.ktx)
 }

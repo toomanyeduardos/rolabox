@@ -11,7 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.eduardoflores.rolabox.common.designsystem.R
 
 /**
- * Plays the wheel's click (ADR-018). The sounds are loaded once and played from memory, so a click starts with
+ * Plays the wheel's click. The sounds are loaded once and played from memory, so a click starts with
  * its step. They play as system sounds, like the keyboard's, at the system volume. No audio focus is asked
  * for, so music from this or another app is never ducked or paused. In silent and vibrate mode it plays
  * nothing, which the system doesn't promise for these sounds on every phone. A click that comes while

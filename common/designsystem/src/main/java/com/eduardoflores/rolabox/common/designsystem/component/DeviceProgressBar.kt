@@ -52,13 +52,13 @@ enum class ProgressBarMode {
 }
 
 /**
- * The bar of a device's display (ADR-018): a track filled up to [progress] (0 to 1), with [startLabel]
+ * The bar of a device's display: a track filled up to [progress] (0 to 1), with [startLabel]
  * under its left end and [endLabel] under its right end, in tabular figures. The labels are the time
  * elapsed and the time left in [ProgressBarMode.Normal] and [ProgressBarMode.Scrub], and "VOL" and the
  * level in [ProgressBarMode.Volume]. [mode] sets the look. Put it in the content of a [DeviceDisplay].
  *
  * [downloaded] (0 to 1), when there is one, is how much of an episode is on the phone: the track is drawn again up to
- * it, so that part is the lighter part of the bar behind the fill (ADR-031, frame 28).
+ * it, so that part is the lighter part of the bar behind the fill.
  *
  * It shows state and takes no input: the wheel moves it. [description] is what a screen reader says
  * for it, such as "Playback position", and its range is read as [progress].

@@ -26,7 +26,7 @@ import com.eduardoflores.rolabox.device.settings.api.LicenceKey
 
 /**
  * Open-Source Licences, a device screen: the libraries the app ships, by name (launch/06). Turning moves the
- * highlight, which is saved with the entry (ADR-018, rule 7), and center on a library reports [onLicenceClick] with
+ * highlight, which is saved with the entry, and center on a library reports [onLicenceClick] with
  * its key. MENU, the host's, goes back to About.
  */
 @Composable
@@ -45,7 +45,7 @@ internal fun LicencesRoute(viewModel: LicencesViewModel, onLicenceClick: (Licenc
     LicencesList(state, highlightedIndex = highlight.index)
 }
 
-/** The stateless list that previews and screenshot tests call (ADR-021, rule 4). */
+/** The stateless list that previews and screenshot tests call. */
 @Composable
 internal fun LicencesList(state: LicencesUiState<List<Licence>>, highlightedIndex: Int) {
     when (state) {
@@ -85,7 +85,7 @@ internal fun LicenceRoute(viewModel: LicenceViewModel) {
     )
 }
 
-/** The stateless licence that previews and screenshot tests call (ADR-021, rule 4). */
+/** The stateless licence that previews and screenshot tests call. */
 @Composable
 internal fun LicenceText(state: LicencesUiState<Licence>, scrolledLines: Int, onScrollableLinesChange: (Int) -> Unit) {
     when (state) {

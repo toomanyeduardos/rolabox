@@ -1,4 +1,4 @@
-// Checks that a project's deployed Firestore rules are exactly firebase/firestore.rules (ADR-010).
+// Checks that a project's deployed Firestore rules are exactly firebase/firestore.rules (ADR-003).
 //
 //   npm run rules:check -- --project <id>
 //

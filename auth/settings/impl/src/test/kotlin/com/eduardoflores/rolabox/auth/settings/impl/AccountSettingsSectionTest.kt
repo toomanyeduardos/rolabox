@@ -20,7 +20,7 @@ class AccountSettingsSectionTest {
         assertEquals(SettingsSlot.Account, section.slot)
     }
 
-    // ADR-020 rule 17: a section opens only keys of its own area.
+    // ADR-001 rule 17: a section opens only keys of its own area.
     @Test
     fun signedOut_theRowOpensSignIn() = runTest {
         assertEquals(SignInKey, section.observeRow().first().opens)

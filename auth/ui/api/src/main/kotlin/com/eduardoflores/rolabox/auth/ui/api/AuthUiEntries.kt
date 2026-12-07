@@ -4,8 +4,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 
 /**
- * The entry contract of the auth screens (ADR-020): it adds their entries, and takes every way out
- * of them as a lambda. `:app` injects it, and decides where each exit goes (ADR-012).
+ * The entry contract of the auth screens: it adds their entries, and takes every way out
+ * of them as a lambda. `:app` injects it, and decides where each exit goes.
  */
 interface AuthUiEntries {
     /**

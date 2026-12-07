@@ -9,7 +9,7 @@ import com.eduardoflores.rolabox.device.library.local.api.SongMetadata
 import com.eduardoflores.rolabox.device.library.local.api.Sourced
 
 /**
- * Pass 1: each field takes the best value that doesn't need the file opened (ADR-024, rule 7). When a file has no
+ * Pass 1: each field takes the best value that doesn't need the file opened. When a file has no
  * tag, MediaStore makes its title the file's name and its album the folder's. Those are the weaker sources wearing
  * its name, so they count as nothing here, and the folder and the name are read by their own rules.
  */

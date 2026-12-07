@@ -38,8 +38,8 @@ private val RuleWidth = 1.dp
 private val DisplayPreviewHeight = 318.dp
 
 /**
- * A few rows of a device's list with text to read under them, such as an episode's Play and its description
- * (ADR-018). Under the rows, past a rule, are the [meta] line, such as a date and a length, and the [text]. Either
+ * A few rows of a device's list with text to read under them, such as an episode's Play and its description.
+ * Under the rows, past a rule, are the [meta] line, such as a date and a length, and the [text]. Either
  * can be `null`, and is then left out.
  *
  * The rows and the text are one column, which scrolls a line of the text at a time. [scrolledLines] is how many lines
@@ -90,7 +90,7 @@ fun DeviceListAndText(
                 }
             },
     ) {
-        // The wheel scrolls it, through scrolledLines: the column itself takes no touch (ADR-018, rule 3).
+        // The wheel scrolls it, through scrolledLines: the column itself takes no touch.
         Column(Modifier.fillMaxSize().verticalScroll(scroll, enabled = false)) {
             rows.forEachIndexed { index, row ->
                 DeviceListItem(row, selected = index == highlightedIndex, animationsOff = animationsOff)

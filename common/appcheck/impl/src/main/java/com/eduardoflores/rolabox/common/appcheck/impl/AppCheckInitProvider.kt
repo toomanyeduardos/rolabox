@@ -7,11 +7,11 @@ import android.net.Uri
 import com.google.firebase.appcheck.FirebaseAppCheck
 
 /**
- * Installs App Check's provider when the process starts, after `FirebaseApp` and before `Application.onCreate`
- * (ADR-048, rule 4). It's a provider only to run that early, and holds no data.
+ * Installs App Check's provider when the process starts, after `FirebaseApp` and before `Application.onCreate`.
+ * It's a provider only to run that early, and holds no data.
  *
  * Automatic refresh is off (rule 1): a token is fetched only when Firestore or Auth asks for one, right before a
- * request of their own, so App Check sends nothing in no-account mode (ADR-008, rule 6).
+ * request of their own, so App Check sends nothing in no-account mode.
  */
 internal class AppCheckInitProvider : ContentProvider() {
     override fun onCreate(): Boolean {

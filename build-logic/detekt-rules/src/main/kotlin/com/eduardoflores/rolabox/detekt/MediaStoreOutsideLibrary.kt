@@ -11,8 +11,8 @@ import org.jetbrains.kotlin.psi.KtImportDirective
 import org.jetbrains.kotlin.psi.psiUtil.getStrictParentOfType
 
 /**
- * ADR-024 rule 2: only the library's local side finds the music on the phone. Every other module reads
- * the library through `LibraryRepository`, and playback opens the URIs it gives. ADR-026 rule 3: only it
+ * ADR-006 rule 13: only the library's local side finds the music on the phone. Every other module reads
+ * the library through `LibraryRepository`, and playback opens the URIs it gives. ADR-006 rule 26: only it
  * loads MediaStore's thumbnails, the covers, which the rest read through `ArtworkRepository`.
  *
  * The rule reports an import of `android.provider.MediaStore` or of anything inside it, a fully
@@ -44,7 +44,7 @@ class MediaStoreOutsideLibrary(config: Config) :
             report(
                 Finding(
                     Entity.from(expression),
-                    "ADR-026 rule 3: a thumbnail is loaded outside :device:library:local:impl. Load a cover " +
+                    "ADR-006 rule 26: a thumbnail is loaded outside :device:library:local:impl. Load a cover " +
                         "through ArtworkRepository.",
                 ),
             )
@@ -55,7 +55,7 @@ class MediaStoreOutsideLibrary(config: Config) :
         report(
             Finding(
                 Entity.from(element),
-                "ADR-024 rule 2: MediaStore is used outside :device:library:local:impl. Read the library " +
+                "ADR-006 rule 13: MediaStore is used outside :device:library:local:impl. Read the library " +
                     "through LibraryRepository, and play a song from its URI.",
             ),
         )

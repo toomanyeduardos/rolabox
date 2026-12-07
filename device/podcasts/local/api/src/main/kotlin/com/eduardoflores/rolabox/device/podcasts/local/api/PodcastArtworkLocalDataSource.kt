@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * The episodes' and shows' artwork, as files in the app's files, decoded down to [ARTWORK_SIZE] once when they are
- * kept, since feed images are often 3,000 pixels square and only one size is ever drawn (ADR-031, Artwork). A file is
+ * kept, since feed images are often 3,000 pixels square and only one size is ever drawn. A file is
  * named for its episode or show and its image's URL, so an image that changes in the feed is a new file. There is no
  * table.
  */
@@ -27,7 +27,7 @@ interface PodcastArtworkLocalDataSource {
     suspend fun save(name: ArtworkName, bytes: ByteArray): Either<PodcastError, Boolean>
 
     companion object {
-        /** Now Playing's cover at its largest, as the library's covers are (ADR-026). */
+        /** Now Playing's cover at its largest, as the library's covers are. */
         const val ARTWORK_SIZE = 720
     }
 }

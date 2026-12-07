@@ -33,10 +33,10 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       # Built exactly as a fresh clone would be: there is no google-services.json here, so the app
-      # uses the committed placeholder (ADR-008). Nothing talks to Firebase, so no secrets are needed
+      # uses the committed placeholder (ADR-003). Nothing talks to Firebase, so no secrets are needed
       # and PRs from forks run everything.
 
-      # ADR-008 rule 5: a real Firebase config is never committed, even with `git add -f`.
+      # ADR-003 rule 5: a real Firebase config is never committed, even with `git add -f`.
       - name: No Firebase config committed
         run: |
           if git ls-files | grep -E '(^|/)google-services\.json$'; then
@@ -44,29 +44,29 @@ jobs:
             exit 1
           fi
 
-      # ADR-035 rule 2: no keystore is committed, even with `git add -f`. The upload key lives outside the repo.
+      # ADR-008 rule 2: no keystore is committed, even with `git add -f`. The upload key lives outside the repo.
       - name: No keystore committed
         run: |
           if git ls-files | grep -iE '\.(jks|keystore|p12)$'; then
-            echo "::error::A keystore is tracked. Remove it with git rm --cached; it's git-ignored (ADR-035)."
+            echo "::error::A keystore is tracked. Remove it with git rm --cached; it's git-ignored (ADR-008)."
             exit 1
           fi
 
-      # ADR-047 rule 5: this workflow uses no secret, so every PR, including one from a fork, runs all of it
-      # (ADR-008). The release workflow is the only one with secrets, in the `release` environment.
+      # ADR-008 rule 28: this workflow uses no secret, so every PR, including one from a fork, runs all of it
+      # (ADR-003). The release workflow is the only one with secrets, in the `release` environment.
       - name: No secrets in CI
         run: |
           if grep -nE 'secret[s][[:space:]]*[.[]' .github/workflows/ci.yml; then
-            echo "::error::ci.yml names a secret. Secrets belong only to the release workflow (ADR-047, rule 5)."
+            echo "::error::ci.yml names a secret. Secrets belong only to the release workflow (ADR-008, rule 28)."
             exit 1
           fi
 
-      # ADR-047 rule 7: every action is pinned to a full commit SHA, which its owner can't move, as they can a
+      # ADR-008 rule 30: every action is pinned to a full commit SHA, which its owner can't move, as they can a
       # tag. Dependabot keeps the pins up to date.
       - name: Actions pinned to commits
         run: |
           if grep -nE '^[[:space:]-]*uses:' .github/workflows/*.yml | grep -vE 'uses:[[:space:]]*(\./|[^@[:space:]]+@[0-9a-f]{40}([[:space:]]|$))'; then
-            echo "::error::An action isn't pinned to a full commit SHA. Pin it as owner/action@<sha> # vX.Y.Z (ADR-047, rule 7)."
+            echo "::error::An action isn't pinned to a full commit SHA. Pin it as owner/action@<sha> # vX.Y.Z (ADR-008, rule 30)."
             exit 1
           fi
 
@@ -86,7 +86,7 @@ jobs:
         run: ./gradlew :app:checkReleaseApkAudio
 
       # Every module's unitTest task: debug tests for Android modules, `test` for JVM ones. The
-      # screenshot tests have their own job (ADR-016).
+      # screenshot tests have their own job (ADR-004).
       - name: Unit tests
         run: ./gradlew unitTest -Prolabox.skipScreenshotTests
 
@@ -105,7 +105,7 @@ jobs:
           retention-days: 14
 
   # Screenshot tests: every golden in Git LFS is verified, and the actual and diff images of the ones
-  # that differ are uploaded when it fails (ADR-016). Needs no secrets, so PRs from forks run it too.
+  # that differ are uploaded when it fails (ADR-004). Needs no secrets, so PRs from forks run it too.
   screenshots:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -138,7 +138,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  # Firestore security rules against the emulator (ADR-010). The demo- project ID needs no Firebase
+  # Firestore security rules against the emulator (ADR-003). The demo- project ID needs no Firebase
   # project or credentials, so PRs from forks run it too.
   firestore-rules:
     runs-on: ubuntu-latest

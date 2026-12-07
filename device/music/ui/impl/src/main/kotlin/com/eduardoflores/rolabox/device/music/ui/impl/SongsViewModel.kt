@@ -33,7 +33,7 @@ internal val SongsSource.isSortedByName: Boolean
         is SongsSource.Artist, is SongsSource.GenreArtist, SongsSource.All -> true
     }
 
-/** The songs of the Songs screen, whichever its [SongsSource] (ADR-021). [SongsViewModelImpl] implements it. */
+/** The songs of the Songs screen, whichever its [SongsSource]. [SongsViewModelImpl] implements it. */
 internal abstract class SongsViewModel : ViewModel() {
     abstract val uiState: StateFlow<ListUiState<Song>>
 
