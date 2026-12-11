@@ -1,0 +1,45 @@
+appId: com.eduardoflores.rolabox
+---
+- launchApp:
+    clearState: true
+    permissions: { all: unset }
+- tapOn: "Use offline without an account"
+- extendedWaitUntil:
+    visible: "Music"
+    timeout: 10000
+# Music is the selected row; the center button opens it
+- tapOn:
+    point: "50%,77%"
+- extendedWaitUntil:
+    visible: "Allow"
+    timeout: 10000
+- tapOn: "Allow"
+- extendedWaitUntil:
+    visible: "Songs"
+    timeout: 15000
+# Wheel: two clockwise steps move the selection from Artists to Songs
+- swipe:
+    start: 491, 1444
+    end: 636, 1457
+    duration: 400
+- swipe:
+    start: 491, 1444
+    end: 636, 1457
+    duration: 400
+# Center opens the selected row (Songs), then the first song, which starts playing
+- tapOn:
+    point: "50%,77%"
+- extendedWaitUntil:
+    visible: "Back Room"
+    timeout: 10000
+- tapOn:
+    point: "50%,77%"
+    waitToSettleTimeoutMs: 0
+# The fixture songs last about 2 s and the queue moves on by itself, so pause
+# with the play/pause button (bottom of the ring) before checking anything
+- tapOn:
+    point: "50%,90%"
+    waitToSettleTimeoutMs: 0
+- assertVisible: "Now Playing"
+- assertVisible: "1 OF 17"
+- assertVisible: "Back Room"

@@ -1,0 +1,7 @@
+# One wheel step counter-clockwise (up a list).
+appId: com.eduardoflores.rolabox
+---
+- swipe:
+    start: 59%, 66%
+    end: 45%, 65%
+    duration: 400

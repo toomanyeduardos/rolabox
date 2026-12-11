@@ -1,0 +1,29 @@
+# Probe: play the 4-minute "formats" fixture, leave the app, pause from the media notification.
+appId: com.eduardoflores.rolabox
+---
+- runFlow: common/start-offline.yaml
+- runFlow: common/center.yaml          # Music
+- tapOn: "Allow"
+- repeat:
+    times: 2
+    commands:
+      - runFlow: common/turn-clockwise.yaml
+- runFlow: common/center.yaml          # Songs
+- repeat:
+    times: 30
+    while:
+      notVisible:
+        checked: true
+        containsDescendants:
+          - text: "MPEG-1 128 kbps 44.1 kHz, 4 minutes"
+    commands:
+      - runFlow: common/turn-clockwise.yaml
+- runFlow: common/center.yaml
+- assertVisible: "Now Playing"
+- pressKey: Home
+- swipe:
+    start: 50%, 1%
+    end: 50%, 70%
+- assertVisible: "MPEG-1 128 kbps 44.1 kHz, 4 minutes"
+- tapOn: "Pause"
+- assertVisible: "Play"

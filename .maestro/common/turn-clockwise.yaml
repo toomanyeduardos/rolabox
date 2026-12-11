@@ -1,0 +1,8 @@
+# One wheel step clockwise (down a list): a short straight swipe across the top of the ring.
+# The wheel reads the finger's angle around its center, so a chord turns it.
+appId: com.eduardoflores.rolabox
+---
+- swipe:
+    start: 45%, 65%
+    end: 59%, 66%
+    duration: 400

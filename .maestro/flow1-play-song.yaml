@@ -1,0 +1,16 @@
+# Flow 1: launch → Music → Songs → play a fixture song.
+appId: com.eduardoflores.rolabox
+---
+- runFlow: common/start-offline.yaml
+- runFlow: common/center.yaml          # Music
+- tapOn: "Allow"
+- assertVisible: "Artists"
+- runFlow:
+    file: common/turn-clockwise.yaml   # Albums
+- runFlow:
+    file: common/turn-clockwise.yaml   # Songs
+- runFlow: common/center.yaml
+- assertVisible: "Songs"
+- runFlow: common/center.yaml          # the first song
+- assertVisible: "Now Playing"
+- assertVisible: "\\d+ OF 17"     # fixture songs are ~1 s long, so playback may already have moved on

@@ -1,0 +1,13 @@
+# Flow 3: deny the permission twice → the Music row says to use Settings, and opens them.
+appId: com.eduardoflores.rolabox
+---
+- runFlow: common/start-offline.yaml
+- runFlow: common/center.yaml          # Music
+- tapOn: "(Don’t allow|Deny|Deny & don’t ask again)"   # API 33+ | API 30–32
+- assertVisible: "Allow music access to browse your songs. Select to ask again."
+- runFlow: common/center.yaml
+- tapOn: "(Don’t allow|Deny|Deny & don’t ask again)"   # API 33+ | API 30–32
+- assertVisible: "Allow music access in Settings. Select to open Settings."
+- runFlow: common/center.yaml
+- assertVisible: "App info"
+- assertVisible: "Permissions"

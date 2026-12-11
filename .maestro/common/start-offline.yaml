@@ -1,0 +1,10 @@
+# Spike agenticQA/01: fresh app state, past Sign in in no-account mode, on the main menu.
+# Maestro grants every permission on launch unless told not to, so the permission prompt is kept.
+appId: com.eduardoflores.rolabox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- tapOn: "Use offline without an account"
+- assertVisible: "Shuffle Songs"

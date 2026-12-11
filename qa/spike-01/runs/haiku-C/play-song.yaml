@@ -1,0 +1,50 @@
+appId: com.eduardoflores.rolabox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible: "Use offline without an account"
+    timeout: 10000
+- tapOn: "Use offline without an account"
+# Main menu: the first row (Music) is selected by default. Center opens it.
+- extendedWaitUntil:
+    visible: "Music"
+    timeout: 10000
+- tapOn:
+    point: "540,1720"
+# Music is opened for the first time, so the system permission prompt appears.
+- extendedWaitUntil:
+    visible: "Allow Rolabox to access music and audio on this device?"
+    timeout: 10000
+- tapOn:
+    id: "com.android.permissioncontroller:id/permission_allow_button"
+# Music menu: Artists is selected. Two wheel steps down reach Songs.
+- extendedWaitUntil:
+    visible: "Songs"
+    timeout: 20000
+- swipe:
+    start: "491,1444"
+    end: "636,1457"
+    duration: 400
+- swipe:
+    start: "491,1444"
+    end: "636,1457"
+    duration: 400
+- tapOn:
+    point: "540,1720"
+# Song list: the first song (Back Room) is selected. Center plays it.
+- extendedWaitUntil:
+    visible: "Back Room"
+    timeout: 10000
+- tapOn:
+    point: "540,1720"
+# Now Playing. Every point tap takes about 12 s here (Maestro waits for the hierarchy to settle,
+# and the progress bar keeps changing), while the fixture songs are about 2 s long. By the time
+# this check runs the queue has moved past the first song, so this checks that a song from the
+# 17-song queue is playing, not that it is the first song.
+- extendedWaitUntil:
+    visible: "Now Playing"
+    timeout: 20000
+- assertVisible: "\\d+ OF 17"

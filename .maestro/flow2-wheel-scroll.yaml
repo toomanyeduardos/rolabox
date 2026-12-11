@@ -1,0 +1,32 @@
+# Flow 2: scroll the Songs list with the wheel, past the screen and back.
+# The clean fixture set has 17 songs; 13 rows fit on the display.
+appId: com.eduardoflores.rolabox
+---
+- runFlow: common/start-offline.yaml
+- runFlow: common/center.yaml          # Music
+- tapOn: "Allow"
+- repeat:
+    times: 2
+    commands:
+      - runFlow: common/turn-clockwise.yaml
+- runFlow: common/center.yaml          # Songs
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Back Room"
+- repeat:
+    times: 14
+    commands:
+      - runFlow: common/turn-clockwise.yaml
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Stairwell"              # the 15th song, below the first screen
+- repeat:
+    times: 14
+    commands:
+      - runFlow: common/turn-counterclockwise.yaml
+- assertVisible:
+    checked: true
+    containsDescendants:
+      - text: "Back Room"

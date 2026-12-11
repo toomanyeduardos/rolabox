@@ -1,0 +1,5 @@
+# Press the wheel's center button.
+appId: com.eduardoflores.rolabox
+---
+- tapOn:
+    point: 50%, 77%
