@@ -845,6 +845,7 @@ internal class MediaPlayback @Inject constructor(
 
     private fun refresh(player: Player) {
         val loaded = items.isNotEmpty() && player.mediaItemCount == items.size
+        if (loaded) followLength(player)
         val device = player.deviceInfo
         val range = device.maxVolume - device.minVolume
         state.update { snapshot ->
@@ -863,6 +864,20 @@ internal class MediaPlayback @Inject constructor(
                 isSeeking = loaded && hold != null,
                 volume = if (range > 0) (player.deviceVolume - device.minVolume) * MAX_VOLUME / range else 0,
             )
+        }
+    }
+
+    /**
+     * The current item's duration becomes the length the player knows, once it knows it and each time it reads a
+     * better one. A feed's length leaves out the ads inserted into the audio, and the library's can be off too: the
+     * screens show the audio's own length, as the system's controls do.
+     */
+    private fun followLength(player: Player) {
+        val index = player.currentMediaItemIndex
+        val item = items.getOrNull(index) ?: return
+        val known = player.length() ?: return
+        if (item.duration != known) {
+            items = items.toMutableList().also { it[index] = item.copy(duration = known) }
         }
     }
 
@@ -1133,8 +1148,8 @@ private const val MAX_VOLUME = 100
 
 /**
  * An episode alone, as a queue: its title, its show as the artist and the show's owner as the album, its length, and
- * its enclosure's URL. An episode with no length known plays with none until the
- * player knows it.
+ * its enclosure's URL. Its length is the one the podcasts know, none when they know none, until the player knows
+ * the audio's own.
  */
 private suspend fun Podcasts.queueOf(episodeId: EpisodeId): Either<PlaybackError, List<QueuedItem>> = either {
     val episode = repository.getEpisode(episodeId).mapLeft(PlaybackError::Podcasts).bind()

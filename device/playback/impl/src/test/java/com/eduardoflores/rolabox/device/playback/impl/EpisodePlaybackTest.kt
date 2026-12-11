@@ -318,6 +318,20 @@ class EpisodePlaybackTest {
     }
 
     @Test
+    fun anEpisodeWhoseFeedSaysItIsShorter_hasTheLengthOfItsAudio_onceThePlayerReadsIt() = scope.runTest {
+        // A feed's length often leaves out the ads inserted into the audio.
+        podcasts.episodes = listOf(episode.copy(length = 30.seconds))
+
+        playback.play(source, item)
+        assertEquals(30.seconds, playback.currentItem.first()?.duration)
+        ready()
+        tick()
+
+        assertNear(LENGTH_MS.milliseconds, playback.currentItem.first()!!.duration)
+        assertNear(LENGTH_MS.milliseconds, playback.queue.first().single().duration)
+    }
+
+    @Test
     fun playingToTheEnd_marksTheEpisodePlayed_andNothingPlaysAfterIt() = scope.runTest {
         playback.play(source, item)
         playback.seekTo(LENGTH_MS.milliseconds - 1.seconds)

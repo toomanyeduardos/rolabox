@@ -85,6 +85,9 @@ it is.
 
 - **An icon for Shuffle and one for Repeat show while they are on,** with a different one for Repeat
   One. Shuffle Songs' queue shows the Shuffle icon, since it plays shuffled, whatever the setting says.
+- **The time is the audio's own length** once the player has read it, as the system's controls show
+  it. Until then it is the library's length, or the feed's for an episode, which can be shorter: a
+  feed's length often leaves out the ads inserted into the audio.
 - The icons are drawn by the design system ([ADR-004](../adr/004-ui-design-system-accessibility-and-screenshots.md)) and
   are in `player-designs/device`.
 
