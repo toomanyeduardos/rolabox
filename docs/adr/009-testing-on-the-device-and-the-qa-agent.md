@@ -1,0 +1,405 @@
+# ADR-009: Testing on the device and the QA agent
+
+- **Status:** Accepted
+- **Date:** 2026-12-11
+- **Author:** Eduardo Flores
+- **Reviewers:** AI-assisted review
+
+## Context
+
+Only the developer tests Rolabox. Unit tests (ADR-001, ADR-002) and screenshot tests (ADR-004) run
+on the JVM with fakes and call screens directly. They can't reach Android's own UI (the permission
+prompt, system settings, the media notification), the real library scan, or playback across a
+restart. Those flows are checked by hand, on manual test cards (library/04, playback/03,
+launch/15), on one phone.
+
+The agentic QA epic (agenticQA/00) adds two things:
+
+- An AI agent that runs the app on an emulator, checks finished cards against their acceptance
+  criteria, explores for new bugs, and files them.
+- Saved tests that replay in CI with no AI.
+
+Spike agenticQA/01 (December 2026) tried both on the emulator, and measured:
+
+- **The tools.** Maestro and Compose + UI Automator (in a `com.android.test` module) each ran the
+  same 3 flows 30 of 30 times, on API 34 and API 30.
+  - Maestro took about 20 minutes to write them and needs no build between tries.
+  - UI Automator ran faster, but took about 1.5 hours to write, needed a Gradle build and install
+    for every try, and read stale screens on API 34 unless its cache was cleared before every read.
+- **The wheel.** It can be tested as it is. A straight swipe across the top of the ring turns it
+  one step, and its buttons and center are point taps. No accessibility actions or key handling are
+  needed.
+- **The models.** Haiku, Sonnet and Opus each checked a card, explored with two planted bugs, and
+  wrote a test.
+  - Sonnet matched Opus on every verdict at about half the cost, and found a real bug.
+  - Haiku left most items inconclusive and weakened its test.
+  - Only Opus wrote a test that held up when rerun. Sonnet's passed 4 times while it was writing
+    it, then failed 3 of 3 reruns.
+- **How agents fail.** Two of three agents ran `pm grant` to get past a state a user can't skip.
+  Agents weaken a check rather than fail it, and an agent's "it passed" isn't proof.
+- **Flakiness.** The 2 s fixture songs caused the one flaky test and every doubtful bug report.
+
+No ADR owns device tests or the QA agent. ADR-004 owns only screenshot tests, so this is a new area
+(ADR-000, "When to write what", step 4).
+
+## Decision
+
+### The tool: Maestro, with adb for checks
+
+We will write saved device tests as **Maestro** flows: YAML files run by the Maestro CLI against
+the installed debug APK. The agent drives the app with Maestro too. It checks what the screen
+doesn't show with adb:
+
+- `uiautomator dump`: the screen's tree.
+- `dumpsys media_session`: the player's state and current item.
+- `dumpsys notification --noredact`: the media notification.
+- logcat: crashes and ANRs.
+
+There is no `com.android.test` module, so ADR-001 rule 31's three base plugins are unchanged.
+
+Maestro is installed outside Gradle, so its version isn't in `gradle/libs.versions.toml`. It is
+the `rolabox.maestroVersion` property in `gradle.properties`. CI installs exactly that version, by
+setting `MAESTRO_VERSION` for Maestro's install script, and a developer installs the same one
+locally. Updating Maestro is a pull request that changes the property and passes the smoke suite.
+
+### Which kind of test owns what
+
+Rolabox has four kinds of test. Each check goes to the cheapest one that can see what it checks, so
+a Maestro flow only checks what none of the others can.
+
+| | Unit tests | Screenshot tests | Instrumented tests | Maestro flows |
+| --- | --- | --- | --- | --- |
+| Rules in | ADR-001, ADR-002 | ADR-004 | ADR-001 | this ADR |
+| Where | each module's `src/test` | each module's `src/test` (`PreviewSnapshotTest`) | `src/androidTest` | `.maestro/` |
+| Runs on | the JVM | the JVM (Paparazzi) | a device, inside the app's process | a device, outside the app |
+| The app | one class, with fakes | one preview | the real code, with fakes bound by `@TestInstallIn` | the real debug APK, with nothing faked |
+| Run by | `check`, CI on every PR | `check`, CI on every PR | the developer, before a release | CI on every PR (smoke) and nightly |
+| Takes | milliseconds | seconds | seconds per test | 15 to 60 s per flow |
+
+What each one owns:
+
+- **Unit tests own logic.**
+  - ViewModels' states, repositories, use cases and mappers.
+  - Errors turned into types.
+  - What a wheel event does on a screen.
+  - Text formatting, such as `3 OF 17`.
+- **Screenshot tests own how things look.**
+  - Every preview, in light, dark and at font scale 1.5 (ADR-004).
+  - They check pixels, never behaviour.
+- **Instrumented tests own wiring inside the app that needs Android but not the real data.**
+  - The assembled Hilt graph (`AssembledGraphTest`).
+  - Navigation between screens, with a fake library (`DeviceNavigationTest`).
+  - The playback service (`PlaybackServiceTest`).
+  - A screen's touch and keyboard handling (`SignInScreenTest`).
+- **Maestro flows own a user's path through the real app and the real Android.**
+  - The permission prompt and system settings.
+  - The real library scan of real files.
+  - Playback as the system reports it.
+  - The media notification.
+  - A restart or a cleared app.
+  - Several screens in a row, as the user moves through them.
+
+A flow never checks again what a lower kind already checks. If a flow fails on logic, the fix comes
+with a unit test that would have caught it.
+
+### Where tests live, and their names
+
+- Flows are in `.maestro/` at the root. Steps shared between flows are in `.maestro/common/`, and
+  aren't run as tests themselves.
+- A flow is named after the card it covers: `<area>-<NN>-<what>.yaml`, such as
+  `library-04-deny-twice.yaml`. A bug card with no area number uses its Trello number:
+  `bug-185-shuffle-without-permission.yaml`.
+- A flow's first comment names the card and the criterion it checks, and anything in that criterion
+  it doesn't check.
+
+### Two tiers, neither in `check`
+
+- **Smoke:** flows tagged `smoke`, the core paths. They run on every pull request, on an API 34
+  emulator in GitHub Actions, and a failure blocks the merge. What makes a flow smoke is in "How
+  the suite grows".
+- **Full suite:** every flow except quarantined ones. It runs nightly on API 34. The permission
+  flows also run on API 30, where the prompt's wording is different.
+- **Not in `check`.** Nothing that needs a device or an emulator is part of `./gradlew check`, which
+  stays a JVM-only build that runs anywhere.
+- **No AI in CI.** The QA agent never runs in CI. CI runs only saved flows, which use no AI and
+  cost nothing.
+
+### How the suite grows
+
+The suite is built up card by card, and kept. It isn't written once, and it isn't thrown away
+after a feature ships.
+
+- **New code is checked by itself first.** While a card is built, the developer or the QA agent
+  checks its Acceptance criteria and Should NOT items on the device. A check done by the agent
+  costs AI each time it's repeated, so what's worth keeping becomes a saved flow, which then runs
+  for free.
+- **A user-facing card ships with its flows.** A card that changes what the user sees or does is
+  Done when its checkable criteria have flows, in the same pull request or in a follow-up the card
+  links to. Otherwise the card says why it has none, for example audio output or a Bluetooth
+  headset, which stay manual. A card that changes no behaviour, such as a refactor or a build
+  change, needs no flow: the existing suite is its check.
+- **`qa/coverage.md` maps each card to its flows,** so a gap is visible.
+- **A new flow runs nightly by default.** It joins smoke only when the developer decides it should.
+
+**What makes a flow smoke.** Smoke answers "is the app broken?", not "is this feature right?". It
+holds only the paths without which the app is unusable:
+
+- launch to the main menu;
+- playing a song;
+- pause, resume, ⏮ and ⏭;
+- the music permission flow;
+- state kept across a restart.
+
+The smoke suite stays near 10 minutes. A flow joins it only if it covers a path like those and
+fits in that time. To add one past the limit, another flow is moved to nightly.
+
+### What a pull request runs
+
+A pull request runs two sets of flows, in the smoke job:
+
+- **The smoke suite,** to show nothing core broke.
+- **Every flow the pull request adds or changes.** The job finds the changed `.maestro/*.yaml`
+  files and runs them too, so new code's flows run in the pull request that brings them, not first
+  that night. A change to a file in `.maestro/common/` runs every flow, since any of them may use
+  it.
+
+Running a flow in its pull request doesn't replace the 10-run gate: the gate is how the flow got
+there.
+
+Everything else runs nightly. That is where a change that breaks an older flow outside smoke shows
+up. A nightly failure gets a Backlog card the next day, or falls under the flaky-test rule if it
+has no code cause.
+
+There is no selection of "the flows this change affects". Maestro can't tell which flows a code
+change touches, and a hand-kept map from modules to flows would go stale. The nightly run covers
+that gap. If the full suite grows past about 30 minutes, this is revisited.
+
+### What a flow looks like, and how it runs
+
+A flow is a YAML file. It has a config section, a `---` line, then commands run top to bottom, and
+the first command that fails stops it. Text selectors are regular expressions that match the whole
+text.
+
+```yaml
+# library/04: deny the permission twice → the Music row says to use Settings.
+# Checks: Acceptance criteria 2 and 3. Doesn't check: the Settings screen's own contents.
+appId: com.eduardoflores.rolabox
+name: library-04-deny-twice
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true                    # a fresh install's state
+    permissions:
+      all: unset                        # otherwise Maestro grants every permission
+- tapOn: "Use offline without an account"
+- tapOn:
+    id: "wheel_center"                  # a test tag (agenticQA/03); opens Music
+- tapOn: "(Don’t allow|Deny|Deny & don’t ask again)"   # API 33+ | API 30–32
+- assertVisible: "Allow music access to browse your songs. Select to ask again."
+- tapOn:
+    id: "wheel_center"
+- tapOn: "(Don’t allow|Deny|Deny & don’t ask again)"
+- assertVisible: "Allow music access in Settings. Select to open Settings."
+```
+
+Flows run in four ways. Each needs the debug APK installed on a running emulator or device, with
+the fixture songs pushed.
+
+| Who | When | How |
+| --- | --- | --- |
+| The developer | while writing a flow, or on demand | `maestro test .maestro/library-04-deny-twice.yaml`, or `maestro test .maestro --include-tags smoke` |
+| CI, smoke job | every pull request, and it blocks the merge | a GitHub Actions job boots an API 34 emulator, installs the debug APK, pushes fixtures, and runs `--include-tags smoke`, then each flow the pull request adds or changes |
+| CI, nightly job | every night, and by hand from the Actions tab | the whole suite with `--exclude-tags quarantine` on API 34, then the permission flows on API 30 |
+| The QA agent | on demand, when the developer runs the `rolabox-qa` skill | it runs flows and ad hoc Maestro commands while it checks a card, and the 10-run gate on flows it writes |
+
+The full guide is in [`.maestro/README.md`](../../.maestro/README.md). It covers:
+
+- shared steps;
+- the keywords and selectors used most;
+- how big a flow is;
+- the traps the spike found.
+
+### How the device is exposed to tests
+
+Test tags are added to the wheel's buttons and center, the display's rows and Now Playing's fields.
+The app's root sets `testTagsAsResourceId`, so Maestro sees each tag as an `id`. The tags are
+defined with the parts they tag, in `:common:designsystem` (ADR-005 rule 23). Turning the wheel
+stays a swipe, in screen percentages.
+
+No accessibility actions and no D-pad or key handling are added for tests. Making the wheel usable
+with TalkBack is an accessibility decision for ADR-004, made for its users, not for tests. ADR-004
+and ADR-005 are unchanged.
+
+### Debug-only test hooks
+
+Tests need to start from a known state and get past Sign in without real credentials. They do it
+through two debug-only hooks:
+
+- **State reset:** clears the library index, the "already asked" flag and the preferences.
+  `pm clear` may be enough.
+- **No-account mode:** set from adb or an intent extra, with no tap on the Sign in screen.
+
+Hooks live only in debug source sets. A check on the release APK, like `checkReleaseApkAudio`,
+fails the build when a hook is present.
+
+### The QA agent
+
+The agent is the `rolabox-qa` skill in `.claude/skills/`. It runs a subagent with limited tools,
+locally and on demand, never in CI.
+
+- **What it may write:** only `qa/` (its notes and reports) and `.maestro/` (flows it proposes).
+  It never edits the app's or any module's sources or build files. It files bugs and never fixes
+  them.
+- **What it may change on the device:** only `pm clear`, the same reset a user gets from "Clear
+  storage". It never uses `pm grant`, `pm revoke` or settings changes to get past a state, unless
+  the item it checks is about that state.
+- **Honest verdicts.** Each item is pass, fail or inconclusive.
+  - An item that isn't clear is inconclusive, never a pass, and says what blocked it.
+  - A check weaker than its item is named in the report, with how it's weaker.
+  - A bug is filed only with steps the agent has run again. A doubtful one is filed as "decide if
+    intended".
+- **Its notes are in the repo, and reviewed.**
+  - `qa/playbook.md` says how to drive this app. The agent reads it before every run. It proposes
+    additions in its report and never writes them itself; the developer accepts them in a pull
+    request, like code. Agents learn wrong lessons, such as `pm grant` as a shortcut, and saved
+    automatically those would become rules.
+  - `qa/findings.md`, `qa/explore-log.md`, `qa/charters.md` and `qa/coverage.md` are committed.
+  - Run reports go in `qa/runs/`, which is gitignored: the result lands on the Trello card and in
+    `findings.md`. Screenshots and Maestro output are never committed.
+  - The agent doesn't use Claude's own memory, which is per machine and reviewed by nobody.
+
+### What the agent checks, and where bugs go
+
+The agent checks a card's **Acceptance criteria** and **Should NOT** sections, written to the card
+template from agenticQA/04. That template also has **Setup** and **Stays manual** sections. The
+agent comments its result on the card and sets the card's QA label. A bug it finds goes to Backlog
+with the 🪳 Bug label and a link to the card it came from.
+
+### Which model does which job
+
+| Job | Model |
+| --- | --- |
+| Check a card | Sonnet |
+| Explore for bugs | Sonnet |
+| Write a saved flow | Sonnet behind the 10-run gate; Opus after two failed attempts |
+
+Haiku isn't used: it gave up at the first obstacle and weakened checks. These choices come from one
+run per model. A model is changed for a job only after a new measurement, with agenticQA/08's
+planted bugs, shows it does at least as well.
+
+### The 10-run gate
+
+A flow written or changed by anyone, agent or developer, counts only after **10 passing runs in a
+row**, run apart from the attempts that wrote it. If it fails, it goes back with the failing run's
+output. The developer reviews every flow in its pull request, and decides whether it joins the
+smoke suite.
+
+### Flaky tests
+
+A flow that fails twice in CI with no code cause is tagged `quarantine`, which takes it out of both
+suites, and gets a Backlog card. The developer fixes it, and it rejoins after passing the 10-run
+gate again, or deletes it.
+
+## Alternatives considered
+
+- **Compose + UI Automator in a `com.android.test` module.** Native Kotlin, faster runs, and it can
+  check state inside the app. But each try needs a Gradle build and install, which makes the
+  agent's write-run-fix loop 30 to 60 s slower. It took about four times as long to write the same
+  flows, read stale screens on API 34, and would need a fourth base plugin (ADR-001 rule 31). It
+  wins where internals matter. Rolabox's device flows are about what the user sees, which Maestro
+  and `dumpsys` cover.
+- **Compose tests in `:app`'s `androidTest`.** These replace the library and the permission with
+  fakes (ADR-001 rule 39), so they can't test the real permission path or scan. A revoke also kills
+  the process they run in.
+- **Plain adb scripts as the saved-test format.** No dependency, but no selectors and no waiting,
+  so every script would build them again. adb stays the agent's checking tool, not a test format.
+- **Custom accessibility actions or D-pad keys on the wheel.** They'd make flows independent of
+  coordinates, and actions would help TalkBack users. The spike showed tests don't need either,
+  and adding them for tests would change the device's input (ADR-005) for the wrong reason. Test
+  tags give stable selectors at no cost to the design.
+- **Paid device clouds (Maestro Cloud and the like).** They cover real phones, but cost money each
+  month. GitHub's hosted runners are free for a public repository and support KVM, so an emulator
+  runs at a usable speed.
+- **Running the agent in CI.** It would check every pull request, but it costs AI on every run, and
+  its verdicts need a person to read them. Saved flows give CI the same checks for free once they
+  exist.
+- **Running only the flows a change affects.** It would give faster feedback on large suites, but
+  Maestro has no way to know which flows a code change reaches. A map from modules to flows, kept
+  by hand, would drift. Smoke on every PR plus the full suite nightly costs one night's delay for a
+  break outside smoke, which a suite this size can afford.
+- **Running the full suite on every pull request.** It catches everything before merging, but each
+  flow added makes every pull request slower. Smoke plus changed flows keeps the PR job near
+  10 minutes however the suite grows.
+- **Letting the agent save what it learns.** Less upkeep, but in the spike agents drew wrong
+  lessons that would have become rules. The playbook is reviewed like code instead.
+
+## Consequences
+
+- Core flows are checked on every pull request, on a real Android, for free.
+- Adding a flow needs no build and no Kotlin: an agent writes, runs and fixes one in seconds.
+- Flows see only the screen and what `dumpsys` prints. A bug inside the app that shows nothing on
+  screen is for unit tests.
+- Swipes and point taps break when the layout moves, until agenticQA/03's test tags replace them.
+- Maestro is a second toolchain outside Gradle, with its own version to keep current, and Java 17
+  on the machine running it.
+- Audio output, Bluetooth, battery, and phones other than the emulator stay manual. agenticQA/09
+  writes down each manual item and why.
+- Every flow costs CI time. The smoke suite is kept small on purpose, and the rest runs nightly.
+
+## Rules
+
+1. `[convention]` Saved device tests are Maestro flows in `.maestro/`, with shared steps in
+   `.maestro/common/`. There is no `com.android.test` module.
+2. `[planned]` CI installs exactly the Maestro version in `rolabox.maestroVersion`, in
+   `gradle.properties` (agenticQA/06: https://trello.com/c/VImGm42F).
+3. `[convention]` A flow is named `<area>-<NN>-<what>.yaml` after the card it covers, and its first
+   comment names the card, the criterion it checks, and what it doesn't check.
+4. `[convention]` Nothing that needs a device or an emulator runs in `./gradlew check`.
+5. `[planned]` Flows tagged `smoke` run on an emulator on every pull request, and block merging. The
+   full suite, and the permission flows on API 30, run nightly (agenticQA/06:
+   https://trello.com/c/VImGm42F).
+6. `[convention]` Every flow that involves a permission launches with `permissions: { all: unset }`.
+7. `[convention]` Test tags for the device's parts are defined in `:common:designsystem`, with the
+   parts. No accessibility action or input handling is added to the device for tests.
+8. `[convention]` Test hooks live only in debug source sets.
+9. `[planned]` A check fails the build when the release APK contains a test hook (agenticQA/03:
+   https://trello.com/c/bbSO3GwT).
+10. `[planned]` The QA agent can write only `qa/` and `.maestro/`. This is verified by asking it to
+    edit app code and seeing it refused (agenticQA/07a: https://trello.com/c/AcqaXFBg).
+11. `[convention]` The QA agent files bugs and never fixes them. The only state change it makes on
+    the device is `pm clear`, unless the item it checks is about that state.
+12. `[convention]` An item the agent can't settle is inconclusive, never a pass, and names what
+    blocked it. A check weaker than its item is named in the report.
+13. `[convention]` The agent proposes playbook changes in its report. `qa/playbook.md` changes only
+    in a pull request the developer reviews.
+14. `[planned]` `qa/runs/` is gitignored, and screenshots and Maestro output are never committed
+    (agenticQA/07a: https://trello.com/c/AcqaXFBg).
+15. `[convention]` A new or changed flow counts only after 10 passing runs in a row, run apart from
+    the attempts that wrote it.
+16. `[convention]` The model for a QA job changes only after a new measurement shows the new one
+    does at least as well.
+17. `[convention]` A flow that fails twice in CI with no code cause is tagged `quarantine` and gets
+    a Backlog card. The developer fixes it, and it passes rule 15 again before it rejoins, or
+    deletes it.
+18. `[convention]` The agent checks a card's Acceptance criteria and Should NOT sections, from the
+    card template (agenticQA/04).
+19. `[planned]` The app's root sets `testTagsAsResourceId`, so flows select the device's parts by
+    `id` (agenticQA/03: https://trello.com/c/bbSO3GwT).
+20. `[convention]` Each check goes to the kind of test that owns it, in "Which kind of test owns
+    what": logic in unit tests, looks in screenshot tests, wiring with fakes in instrumented tests,
+    and only a user's path through the real app and Android in a Maestro flow.
+21. `[convention]` A flow starts from a clean state, depends on no other flow, and waits with
+    assertions, never with fixed sleeps.
+
+22. `[convention]` A card that changes what the user sees or does is Done when its checkable
+    criteria have flows, or when the card says why it has none. `qa/coverage.md` maps each card to
+    its flows.
+23. `[convention]` A new flow runs nightly. It's tagged `smoke` only by the developer, only for a
+    path without which the app is unusable, and only while the smoke suite stays near 10 minutes.
+24. `[planned]` The pull request job runs the smoke suite and every flow the pull request adds or
+    changes, and every flow when a file in `.maestro/common/` changes (agenticQA/06:
+    https://trello.com/c/VImGm42F).
+
+**Conformance.** Rules 2, 5, 9, 10, 14, 19 and 24 are `[planned]`, each with the card that builds its
+check. The rest are for review, which `/adr-enforcer` helps with.
