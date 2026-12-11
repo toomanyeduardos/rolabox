@@ -190,6 +190,17 @@ class MediaPlaybackTest {
     }
 
     @Test
+    fun aSongWhoseLibraryDurationIsWrong_hasTheLengthOfItsAudio_onceThePlayerReadsIt() = scope.runTest {
+        library.songs = library.songs.map { if (it.id == SongId(2)) it.copy(duration = 9.seconds) else it }
+
+        playback.play(PlaybackSource.AllSongs, item(2))
+        ready()
+        tick()
+
+        assertNear(12.seconds, playback.currentItem.first()!!.duration)
+    }
+
+    @Test
     fun play_givesEachItemTheArtworkOfItsSong_whichTheSessionLoads() = scope.runTest {
         playback.play(PlaybackSource.ByAlbum(album.id), item(2))
 
