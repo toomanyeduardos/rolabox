@@ -34,9 +34,10 @@ import kotlinx.coroutines.cancel
 /**
  * Owns the player and its session: nothing else holds the [ExoPlayer]. The device reaches it through
  * a `MediaController`, as the system's controls and the media buttons do, so every way in plays the same
- * player. Media3 makes it a foreground service while the player plays, with the media notification, and takes the
- * notification away when nothing is loaded. It stores where it is when it stops, and what a media button resumes after
- * the app was killed is what was stored.
+ * player. Media3 makes it a foreground service while the player plays and for ten minutes after it pauses, and
+ * the media notification shows only then. It plays on in the background, and stops when the app is closed from the
+ * recents. It stores where it is when it stops, and what a media button resumes after the app was closed or killed is
+ * what was stored.
  */
 @AndroidEntryPoint
 internal class PlaybackService : MediaSessionService() {
@@ -100,26 +101,50 @@ internal class PlaybackService : MediaSessionService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
 
-    // Dismissed while it plays, it plays on. Media3 would stop it whenever the player isn't making sound at that
-    // moment, so it is only asked when the player isn't about to: a call or buffering is still playing.
+    // The notification shows only while the service is in the foreground, so the system takes it away with the process.
+    // Media3 would also show it for a queue that was loaded and never played, and once the service has left the
+    // foreground some time after a pause. The service isn't started then, so the system doesn't tell it that the app
+    // was closed: it kills the process, and the notification would stay on screen with nothing behind it.
     //
-    // Dismissed with nothing playing, the service stops and its notification goes with it. Media3 only stops
-    // it, and the system kills the process right after, before onDestroy, so what Media3 posts while it stops stays
-    // on screen. So the session is removed first, which keeps Media3 from posting, and the notification is cancelled.
+    // With nothing loaded, or the session gone, Media3 removes it itself, and drops one still waiting for its artwork.
+    //
+    // Void is the type of the method it overrides.
+    @Suppress("ForbiddenVoid")
+    @OptIn(UnstableApi::class)
+    override fun onUpdateNotificationAsync(
+        session: MediaSession,
+        startInForegroundRequired: Boolean,
+    ): ListenableFuture<Void?> {
+        val isLoaded = isSessionAdded(session) && session.player.mediaItemCount > 0
+        if (startInForegroundRequired || !isLoaded) {
+            return super.onUpdateNotificationAsync(session, startInForegroundRequired)
+        }
+        removeNotification()
+        return Futures.immediateFuture(null)
+    }
+
+    @OptIn(UnstableApi::class)
+    private fun removeNotification() {
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        getSystemService(NotificationManager::class.java)
+            .cancel(DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID)
+    }
+
+    // Closing the app stops playback, whether it plays or is paused. Media3 would let it play on.
+    //
+    // The service stops and its notification goes with it. Media3 only stops it, and when it wasn't in the foreground
+    // the system kills the process right after, before onDestroy, so what Media3 posts while it stops stays on screen.
+    // So the session is removed first, which keeps Media3 from posting, and the notification is cancelled.
     @OptIn(UnstableApi::class)
     override fun onTaskRemoved(rootIntent: Intent?) {
-        val current = session
-        if (current?.player?.playsOn() == true) return
-        current?.let { idle ->
-            removeSession(idle)
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            getSystemService(NotificationManager::class.java)
-                .cancel(DefaultMediaNotificationProvider.DEFAULT_NOTIFICATION_ID)
+        session?.let { current ->
+            removeSession(current)
+            removeNotification()
         }
         super.onTaskRemoved(rootIntent)
-        // The process may outlive this, and the app be opened again. A session the service no longer has would play
-        // with no foreground and no notification, so it goes: its controller disconnects, and connects to a new
-        // service.
+        // The process outlives this when it was playing, or an episode is downloading, and the app may be opened again.
+        // A session the service no longer has would play with no foreground and no notification, so it goes: its
+        // controller disconnects, and connects to a new service.
         release()
     }
 
@@ -131,7 +156,7 @@ internal class PlaybackService : MediaSessionService() {
 
     private fun release() {
         session?.run {
-            resumption.ifPresent { it.storeFrom(player) }
+            resumption.ifPresent { it.onServiceStopping(player) }
             player.release()
             release()
         }
@@ -163,13 +188,6 @@ internal fun buildPlayer(
     .setHandleAudioBecomingNoisy(true)
     .apply(configure)
     .build()
-
-/**
- * Whether the player goes on without the app: an item is loaded and asked to play, even if a call has it silent for
- * now or it is buffering. Paused, ended or with nothing loaded, it doesn't.
- */
-internal fun Player.playsOn(): Boolean =
-    playWhenReady && (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING)
 
 /** The connection hint that marks Rolabox's own controller, which [SessionConnection] sends. */
 internal const val OWN_CONTROLLER = "com.eduardoflores.rolabox.OWN_CONTROLLER"

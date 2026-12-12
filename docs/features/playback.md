@@ -1,6 +1,6 @@
-# Playback: Shuffle and Repeat
+# Playback: Shuffle, Repeat and closing the app
 
-What Shuffle, Repeat and Shuffle Songs do. This is a living doc: a ticket that changes the
+What Shuffle, Repeat and Shuffle Songs do, and what closing the app does. This is a living doc: a ticket that changes the
 behaviour updates it. The architecture behind it is
 [ADR-006](../adr/006-library-artwork-and-playback.md).
 
@@ -90,6 +90,17 @@ it is.
   feed's length often leaves out the ads inserted into the audio.
 - The icons are drawn by the design system ([ADR-004](../adr/004-ui-design-system-accessibility-and-screenshots.md)) and
   are in `player-designs/device`.
+
+## Closing the app
+
+- **Swiping the app away from the recents stops playback,** playing or paused. The service stops, the media
+  notification goes, and where it was is stored. Opening the app again loads it, paused, at that place.
+- **The media notification shows only while something plays, and for ten minutes after a pause.** Opening the app
+  loads what was stored and shows none until it plays. So closing the app never leaves one behind.
+- **Going to the background doesn't stop playback:** Home, another app and the screen turning off leave it playing.
+- **An episode still downloading finishes its download** after the app is closed. Only the audio stops.
+- **The system may still offer to resume,** on a card of its media controls, and a headphone button can. Nothing
+  plays until one is pressed (ADR-006, rule 43).
 
 ## What is restored
 

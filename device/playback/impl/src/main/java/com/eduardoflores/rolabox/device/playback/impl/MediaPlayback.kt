@@ -174,11 +174,8 @@ internal class MediaPlayback @Inject constructor(
     /** The list that was played, which is what is stored of the queue. */
     private var source: PlaybackSource? = null
 
-    /**
-     * What to write to [local], in order, so a clear stays one and an order is never lost. A point is only the latest:
-     * one followed by another is never written.
-     */
-    private val toStore = Channel<Write>(Channel.UNLIMITED)
+    /** What is written to [local], and of an episode to the podcasts. */
+    private val writes = Writes(local, podcasts.progress, scope)
     private var hold: Hold? = null
     private var listenedTo: Player? = null
 
@@ -243,7 +240,7 @@ internal class MediaPlayback @Inject constructor(
             state.map { it.isMoving }.distinctUntilChanged().collectLatest { moving ->
                 while (moving) {
                     delay(Tick)
-                    onPlayer { player ->
+                    whileLoaded { player ->
                         hold?.let { player.moveBy(it) }
                         refresh(player)
                     }
@@ -275,22 +272,11 @@ internal class MediaPlayback @Inject constructor(
         scope.launch {
             state.map { it.currentItem?.id to it.isPlaying }.distinctUntilChanged().collectLatest { (item, playing) ->
                 if (item != null) {
-                    onPlayer(::store)
+                    whileLoaded(::store)
                     while (playing) {
                         delay(StoreEvery)
-                        onPlayer(::store)
+                        whileLoaded(::store)
                     }
-                }
-            }
-        }
-        // A point that can't be written loses nothing but where to carry on from, so nothing is told.
-        scope.launch {
-            for (first in toStore) {
-                val writes = generateSequence(first) { toStore.tryReceive().getOrNull() }.toList()
-                writes.forEachIndexed { at, write ->
-                    val replaced =
-                        write is Write.Point && writes.drop(at + 1).any { it is Write.Point || it is Write.Clear }
-                    if (!replaced) write.to(local, podcasts.progress)
                 }
             }
         }
@@ -454,11 +440,14 @@ internal class MediaPlayback @Inject constructor(
         return resumed
     }
 
-    override fun storeFrom(player: Player) = store(player)
+    override fun onServiceStopping(player: Player) {
+        store(player)
+        forgetPlayer()
+    }
 
     /** Stores where it is now, if anything is loaded. */
     suspend fun storeNow() {
-        onPlayer(::store)
+        whileLoaded(::store)
     }
 
     private fun load(source: PlaybackSource, list: List<QueuedItem>, by: ShuffledBy?, index: Int) {
@@ -564,21 +553,21 @@ internal class MediaPlayback @Inject constructor(
             val episode = (item.id as? PlaybackItemId.Episode)?.let {
                 EpisodeProgress(it.id, position, player.length())
             }
-            toStore.trySend(Write.Point(point, episode))
+            writes.add(Write.Point(point, episode))
         }
     }
 
     /** The episode playing played to its end, which the podcasts mark played. */
     private fun storeEnded(player: Player) {
         val episode = items.getOrNull(player.currentMediaItemIndex)?.id as? PlaybackItemId.Episode ?: return
-        toStore.trySend(Write.Ended(episode.id, player.length()))
+        writes.add(Write.Ended(episode.id, player.length()))
     }
 
     /** Stores the order when it changes, apart from the point: a whole library's order is too large to write often. */
     private fun storeOrder() {
         val by = playQueue.shuffledBy
         val order = by?.let { shuffledBy -> PlayOrder(playQueue.order.map { items[it].id }, shuffledBy) }
-        toStore.trySend(Write.Order(order))
+        writes.add(Write.Order(order))
     }
 
     // A paused episode never goes on by itself, so pausing ends a wait for the network.
@@ -651,6 +640,16 @@ internal class MediaPlayback @Inject constructor(
                 action(player)
                 refresh(player)
             }
+        }
+    }
+
+    /**
+     * Runs [action] on the player only while something is loaded, without connecting to it otherwise: connecting starts
+     * the service, and what runs by itself must not start it again once the app was closed.
+     */
+    private suspend fun whileLoaded(action: (Player) -> Unit) {
+        withContext(connection.dispatcher) {
+            if (items.isNotEmpty()) onPlayer(action)
         }
     }
 
@@ -839,7 +838,7 @@ internal class MediaPlayback @Inject constructor(
         goingBack = false
         playerOrder = null
         wait.end()
-        toStore.trySend(Write.Clear)
+        writes.add(Write.Clear)
         player.clearMediaItems()
     }
 
@@ -920,6 +919,32 @@ private val RepeatMode.media3: Int
 
 /** Where an episode is, as the podcasts store it, with the length the player knows. */
 private data class EpisodeProgress(val episode: EpisodeId, val position: Duration, val length: Duration?)
+
+/**
+ * Writes what it is given in order, so a clear stays one and an order is never lost. A point is only the latest: one
+ * followed by another is never written. A point that can't be written loses nothing but where to carry on from, so
+ * nothing is told.
+ */
+private class Writes(local: PlaybackLocalDataSource, progress: EpisodeProgressRepository, scope: CoroutineScope) {
+    private val queue = Channel<Write>(Channel.UNLIMITED)
+
+    init {
+        scope.launch {
+            for (first in queue) {
+                val writes = generateSequence(first) { queue.tryReceive().getOrNull() }.toList()
+                writes.forEachIndexed { at, write ->
+                    val replaced =
+                        write is Write.Point && writes.drop(at + 1).any { it is Write.Point || it is Write.Clear }
+                    if (!replaced) write.to(local, progress)
+                }
+            }
+        }
+    }
+
+    fun add(write: Write) {
+        queue.trySend(write)
+    }
+}
 
 /**
  * A write to the stored point, or to an episode's progress, in the order they are made. A progress that can't be
