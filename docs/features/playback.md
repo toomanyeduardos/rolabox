@@ -74,6 +74,13 @@ it is.
 - **It doesn't read or change the Shuffle setting.** Its queue is shuffled because of how it was
   started, not because of the setting, so turning Shuffle off while it plays leaves it shuffled, and
   turning it to Albums leaves it by songs.
+- **With nothing to play, it opens Music,** which says why and what to do: it asks for the audio
+  permission, or opens Settings when Android won't ask again, or says that it is looking for music or
+  found none. That holds without the permission even when songs were indexed before it was revoked,
+  since none of them could be read. What is loaded stays loaded. Once there is music, the user is in
+  Music, and shuffling doesn't start by itself.
+- **Any other failure is told in a toast,** as for a song
+  ([device.md](device.md#when-playing-fails)).
 - **Repeat applies to it** as to any queue. With Repeat All, each round is a new random order of the
   library.
 - **The row plays on center.** It isn't a song, so it isn't a playable row in ADR-005's sense, and ⏯ on

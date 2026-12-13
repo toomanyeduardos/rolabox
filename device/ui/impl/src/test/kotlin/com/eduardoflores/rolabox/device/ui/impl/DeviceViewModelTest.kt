@@ -155,24 +155,47 @@ class DeviceViewModelTest {
     fun shuffleSongs_shufflesEverySong_andThenReportsIt() = runTest {
         val viewModel = observedViewModel()
         var playing = 0
+        var nothingToPlay = 0
 
-        viewModel.onShuffleSongsClick { playing++ }
+        viewModel.onShuffleSongsClick(onPlaying = { playing++ }, onNothingToPlay = { nothingToPlay++ })
 
         assertEquals(listOf<PlaybackSource>(PlaybackSource.AllSongs), playback.shuffleCalls)
         assertEquals(emptyList<FakePlayback.PlayCall>(), playback.playCalls)
         assertEquals(1, playing)
+        assertEquals(0, nothingToPlay)
     }
 
     @Test
-    fun shuffleSongsWithNothingToPlay_doesNothing_andSaysNothing() = runTest {
+    fun shuffleSongsWithNothingToPlay_reportsIt_andIsNoPlayFailure() = runTest {
         val viewModel = observedViewModel()
         playback.playResult = PlaybackError.NothingToPlay(PlaybackSource.AllSongs).left()
         var playing = 0
+        var nothingToPlay = 0
 
-        viewModel.onShuffleSongsClick { playing++ }
+        viewModel.onShuffleSongsClick(onPlaying = { playing++ }, onNothingToPlay = { nothingToPlay++ })
 
         assertEquals(0, playing)
-        assertEquals(null, viewModel.playFailure.value)
+        assertEquals(1, nothingToPlay)
+        assertNull(viewModel.playFailure.value)
+    }
+
+    @Test
+    fun shuffleSongsThatFails_saysWhy_andReportsNothing() = runTest {
+        val viewModel = observedViewModel()
+        val failures = mapOf(
+            PlaybackError.Library(LibraryError.Storage(StorageError.Corrupted)) to PlayFailure.LibraryUnavailable,
+            PlaybackError.PlayerUnavailable to PlayFailure.PlayerUnavailable,
+        )
+        var reports = 0
+
+        failures.forEach { (error, failure) ->
+            playback.playResult = error.left()
+
+            viewModel.onShuffleSongsClick(onPlaying = { reports++ }, onNothingToPlay = { reports++ })
+
+            assertEquals(failure, viewModel.playFailure.value)
+        }
+        assertEquals(0, reports)
     }
 
     @Test

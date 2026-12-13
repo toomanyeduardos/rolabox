@@ -19,7 +19,7 @@ interface PlaybackController {
      * Shuffle Songs: loads the whole list of [source] in a random order, by song, and starts playing a random
      * item of it at 0:00, in place of what was loaded. The queue stays shuffled whatever the Shuffle setting says, and
      * Repeat applies to it. Nothing changes on a `Left`, which [PlaybackError.NothingToPlay] is for a list with no
-     * items.
+     * items, and for a missing audio permission.
      */
     suspend fun shuffle(source: PlaybackSource): Either<PlaybackError, Unit>
 

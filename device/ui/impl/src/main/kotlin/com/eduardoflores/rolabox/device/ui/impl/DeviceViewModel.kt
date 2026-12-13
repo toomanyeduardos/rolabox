@@ -8,7 +8,7 @@ import com.eduardoflores.rolabox.device.playback.api.PlaybackSource
 import com.eduardoflores.rolabox.device.playback.api.SeekDirection
 import kotlinx.coroutines.flow.StateFlow
 
-/** Why a song click couldn't play, as the device tells the user. */
+/** Why a song click or Shuffle Songs couldn't play, as the device tells the user. */
 internal enum class PlayFailure {
     /** The list the song is in couldn't be read from the library. */
     LibraryUnavailable,
@@ -47,7 +47,10 @@ internal abstract class DeviceViewModel : ViewModel() {
      */
     abstract val clicks: StateFlow<Boolean>
 
-    /** Why the last song click couldn't play, until [onPlayFailureShown]. `null` when there is nothing to show. */
+    /**
+     * Why the last song click or Shuffle Songs couldn't play, until [onPlayFailureShown]. `null` when there is nothing
+     * to show.
+     */
     abstract val playFailure: StateFlow<PlayFailure?>
 
     /**
@@ -58,10 +61,11 @@ internal abstract class DeviceViewModel : ViewModel() {
 
     /**
      * Shuffle Songs: plays the whole library in a random order, from a random song, in place of what was loaded, and
-     * then calls [onPlaying]. With nothing to play, or when it can't, nothing happens and nothing is
-     * said: the row stays as it was.
+     * then calls [onPlaying]. With no songs to play, or without the permission to read them, it calls
+     * [onNothingToPlay] instead, and what was loaded stays. If playing fails in another way neither is called, and
+     * [playFailure] says why.
      */
-    abstract fun onShuffleSongsClick(onPlaying: () -> Unit)
+    abstract fun onShuffleSongsClick(onPlaying: () -> Unit, onNothingToPlay: () -> Unit)
 
     /** The message of [playFailure] was shown, so it isn't shown again. */
     abstract fun onPlayFailureShown()

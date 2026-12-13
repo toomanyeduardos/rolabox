@@ -22,6 +22,7 @@ import com.eduardoflores.rolabox.device.library.api.AlbumId
 import com.eduardoflores.rolabox.device.library.api.Artist
 import com.eduardoflores.rolabox.device.library.api.ArtistId
 import com.eduardoflores.rolabox.device.library.api.ArtworkRef
+import com.eduardoflores.rolabox.device.library.api.LibraryStatus
 import com.eduardoflores.rolabox.device.library.api.Song
 import com.eduardoflores.rolabox.device.library.api.SongId
 import com.eduardoflores.rolabox.device.library.testing.FakeArtworkRepository
@@ -439,6 +440,20 @@ class ShuffleAndRepeatTest {
 
         assertEquals(PlaybackError.NothingToPlay(allSongs).left(), result)
         assertEquals(0, player.mediaItemCount)
+    }
+
+    // Revoking the permission leaves the songs in the index, where the list still finds them.
+    @Test
+    fun shuffleSongs_withoutThePermission_hasNothingToPlay_andLeavesWhatIsLoaded() = scope.runTest {
+        playback.play(byAlbum(1), from = item(2))
+        val queue = queue()
+        library.status = LibraryStatus.PermissionMissing
+
+        val result = playback.shuffle(allSongs)
+
+        assertEquals(PlaybackError.NothingToPlay(allSongs).left(), result)
+        assertEquals(queue, queue())
+        assertEquals(item(2), playback.currentItem.first()?.id)
     }
 
     // Rule 7: the repeat mode is in the state whether or not anything is loaded.

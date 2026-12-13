@@ -72,7 +72,7 @@ private class FakeDeviceViewModel : DeviceViewModel() {
     override val playFailure = MutableStateFlow<PlayFailure?>(null)
 
     override fun onSongClick(source: PlaybackSource, songId: SongId, onPlaying: () -> Unit) = Unit
-    override fun onShuffleSongsClick(onPlaying: () -> Unit) = Unit
+    override fun onShuffleSongsClick(onPlaying: () -> Unit, onNothingToPlay: () -> Unit) = Unit
     override fun onPlayFailureShown() = Unit
     override fun onNext() = Unit
     override fun onPrevious() = Unit
