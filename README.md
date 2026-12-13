@@ -149,8 +149,8 @@ all), not test mode, then deploy the rules below.
 
 Requests to Firestore and Authentication carry a Firebase App Check token
 ([ADR-003](docs/adr/003-account-firebase-and-sync.md)). Release builds get it from Play Integrity, which passes only
-the app installed from Google Play. Debug builds use App Check's debug provider. The first time a
-debug build signs in or syncs, it logs a secret: filter logcat on `DebugAppCheckProvider`, and add
+the app installed from Google Play. Debug builds use App Check's debug provider, which logs
+a secret when the app starts, before any request: filter logcat on `DebugAppCheckProvider`, and add
 the secret under **App Check → Apps → Manage debug tokens** in your Firebase project. Until you do,
 a debug build is rejected by any product you enforce App Check on. Without enforcement, nothing
 changes. No token is ever fetched in no-account mode.
