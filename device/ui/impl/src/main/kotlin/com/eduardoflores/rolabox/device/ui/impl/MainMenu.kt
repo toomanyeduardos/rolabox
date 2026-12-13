@@ -47,8 +47,8 @@ internal fun EntryProviderScope<NavKey>.mainMenuEntry(
 /**
  * Turning moves the highlight, which stops at the first and last of the [shown] rows. Center on Now
  * Playing reports [onNowPlayingClick], on Music [onMusicClick], on Podcasts [onPodcastsClick], on Shuffle Songs
- * [onShuffleSongsClick], which plays, and on Settings [onSettingsClick]. Audiobooks isn't built, so it is
- * never in [shown].
+ * [onShuffleSongsClick], which plays or opens Music, and on Settings [onSettingsClick]. Audiobooks isn't built, so
+ * it is never in [shown].
  *
  * The highlight is the row, not its place: when Now Playing appears above it, the highlight stays on the
  * row it was on. It is saved with the entry like every list's.

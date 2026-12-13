@@ -24,6 +24,7 @@ import com.eduardoflores.rolabox.device.library.api.ArtworkRef
 import com.eduardoflores.rolabox.device.library.api.ArtworkRepository
 import com.eduardoflores.rolabox.device.library.api.LibraryError
 import com.eduardoflores.rolabox.device.library.api.LibraryRepository
+import com.eduardoflores.rolabox.device.library.api.LibraryStatus
 import com.eduardoflores.rolabox.device.library.api.Song
 import com.eduardoflores.rolabox.device.library.api.SongId
 import com.eduardoflores.rolabox.device.playback.api.ItemDownload
@@ -341,7 +342,11 @@ internal class MediaPlayback @Inject constructor(
     }
 
     // Shuffle Songs: shuffled by songs whatever the setting says, from a random item, of those that can be played.
+    // The index keeps its songs when the audio permission is revoked, and none of them could be read.
     override suspend fun shuffle(source: PlaybackSource): Either<PlaybackError, Unit> = either {
+        ensure(library.observeStatus().first().getOrNull() != LibraryStatus.PermissionMissing) {
+            PlaybackError.NothingToPlay(source)
+        }
         val all = queueOf(source, library, podcasts).bind()
         ensure(all.isNotEmpty()) { PlaybackError.NothingToPlay(source) }
         val list = all.playable()
