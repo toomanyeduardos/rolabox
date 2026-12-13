@@ -199,6 +199,19 @@ class EpisodePlaybackTest {
     }
 
     @Test
+    fun theServiceStopping_storesWhereTheEpisodeIs() = scope.runTest {
+        playback.play(source, item)
+        ready()
+        player.seekTo(20.seconds.inWholeMilliseconds)
+
+        playback.onServiceStopping(player)
+        runCurrent()
+
+        assertNear(20.seconds, progress.positions.getValue(episode.id))
+        assertNull(playback.currentItem.first())
+    }
+
+    @Test
     fun play_ofAnEpisodeThatIsGone_loadsNothing() = scope.runTest {
         val gone = EpisodeId(999)
 

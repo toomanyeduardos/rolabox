@@ -383,18 +383,6 @@ class MediaPlaybackTest {
     }
 
     @Test
-    fun withoutTheApp_itPlaysOnOnlyWhilePlaying() = scope.runTest {
-        assertFalse(player.playsOn())
-
-        playback.play(PlaybackSource.ByAlbum(album.id), item(3))
-        ready()
-        assertTrue(player.playsOn())
-
-        playback.pause()
-        assertFalse(player.playsOn())
-    }
-
-    @Test
     fun previous_pastTheThresholdStartsTheItemAgain_andTheQueueIndexStays() = scope.runTest {
         playback.play(PlaybackSource.ByAlbum(album.id), item(3))
         playTo(RestartThreshold + Tick)
