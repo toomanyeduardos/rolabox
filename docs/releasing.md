@@ -1,10 +1,9 @@
 # Releasing Rolabox
 
 How a release is built, signed and uploaded to Google Play, and how the upload key is kept. The
-decisions behind these steps are in [ADR-008](adr/008-releases-and-the-store.md) and
-[ADR-008](adr/008-releases-and-the-store.md). Pushing a tag `v<version>` builds the signed bundle in
-CI, with the tag's version; uploading it to Play is by hand. Building the bundle by hand is only for
-when CI can't.
+decisions behind these steps are in [ADR-008](adr/008-releases-and-the-store.md). Pushing a tag
+`v<version>` builds the signed bundle in CI, with the tag's version; uploading it to Play is by hand.
+Building the bundle by hand is only for when CI can't.
 
 ## The keys
 
@@ -273,7 +272,11 @@ If the key is reset (below) or the Firebase config is downloaded again, update i
 7. **Upload the `.aab`** to the Play Console track. Never upload an APK.
 8. **Check the build from Play:** install it from the track, and check that Google sign-in,
    email/password sign-in and preference sync work. Google sign-in failing only here means the
-   app signing key's fingerprints are missing from Firebase (setup step 5).
+   app signing key's fingerprints are missing from Firebase (setup step 5). A few hours later, check
+   that Firebase → App Check → APIs shows **verified** requests for Cloud Firestore and
+   Authentication (ADR-003). Only a build installed from Play can be verified. Invalid requests mean
+   the SHA-256 registered in App Check isn't the installed app's (setup step 5), or the Cloud project
+   isn't linked to the Play Integrity API in Play Console.
 9. **Promote it to production** (next section) once the smoke test passes on the build from Play.
 10. **Merge the version PR** the workflow opened, "Set rolabox.versionName to 1.0.3", so local
     builds have the released version. CI doesn't start by itself on a PR a workflow opened: close
@@ -456,7 +459,7 @@ for photos and videos, all files, SMS and call log, location and the like.
 | App activity → In-app search history | Yes | Optional | App functionality | The text of a podcast search, sent to Apple's iTunes Search API |
 | App info and performance → Crash logs | Yes | Required | Analytics | Crash reports: stack trace |
 | App info and performance → Diagnostics | Yes | Required | Analytics | Crash reports: device model, Android version, app version |
-| Device or other IDs | Yes | Required | Analytics | Crash reports: installation IDs (ADR-002) |
+| Device or other IDs | Yes | Required | Analytics; Fraud prevention, security, and compliance | Crash reports: installation IDs (ADR-002). A check that the app is Rolabox from Google Play, and a summary of whether your device is genuine: App Check and Play Integrity, only with an account (ADR-003) |
 
 **Not declared, and why.** The policy describes these, but they aren't user data in Data safety's
 sense:
