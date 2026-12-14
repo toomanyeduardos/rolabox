@@ -16,6 +16,7 @@ import androidx.navigation3.ui.NavDisplay
 import androidx.test.core.app.ActivityScenario
 import arrow.core.Either
 import arrow.core.getOrElse
+import arrow.core.left
 import com.eduardoflores.rolabox.common.designsystem.component.WHEEL_TEST_TAG
 import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxTheme
 import com.eduardoflores.rolabox.device.library.api.Album
@@ -24,6 +25,7 @@ import com.eduardoflores.rolabox.device.library.api.ArtworkRef
 import com.eduardoflores.rolabox.device.library.api.LibraryError
 import com.eduardoflores.rolabox.device.library.api.LibraryRepository
 import com.eduardoflores.rolabox.device.library.api.Song
+import com.eduardoflores.rolabox.device.playback.api.PlaybackError
 import com.eduardoflores.rolabox.device.playback.api.PlaybackItem
 import com.eduardoflores.rolabox.device.playback.api.PlaybackItemId
 import com.eduardoflores.rolabox.device.playback.api.PlaybackSource
@@ -285,6 +287,20 @@ class DeviceNavigationTest {
     }
 
     @Test
+    fun shuffleSongsWithNothingToPlay_opensMusic_andMenuComesBackToItsRow() {
+        playback.playResult = PlaybackError.NothingToPlay(PlaybackSource.AllSongs).left()
+        wheel().turn(SHUFFLE_SONGS_FROM_MUSIC)
+        assertHighlighted("Shuffle Songs")
+
+        wheel().pressCenter()
+
+        // The tests' library has songs, so Music shows its menu. Without the permission it would ask for it.
+        assertHighlighted("Artists")
+        wheel().pressMenu()
+        assertHighlighted("Shuffle Songs")
+    }
+
+    @Test
     fun theHighlights_surviveTheActivityBeingRecreated() {
         val path = path()
         val artist = path.artist
@@ -351,3 +367,6 @@ private class Path(val artistIndex: Int, val artists: List<Artist>, val albums: 
 }
 
 private const val SONG_INDEX = 2
+
+// Music, Podcasts, Shuffle Songs.
+private const val SHUFFLE_SONGS_FROM_MUSIC = 2

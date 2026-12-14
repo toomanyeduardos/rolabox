@@ -9,6 +9,9 @@
   (ADR-000). What each control does, and how Now Playing behaves, moved to
   [`docs/features/device.md`](../features/device.md). Rules 1 to 19 keep their former ADR-018
   numbers.
+- **Revised 2026-12-12:** Rule 18: Shuffle Songs with nothing to play opens Music instead of showing
+  a toast. It had been silent, against the rule, and a toast can say that the audio permission is
+  missing but can't ask for it, which Music does.
 
 ## Context
 
@@ -89,7 +92,9 @@ the screen stack, and is popped when the queue ends, unless nothing left could b
 case it stays to say so. Its modes are its state, not destinations.
 
 A play that fails loads nothing, pushes nothing, and says why in a toast; no failure of an action is
-silent. A song that fails while the queue plays is no action's: Now Playing says so in the display.
+silent. Shuffle Songs with nothing to play is the exception to the toast: it opens Music, which says
+why and can ask for the audio permission. A song that fails while the queue plays is no action's:
+Now Playing says so in the display.
 
 ### The device host is one module
 
@@ -192,8 +197,10 @@ size, as a marked exception.
     and the last are the ends of the order the queue plays in, which Shuffle decides, and with
     Repeat All ⏮ and ⏭ wrap at them (ADR-006).
 18. `[convention]` A play that fails loads nothing, pushes nothing, and tells the user why in a
-    toast, with a message for each kind of failure. No failure of an action is silent. A song that
-    fails while the queue plays is no action's failure: Now Playing says so in the display.
+    toast, with a message for each kind of failure. The one exception is Shuffle Songs with nothing
+    to play, the audio permission missing included: it loads nothing and opens Music, whose screen
+    says why. No failure of an action is silent. A song that fails while the queue plays is no
+    action's failure: Now Playing says so in the display.
 19. `[convention]` The display's header shows the title of the screen on top of the screen stack,
     which that screen gives through the host's contract (rule 24). The app's name is the main menu's
     title only. The header's record is shown while an item is loaded, spinning while it plays and

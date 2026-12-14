@@ -84,6 +84,8 @@ composable: the ViewModel turns it into a UI type ([ADR-002](../adr/002-data-flo
 
 A toast is the system's, and is drawn over the device and not in its display. It is the least that
 tells the user, chosen so that no failure is silent before the display has a message of its own.
+Shuffle Songs with nothing to play is the one exception: it opens Music, which says why in the display and
+asks for the permission when that is what is missing ([playback.md](playback.md#shuffle-songs-on-the-main-menu)).
 This is about an action that fails. A screen that has nothing to show, or can't load its content,
 says so in the display.
 

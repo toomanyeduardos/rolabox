@@ -12,6 +12,9 @@ internal interface SessionResumption {
     @OptIn(UnstableApi::class)
     fun resumption(): ListenableFuture<MediaSession.MediaItemsWithStartPosition>
 
-    /** Stores where [player] is, as the service stops and its controller may already be gone. */
-    fun storeFrom(player: Player)
+    /**
+     * Stores where [player] is, as the service stops and its controller may already be gone, and then has nothing
+     * loaded, so nothing reaches for the player again and starts the service it was in.
+     */
+    fun onServiceStopping(player: Player)
 }

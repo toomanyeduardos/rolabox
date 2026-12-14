@@ -81,6 +81,9 @@ class ResumeWhereYouLeftOffTest {
     private val userData = FakeUserDataRepository()
     private val scope = TestScope()
     private lateinit var player: ExoPlayer
+
+    /** How many times the player was asked for, each of which would start a service that had stopped. */
+    private var connections = 0
     private lateinit var playback: MediaPlayback
 
     @Before
@@ -93,7 +96,7 @@ class ResumeWhereYouLeftOffTest {
         val connection = object : PlayerConnection {
             override val dispatcher = dispatcher
 
-            override suspend fun player() = player.right()
+            override suspend fun player() = player.right().also { connections++ }
         }
         playback =
             MediaPlayback(
@@ -247,6 +250,49 @@ class ResumeWhereYouLeftOffTest {
         runCurrent()
 
         assertTrue(local.point!!.position >= StoredAtLeast)
+    }
+
+    @Test
+    fun theServiceStoppingWhileItPlays_storesWhereItIs_andNothingIsLoaded() = scope.runTest {
+        playback.play(source, songId(2))
+        playTo(2.seconds, index = 1)
+        // Reaching the position pauses the player.
+        playback.resume()
+        runCurrent()
+        // Whatever was stored on the way there, so only stopping can store it again.
+        local.point = null
+
+        playback.onServiceStopping(player)
+        runCurrent()
+
+        assertEquals(songId(2), local.point?.item)
+        assertTrue(local.point!!.position >= StoredAtLeast)
+        assertNull(playback.currentItem.first())
+        assertFalse(playback.isPlaying.first())
+    }
+
+    @Test
+    fun afterTheServiceStopped_nothingStartsItAgain_untilTheAppIsOpened() = scope.runTest {
+        playback.play(source, songId(2))
+        playTo(2.seconds, index = 1)
+        playback.resume()
+        // A read of the position is due at the moment the service stops.
+        advanceTimeBy(Tick)
+        playback.onServiceStopping(player)
+        player.clearMediaItems()
+        val before = connections
+
+        // The process says the app went to the background a little after it was closed.
+        playback.storeNow()
+        advanceTimeBy(StoreEvery * 2)
+        runCurrent()
+        assertEquals(before, connections)
+
+        playback.restore()
+        runCurrent()
+        assertEquals(songId(2), playback.currentItem.first()?.id)
+        assertFalse(playback.isPlaying.first())
+        assertTrue(player.currentPosition.milliseconds >= StoredAtLeast)
     }
 
     @Test

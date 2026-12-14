@@ -199,6 +199,19 @@ class EpisodePlaybackTest {
     }
 
     @Test
+    fun theServiceStopping_storesWhereTheEpisodeIs() = scope.runTest {
+        playback.play(source, item)
+        ready()
+        player.seekTo(20.seconds.inWholeMilliseconds)
+
+        playback.onServiceStopping(player)
+        runCurrent()
+
+        assertNear(20.seconds, progress.positions.getValue(episode.id))
+        assertNull(playback.currentItem.first())
+    }
+
+    @Test
     fun play_ofAnEpisodeThatIsGone_loadsNothing() = scope.runTest {
         val gone = EpisodeId(999)
 
@@ -315,6 +328,20 @@ class EpisodePlaybackTest {
         assertNear(LENGTH_MS.milliseconds, progress.lengths.getValue(episode.id)!!)
         assertEquals(item, local.point?.item)
         assertEquals(source, local.point?.source)
+    }
+
+    @Test
+    fun anEpisodeWhoseFeedSaysItIsShorter_hasTheLengthOfItsAudio_onceThePlayerReadsIt() = scope.runTest {
+        // A feed's length often leaves out the ads inserted into the audio.
+        podcasts.episodes = listOf(episode.copy(length = 30.seconds))
+
+        playback.play(source, item)
+        assertEquals(30.seconds, playback.currentItem.first()?.duration)
+        ready()
+        tick()
+
+        assertNear(LENGTH_MS.milliseconds, playback.currentItem.first()!!.duration)
+        assertNear(LENGTH_MS.milliseconds, playback.queue.first().single().duration)
     }
 
     @Test

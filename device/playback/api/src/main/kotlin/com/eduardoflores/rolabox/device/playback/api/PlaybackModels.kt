@@ -21,7 +21,8 @@ sealed interface PlaybackItemId {
  * its audio is doesn't belong here, since the screens see it. What the library doesn't know is
  * `null`, and the screens have the words for it. [artwork] is where its cover is, not the image,
  * and `null` for a kind of item that can't have one. An episode's [artist] is its show and its [album] its
- * owner, and its [artwork] is `null`: its artwork is the podcasts'.
+ * owner, and its [artwork] is `null`: its artwork is the podcasts'. [duration] is the library's, or the
+ * podcasts', until the player knows the length of its audio, and the player's from then on.
  */
 data class PlaybackItem(
     val id: PlaybackItemId,

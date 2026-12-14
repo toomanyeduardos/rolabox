@@ -21,6 +21,7 @@ changes is a revision of its area's ADR. A new ADR is only for a new area, and t
 | [006](006-library-artwork-and-playback.md) | The library index, artwork and playback with Media3 | Accepted |
 | [007](007-podcasts-and-network-security.md) | Podcasts, and plain HTTP only where podcasts need it | Accepted |
 | [008](008-releases-and-the-store.md) | Releases, signing, the store listing and the public web pages | Accepted |
+| [009](009-testing-on-the-device-and-the-qa-agent.md) | Testing on the device with Maestro, and the QA agent | Accepted |
 
 To revise an ADR: edit it in place, add a dated **Revised** line to its header saying what changed
 and why, and append new rules at the end of its Rules (rule numbers never change). To add one: copy

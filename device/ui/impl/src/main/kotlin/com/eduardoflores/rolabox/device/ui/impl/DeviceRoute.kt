@@ -60,7 +60,8 @@ import com.eduardoflores.rolabox.device.ui.api.MainMenuKey
  * [musicEntries] adds the music screens, whose exits are mapped to keys here and pushed.
  * [playbackEntries] adds Now Playing, which a song click and the main menu's row push. [viewModel] acts on
  * playback for them and for the playback buttons, and gives the host the state of the header's record. A song
- * click that couldn't play is told in a toast.
+ * click that couldn't play is told in a toast, and so is Shuffle Songs, unless there is nothing to play: that opens
+ * Music.
  * [podcastsEntries] adds the podcasts screens, which the main menu's Podcasts row opens, and whose exits are mapped to
  * keys here.
  * [settingsEntries] adds the settings screens, which the main menu's Settings row and their own rows push.
@@ -84,7 +85,7 @@ internal fun DeviceRoute(
     val mainMenuRows by viewModel.mainMenuRows.collectAsStateWithLifecycle()
     val clicks by viewModel.clicks.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    // A song click that couldn't play says why, once for each failure.
+    // A song click or Shuffle Songs that couldn't play says why, once for each failure.
     LaunchedEffect(playFailure) {
         val failure = playFailure ?: return@LaunchedEffect
         Toast.makeText(context, failure.message, Toast.LENGTH_SHORT).show()
@@ -111,7 +112,13 @@ internal fun DeviceRoute(
                 onNowPlayingClick = { stack.push(NowPlayingKey) },
                 onMusicClick = { stack.push(MusicMenuKey) },
                 onPodcastsClick = { stack.push(PodcastsKey) },
-                onShuffleSongsClick = { viewModel.onShuffleSongsClick { stack.push(NowPlayingKey) } },
+                onShuffleSongsClick = {
+                    viewModel.onShuffleSongsClick(
+                        onPlaying = { stack.push(NowPlayingKey) },
+                        // Music says why there is nothing to play, and asks for the permission when that is why.
+                        onNothingToPlay = { stack.push(MusicMenuKey) },
+                    )
+                },
                 onSettingsClick = { stack.push(SettingsKey) },
             )
             musicScreens(musicEntries, stack, viewModel)

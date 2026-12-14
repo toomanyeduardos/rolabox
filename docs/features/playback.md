@@ -1,6 +1,6 @@
-# Playback: Shuffle and Repeat
+# Playback: Shuffle, Repeat and closing the app
 
-What Shuffle, Repeat and Shuffle Songs do. This is a living doc: a ticket that changes the
+What Shuffle, Repeat and Shuffle Songs do, and what closing the app does. This is a living doc: a ticket that changes the
 behaviour updates it. The architecture behind it is
 [ADR-006](../adr/006-library-artwork-and-playback.md).
 
@@ -74,6 +74,13 @@ it is.
 - **It doesn't read or change the Shuffle setting.** Its queue is shuffled because of how it was
   started, not because of the setting, so turning Shuffle off while it plays leaves it shuffled, and
   turning it to Albums leaves it by songs.
+- **With nothing to play, it opens Music,** which says why and what to do: it asks for the audio
+  permission, or opens Settings when Android won't ask again, or says that it is looking for music or
+  found none. That holds without the permission even when songs were indexed before it was revoked,
+  since none of them could be read. What is loaded stays loaded. Once there is music, the user is in
+  Music, and shuffling doesn't start by itself.
+- **Any other failure is told in a toast,** as for a song
+  ([device.md](device.md#when-playing-fails)).
 - **Repeat applies to it** as to any queue. With Repeat All, each round is a new random order of the
   library.
 - **The row plays on center.** It isn't a song, so it isn't a playable row in ADR-005's sense, and ⏯ on
@@ -85,8 +92,22 @@ it is.
 
 - **An icon for Shuffle and one for Repeat show while they are on,** with a different one for Repeat
   One. Shuffle Songs' queue shows the Shuffle icon, since it plays shuffled, whatever the setting says.
+- **The time is the audio's own length** once the player has read it, as the system's controls show
+  it. Until then it is the library's length, or the feed's for an episode, which can be shorter: a
+  feed's length often leaves out the ads inserted into the audio.
 - The icons are drawn by the design system ([ADR-004](../adr/004-ui-design-system-accessibility-and-screenshots.md)) and
   are in `player-designs/device`.
+
+## Closing the app
+
+- **Swiping the app away from the recents stops playback,** playing or paused. The service stops, the media
+  notification goes, and where it was is stored. Opening the app again loads it, paused, at that place.
+- **The media notification shows only while something plays, and for ten minutes after a pause.** Opening the app
+  loads what was stored and shows none until it plays. So closing the app never leaves one behind.
+- **Going to the background doesn't stop playback:** Home, another app and the screen turning off leave it playing.
+- **An episode still downloading finishes its download** after the app is closed. Only the audio stops.
+- **The system may still offer to resume,** on a card of its media controls, and a headphone button can. Nothing
+  plays until one is pressed (ADR-006, rule 43).
 
 ## What is restored
 
