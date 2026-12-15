@@ -1,7 +1,7 @@
 # One wheel step clockwise (down a list): a short straight swipe across the top of the ring.
 # The wheel reads the finger's angle around its center, so a chord turns it. A swipe has no id to start from, so its
 # ends are percentages of the screen.
-appId: com.eduardoflores.rolabox
+appId: com.eduardoflores.rolabox.debug
 ---
 - swipe:
     start: 45%, 65%

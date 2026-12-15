@@ -1,5 +1,5 @@
 # From a fresh install's state to Music's menu, allowing the permission when Android asks for it.
-appId: com.eduardoflores.rolabox
+appId: com.eduardoflores.rolabox.debug
 ---
 - runFlow: start-no-account.yaml
 - runFlow: center.yaml                  # Music, the first row

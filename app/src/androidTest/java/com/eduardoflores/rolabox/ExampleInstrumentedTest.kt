@@ -17,6 +17,6 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.eduardoflores.rolabox", appContext.packageName)
+        assertEquals("com.eduardoflores.rolabox.debug", appContext.packageName)
     }
 }

@@ -7,6 +7,13 @@
 - **Revised 2026-12-14:** agenticQA/03 built the tags, the hook and the release check. A screen's own fields are
   tagged in its module, not in the design system (rule 7). `pm clear` is the state reset, so the launch extra that
   goes past Sign in is the only hook. Rule 9 is now enforced, and rule 19 is a convention.
+- **Revised 2026-12-15:** Smoke now holds the main path of every user-facing feature, not only the paths without
+  which the app is unusable. Rolabox has one developer and no QA team, so the suite that runs on every pull request
+  is in practice the one that gets run, and a narrow smoke suite would leave most features checked only nightly.
+  Rule 23 is removed and replaced by rule 25 (agenticQA/05).
+- **Revised 2026-12-15:** The debug build's id is `com.eduardoflores.rolabox.debug`, so it installs beside the Play
+  build and flows never clear the Play build's data. The example flow's `appId` is updated; no rule changes
+  (agenticQA/11).
 
 ## Context
 
@@ -117,7 +124,7 @@ with a unit test that would have caught it.
 
 ### Two tiers, neither in `check`
 
-- **Smoke:** flows tagged `smoke`, the core paths. They run on every pull request, on an API 34
+- **Smoke:** flows tagged `smoke`, the main path of each user-facing feature. They run on every pull request, on an API 34
   emulator in GitHub Actions, and a failure blocks the merge. What makes a flow smoke is in "How
   the suite grows".
 - **Full suite:** every flow except quarantined ones. It runs nightly on API 34. The permission
@@ -142,19 +149,30 @@ after a feature ships.
   headset, which stay manual. A card that changes no behaviour, such as a refactor or a build
   change, needs no flow: the existing suite is its check.
 - **`qa/coverage.md` maps each card to its flows,** so a gap is visible.
-- **A new flow runs nightly by default.** It joins smoke only when the developer decides it should.
+- **A new flow runs nightly by default.** It joins smoke only when the developer tags it, for the
+  reason below.
 
-**What makes a flow smoke.** Smoke answers "is the app broken?", not "is this feature right?". It
-holds only the paths without which the app is unusable:
+**What makes a flow smoke.** Smoke answers "does each feature still work?", not only "is the app
+broken?". It holds the main path of every user-facing feature, for example:
 
-- launch to the main menu;
-- playing a song;
-- pause, resume, ⏮ and ⏭;
-- the music permission flow;
-- state kept across a restart.
+- launch to the main menu, and the music permission flow;
+- browsing the library and playing a song;
+- pause, resume, ⏮ and ⏭, shuffle and repeat;
+- playback in the background, with the media notification;
+- settings kept across a restart;
+- opening Podcasts.
 
-The smoke suite stays near 10 minutes. A flow joins it only if it covers a path like those and
-fits in that time. To add one past the limit, another flow is moved to nightly.
+Edge cases, variants of a path already in smoke, error paths, and the permission flows on API 30
+run nightly.
+
+**Why smoke is broad.** A team with QA can keep smoke to "is the app unusable?", because testers
+and a nightly triage catch the rest. Rolabox has one developer. The pull request job is the check
+that is actually watched, and a nightly failure may sit for days, so a feature whose main path is
+only in nightly is close to untested. Smoke is broad on purpose, and the cost is a slower pull
+request job.
+
+The smoke suite stays near 10 minutes. If it grows past that, its flows are made shorter or the
+job is split across emulators before a feature's main path is moved to nightly.
 
 ### What a pull request runs
 
@@ -186,7 +204,7 @@ text.
 ```yaml
 # library/04: deny the permission twice → the Music row says to use Settings.
 # Checks: Acceptance criteria 2 and 3. Doesn't check: the Settings screen's own contents.
-appId: com.eduardoflores.rolabox
+appId: com.eduardoflores.rolabox.debug
 name: library-04-deny-twice
 tags:
   - smoke
@@ -338,6 +356,10 @@ gate again, or deletes it.
 - **Running the full suite on every pull request.** It catches everything before merging, but each
   flow added makes every pull request slower. Smoke plus changed flows keeps the PR job near
   10 minutes however the suite grows.
+- **Smoke as only the paths without which the app is unusable.** The rule until 2026-12-15. It
+  keeps the pull request job fast, and suits a team whose testers and nightly triage catch the
+  rest. With one developer, most features would be checked only by a nightly run that may go
+  unread for days.
 - **Letting the agent save what it learns.** Less upkeep, but in the spike agents drew wrong
   lessons that would have become rules. The playbook is reviewed like code instead.
 
@@ -353,7 +375,8 @@ gate again, or deletes it.
   on the machine running it.
 - Audio output, Bluetooth, battery, and phones other than the emulator stay manual. agenticQA/09
   writes down each manual item and why.
-- Every flow costs CI time. The smoke suite is kept small on purpose, and the rest runs nightly.
+- Every flow costs CI time. Smoke covers every feature's main path, so the pull request job is
+  slower than a minimal smoke suite would be, and its 10 minutes are watched.
 
 ## Rules
 
@@ -405,11 +428,15 @@ gate again, or deletes it.
 22. `[convention]` A card that changes what the user sees or does is Done when its checkable
     criteria have flows, or when the card says why it has none. `qa/coverage.md` maps each card to
     its flows.
-23. `[convention]` A new flow runs nightly. It's tagged `smoke` only by the developer, only for a
-    path without which the app is unusable, and only while the smoke suite stays near 10 minutes.
+23. (Removed 2026-12-15: smoke is no longer limited to the paths without which the app is
+    unusable. Rule 25 replaces it.)
 24. `[planned]` The pull request job runs the smoke suite and every flow the pull request adds or
     changes, and every flow when a file in `.maestro/common/` changes (agenticQA/06:
     https://trello.com/c/VImGm42F).
+25. `[convention]` A new flow runs nightly unless the developer tags it `smoke`. Smoke holds the main
+    path of every user-facing feature. Edge cases, variants and error paths run nightly. The smoke
+    suite stays near 10 minutes, and past that its flows are shortened or the job is split before a
+    feature's main path leaves smoke.
 
 **Conformance.** Rule 9 is enforced by the build. Rules 2, 5, 10, 14 and 24 are `[planned]`, each with
 the card that builds its check. The rest are for review, which `/adr-enforcer` helps with.

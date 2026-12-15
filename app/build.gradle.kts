@@ -18,6 +18,12 @@ android {
 
         testInstrumentationRunner = "com.eduardoflores.rolabox.common.testing.RolaboxTestRunner"
     }
+
+    buildTypes {
+        // The debug build installs beside the Play build, with its own data, so testing on a phone
+        // never touches the build in daily use.
+        debug { applicationIdSuffix = ".debug" }
+    }
 }
 
 dependencies {

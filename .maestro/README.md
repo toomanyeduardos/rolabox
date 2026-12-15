@@ -20,10 +20,10 @@ A flow has a config section, a `---` line, then a list of commands, run top to b
 ```yaml
 # library/04: deny the permission twice → the Music row says to use Settings, and opens them.
 # Checks: Acceptance criteria 2 and 3. Doesn't check: the Settings screen's own contents.
-appId: com.eduardoflores.rolabox        # the package under test
+appId: com.eduardoflores.rolabox.debug  # the package under test
 name: library-04-deny-twice             # shown in reports
 tags:
-  - smoke                               # only for core paths, by the developer; none means nightly
+  - smoke                               # a feature's main path, tagged by the developer; none means nightly
 ---
 - runFlow: common/start-no-account.yaml # clean state, past Sign in, on the main menu
 - runFlow: common/center.yaml           # open Music
@@ -40,7 +40,7 @@ The shared steps it uses:
 
 ```yaml
 # common/start-no-account.yaml: a fresh install's state, past Sign in, on the main menu.
-appId: com.eduardoflores.rolabox
+appId: com.eduardoflores.rolabox.debug
 ---
 - launchApp:
     clearState: true                    # the same as a new install
@@ -56,7 +56,7 @@ appId: com.eduardoflores.rolabox
 ```yaml
 # common/turn-clockwise.yaml: one wheel step clockwise (down a list).
 # The wheel reads the finger's angle around its center, so a short chord across the ring turns it.
-appId: com.eduardoflores.rolabox
+appId: com.eduardoflores.rolabox.debug
 ---
 - swipe:
     start: 45%, 65%
@@ -97,8 +97,10 @@ writes no new one to disk.
 ```
 
 It installs the debug build, replaces the fixture songs, waits until Android has read them, and runs
-`common/open-music.yaml`. It clears Rolabox's data, so it refuses a phone unless `ALLOW_PHONE=1`. With several
-devices connected, set `ANDROID_SERIAL`.
+`common/open-music.yaml`. It works on a phone too: flows clear the debug build's data, and the debug build has its
+own id, `com.eduardoflores.rolabox.debug`, so the Play build's data is never touched. The fixture songs go in the
+phone's `Music/RolaboxFixtures`, though, which the Play build lists too until the next `setup.sh` replaces them.
+With several devices connected, set `ANDROID_SERIAL`.
 
 The songs are the `qa` set: 3 minutes each, so none ends during a check, and "One Hour", which is an hour long. Name
 another set to use it, such as `.maestro/setup.sh broken` (or `FIXTURES=broken .maestro/run.sh`) for damaged files, or `clean` for 2 s songs, to test what
@@ -107,7 +109,7 @@ happens when a song or the queue ends. The sets are described in the [README](..
 To go past Sign in by hand, from a cleared app:
 
 ```bash
-adb shell am start -n com.eduardoflores.rolabox/.MainActivity --ez rolabox_testhook_no_account true
+adb shell am start -n com.eduardoflores.rolabox.debug/com.eduardoflores.rolabox.MainActivity --ez rolabox_testhook_no_account true
 ```
 
 ## The ids

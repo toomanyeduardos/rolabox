@@ -6,8 +6,8 @@
 #   .maestro/setup.sh           the qa set: songs of 3 minutes, and one of an hour
 #   .maestro/setup.sh broken    another set of :device:library:testing:pushAudioFixtures
 #
-# With several devices connected, set ANDROID_SERIAL. It clears Rolabox's data, so it refuses a device that isn't an
-# emulator, unless ALLOW_PHONE=1.
+# With several devices connected, set ANDROID_SERIAL. It works on a phone too: the debug build has its own id, so
+# clearing its data never touches the Play build's.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -26,11 +26,6 @@ if [[ -z "${ANDROID_SERIAL:-}" ]]; then
     ANDROID_SERIAL="$serials"
 fi
 export ANDROID_SERIAL
-
-emulator="$("$adb" shell getprop ro.boot.qemu | tr -d '\r')$("$adb" shell getprop ro.kernel.qemu | tr -d '\r')"
-if [[ "$emulator" != *1* && "${ALLOW_PHONE:-}" != 1 ]]; then
-    fail "$ANDROID_SERIAL isn't an emulator, and this clears Rolabox's data on it. Set ALLOW_PHONE=1 to go on."
-fi
 
 ./gradlew --quiet :app:assembleDebug
 "$adb" install -r app/build/outputs/apk/debug/app-debug.apk
