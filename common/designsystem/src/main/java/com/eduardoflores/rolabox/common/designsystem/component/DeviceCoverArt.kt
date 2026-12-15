@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
@@ -48,7 +49,8 @@ fun DeviceCoverArt(image: ImageBitmap?, modifier: Modifier = Modifier) {
             contentDescription = null,
             modifier = modifier
                 .clip(CoverShape)
-                .border(1.dp, RolaboxMetal.colors.displayRule, CoverShape),
+                .border(1.dp, RolaboxMetal.colors.displayRule, CoverShape)
+                .testTag(DEVICE_COVER_ART_TEST_TAG),
             contentScale = ContentScale.Crop,
         )
     }
@@ -66,7 +68,8 @@ fun DeviceCoverArtPlaceholder(modifier: Modifier = Modifier) {
         modifier
             .clip(CoverShape)
             .background(Brush.linearGradient(listOf(colors.displayArt, colors.displayArtEnd)))
-            .border(1.dp, colors.displayRule, CoverShape),
+            .border(1.dp, colors.displayRule, CoverShape)
+            .testTag(DEVICE_COVER_ART_TEST_TAG),
         contentAlignment = Alignment.Center,
     ) {
         Image(
@@ -76,6 +79,9 @@ fun DeviceCoverArtPlaceholder(modifier: Modifier = Modifier) {
         )
     }
 }
+
+/** The tag a UI test finds the cover art by, real or the placeholder. */
+const val DEVICE_COVER_ART_TEST_TAG = "device_cover_art"
 
 @PreviewLightDark
 @Composable

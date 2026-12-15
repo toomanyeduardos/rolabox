@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -60,6 +61,10 @@ private val TriangleWidth = 8.dp
 private val BarWidth = 2.dp
 private val PlayBarWidth = 2.5.dp
 private val PlayGap = 3.dp
+
+// The area of a ring button that its test tag marks: around its label or icon, and inside the ring.
+private val ButtonTagSize = 48.dp
+private val ButtonTagInset = 16.dp
 private const val CENTER_HIGHLIGHT_ALPHA = 0.18f
 private const val CENTER_HIGHLIGHT_ALPHA_DARK = 0.06f
 private const val CENTER_HIGHLIGHT_RADIUS = 0.7f
@@ -129,13 +134,36 @@ fun Wheel(onEvent: (WheelEvent) -> Unit, clicks: Boolean, modifier: Modifier = M
             Modifier
                 .align(Alignment.Center)
                 .size(CenterDiameter)
-                .drawBehind { drawCenterButton(textureBrush, colors.isDark) },
+                .drawBehind { drawCenterButton(textureBrush, colors.isDark) }
+                .testTag(WheelTags.CENTER),
         )
+        ButtonTag(WheelTags.MENU, Alignment.TopCenter)
+        ButtonTag(WheelTags.PREVIOUS, Alignment.CenterStart)
+        ButtonTag(WheelTags.NEXT, Alignment.CenterEnd)
+        ButtonTag(WheelTags.PLAY_PAUSE, Alignment.BottomCenter)
     }
 }
 
 /** The tag a UI test finds the wheel by, to turn and press it with touches. */
 const val WHEEL_TEST_TAG = "wheel"
+
+/** The tags a UI test finds the wheel's buttons by. Each marks where to press, and takes no input of its own. */
+object WheelTags {
+    const val CENTER = "wheel_center"
+    const val MENU = "wheel_menu"
+    const val PREVIOUS = "wheel_previous"
+    const val NEXT = "wheel_next"
+    const val PLAY_PAUSE = "wheel_play_pause"
+}
+
+/**
+ * Marks where a button of the ring is. The buttons are drawn, and the wheel reads every touch itself, so nothing else
+ * says where they are. It has no content and no input: a touch on it is the wheel's.
+ */
+@Composable
+private fun BoxScope.ButtonTag(tag: String, alignment: Alignment) {
+    Box(Modifier.align(alignment).padding(ButtonTagInset).size(ButtonTagSize).testTag(tag))
+}
 
 private const val MENU_LABEL = "MENU"
 

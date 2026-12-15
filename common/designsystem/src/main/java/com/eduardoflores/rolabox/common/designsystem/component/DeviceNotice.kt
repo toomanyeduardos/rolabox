@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -45,7 +46,8 @@ fun DeviceNotice(title: String, body: String, modifier: Modifier = Modifier) {
             .background(Brush.linearGradient(listOf(colors.displayArt, colors.displayArtEnd)))
             .border(1.dp, colors.displayRule, NoticeShape)
             .padding(NoticePadding)
-            .semantics { liveRegion = LiveRegionMode.Polite },
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .testTag(DEVICE_NOTICE_TEST_TAG),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -69,6 +71,9 @@ fun DeviceNotice(title: String, body: String, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** The tag a UI test finds a [DeviceNotice] by. */
+const val DEVICE_NOTICE_TEST_TAG = "device_notice"
 
 @PreviewLightDark
 @Composable

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import com.eduardoflores.rolabox.auth.ui.api.AuthUiEntries
 import com.eduardoflores.rolabox.device.ui.api.DeviceUiEntries
 import com.eduardoflores.rolabox.splash.RolaboxSplash
@@ -36,7 +38,8 @@ internal fun RolaboxApp(
 ) {
     val animationsEnabled = rememberAnimationsEnabled()
 
-    Box(modifier = modifier.fillMaxSize()) {
+    // Tools outside the app, such as Maestro, see each test tag as the part's resource id.
+    Box(modifier = modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
         if (startup is StartupUiState.Ready) {
             RolaboxNavigation(
                 startDestination = startup.destination,

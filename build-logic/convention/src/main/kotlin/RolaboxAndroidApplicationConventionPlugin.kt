@@ -12,6 +12,7 @@ import com.eduardoflores.rolabox.buildlogic.enforceModuleRules
 import com.eduardoflores.rolabox.buildlogic.enforceNoProductFlavors
 import com.eduardoflores.rolabox.buildlogic.registerDesignSystemResourceCheck
 import com.eduardoflores.rolabox.buildlogic.registerReleaseAudioCheck
+import com.eduardoflores.rolabox.buildlogic.registerReleaseTestHookCheck
 import com.eduardoflores.rolabox.buildlogic.registerScreenshotPluginCheck
 import com.eduardoflores.rolabox.buildlogic.registerUnitTestTask
 import org.gradle.api.Plugin
@@ -28,6 +29,7 @@ class RolaboxAndroidApplicationConventionPlugin : Plugin<Project> {
             registerUnitTestTask(DEFAULT_ANDROID_UNIT_TEST_TASK)
             registerDesignSystemResourceCheck()
             registerReleaseAudioCheck()
+            registerReleaseTestHookCheck()
             registerScreenshotPluginCheck()
             configureReleaseOptimization()
             enforceReleaseOptimization()

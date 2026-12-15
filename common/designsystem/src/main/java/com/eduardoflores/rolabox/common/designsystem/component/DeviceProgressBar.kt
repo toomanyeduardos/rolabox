@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -86,6 +87,7 @@ fun DeviceProgressBar(
             Modifier
                 .fillMaxWidth()
                 .height(barHeight)
+                .testTag(DeviceProgressBarTags.BAR)
                 .semantics {
                     contentDescription = description
                     progressBarRangeInfo = ProgressBarRangeInfo(clamped, 0f..1f)
@@ -114,10 +116,25 @@ fun DeviceProgressBar(
                 },
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(startLabel, style = RolaboxType.styles.displayMeta)
-            Text(endLabel, style = RolaboxType.styles.displayMeta)
+            Text(
+                startLabel,
+                style = RolaboxType.styles.displayMeta,
+                modifier = Modifier.testTag(DeviceProgressBarTags.START_LABEL),
+            )
+            Text(
+                endLabel,
+                style = RolaboxType.styles.displayMeta,
+                modifier = Modifier.testTag(DeviceProgressBarTags.END_LABEL),
+            )
         }
     }
+}
+
+/** The tags a UI test finds the bar and the labels under it by. */
+object DeviceProgressBarTags {
+    const val BAR = "device_progress_bar"
+    const val START_LABEL = "device_progress_start"
+    const val END_LABEL = "device_progress_end"
 }
 
 @Composable

@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -158,7 +159,7 @@ private fun NowPlayingContent(state: NowPlayingUiState.Playing) {
                         style = RolaboxType.styles.displayMeta,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
+                        modifier = Modifier.weight(1f, fill = false).testTag(NowPlayingTags.POSITION),
                     )
                     DeviceQueueIcons(state.queueIcons)
                 }
@@ -237,7 +238,12 @@ private fun EpisodeTag.text(): String = when (this) {
 
 @Composable
 private fun ModeTag(text: String, color: Color = Color.Unspecified) {
-    Text(text, style = RolaboxType.styles.displayMeta, color = color)
+    Text(
+        text,
+        style = RolaboxType.styles.displayMeta,
+        color = color,
+        modifier = Modifier.testTag(NowPlayingTags.MODE),
+    )
 }
 
 /** The song's title, artist and album. Each one ends in an ellipsis when it is longer than its lines. */
@@ -254,6 +260,7 @@ private fun SongNames(state: NowPlayingUiState.Playing, modifier: Modifier = Mod
             textAlign = TextAlign.Center,
             maxLines = TITLE_MAX_LINES,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag(NowPlayingTags.TITLE),
         )
         Text(
             state.artist ?: stringResource(R.string.now_playing_unknown_artist),
@@ -261,6 +268,7 @@ private fun SongNames(state: NowPlayingUiState.Playing, modifier: Modifier = Mod
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag(NowPlayingTags.ARTIST),
         )
         Text(
             state.album ?: stringResource(R.string.now_playing_unknown_album),
@@ -268,6 +276,7 @@ private fun SongNames(state: NowPlayingUiState.Playing, modifier: Modifier = Mod
             textAlign = TextAlign.Center,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag(NowPlayingTags.ALBUM),
         )
     }
 }

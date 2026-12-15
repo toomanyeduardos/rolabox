@@ -100,6 +100,34 @@ class AudioFixturesTest {
         }
     }
 
+    @Test
+    fun `the broken set has a zero-length file named as audio`() {
+        val empty = AudioFixtures.broken.fixtures.single { it.bytes().isEmpty() }
+
+        assertEquals("mp3", empty.fileName.substringAfterLast('.'))
+    }
+
+    @Test
+    fun `the qa set is the clean set's songs at 3 minutes, and one of an hour`() {
+        val clean = AudioFixtures.clean.fixtures
+        val qa = AudioFixtures.qa.fixtures
+
+        assertEquals(clean.map { it.path to it.tags() }, qa.dropLast(1).map { it.path to it.tags() })
+        assertEquals(List(clean.size) { 180L } + 3600L, qa.map { it.playedSeconds() })
+    }
+
+    @Test
+    fun `the sets pushed only by name are found by it, and aren't in all`() {
+        assertEquals(AudioFixtures.qa, AudioFixtures.named("qa"))
+        assertTrue(AudioFixtures.sets.none { it.name == "qa" || it.name == "large" })
+    }
+
+    private fun AudioFixture.playedSeconds(): Long = when (val content = content) {
+        is FixtureContent.Mp3 -> content.stream.playedDurationUs
+        is FixtureContent.M4a -> content.stream.playedDurationUs
+        else -> 0
+    } / 1_000_000
+
     private fun AudioFixture.tags(): Tags = when (val content = content) {
         is FixtureContent.Mp3 -> when (val tags = content.tags) {
             is Mp3Tags.Id3v2 -> tags.tags

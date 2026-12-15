@@ -105,7 +105,10 @@ fun DeviceBody(
 const val DEVICE_TRANSITION_MILLIS = 300
 
 /** The display's test tag, for an instrumented test that checks where it is, as over the keyboard. */
-const val DEVICE_DISPLAY_TEST_TAG = "deviceDisplay"
+const val DEVICE_DISPLAY_TEST_TAG = "device_display"
+
+/** The tag a UI test finds the title in the display's header by. */
+const val DEVICE_TITLE_TEST_TAG = "device_title"
 
 /** The record in the display's header. */
 enum class DeviceRecord {
@@ -186,7 +189,7 @@ internal fun DeviceHeader(title: String, batteryLevel: Float, record: DeviceReco
                     textAlign = TextAlign.Center,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().testTag(DEVICE_TITLE_TEST_TAG),
                 )
             }
             Box(Modifier.width(HeaderSlotWidth), contentAlignment = Alignment.CenterEnd) {

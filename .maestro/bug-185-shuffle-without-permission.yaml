@@ -1,0 +1,27 @@
+# Bug 185 (https://trello.com/c/eAvVh5cZ): Shuffle Songs did nothing when the music permission was denied.
+# Checks: after one denial, Shuffle Songs opens Music, which says how to allow the permission.
+# Doesn't check: a second denial, an empty library or a permission revoked later, which are unit tests.
+appId: com.eduardoflores.rolabox
+name: bug-185-shuffle-without-permission
+---
+- runFlow: common/start-no-account.yaml
+- runFlow: common/center.yaml           # Music, the first row
+- tapOn: "(Don’t allow|Deny)"           # API 33+ | API 29–32
+- assertVisible: "Allow music access to browse your songs. Select to ask again."
+- runFlow: common/menu.yaml
+- assertVisible:
+    id: "device_row_label"
+    text: "Shuffle Songs"
+- runFlow: common/turn-clockwise.yaml   # Podcasts
+- runFlow: common/turn-clockwise.yaml   # Shuffle Songs
+- assertVisible:
+    id: "device_row_label"
+    text: "Shuffle Songs"
+    childOf:
+      id: "device_row"
+      checked: true
+- runFlow: common/center.yaml
+- assertVisible:
+    id: "device_title"
+    text: "Music"
+- assertVisible: "Allow music access to browse your songs. Select to ask again."

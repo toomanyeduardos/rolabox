@@ -85,6 +85,11 @@ jobs:
       - name: No audio in release
         run: ./gradlew :app:checkReleaseApkAudio
 
+      # Fails if the release APK holds a hook for device tests, such as the launch extra that goes past Sign in
+      # (see build-logic's ReleaseTestHooks.kt).
+      - name: No test hooks in release
+        run: ./gradlew :app:checkReleaseApkTestHooks
+
       # Every module's unitTest task: debug tests for Android modules, `test` for JVM ones. The
       # screenshot tests have their own job (ADR-004).
       - name: Unit tests

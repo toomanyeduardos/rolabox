@@ -25,7 +25,7 @@ name: library-04-deny-twice             # shown in reports
 tags:
   - smoke                               # only for core paths, by the developer; none means nightly
 ---
-- runFlow: common/start-offline.yaml    # clean state, past Sign in, on the main menu
+- runFlow: common/start-no-account.yaml # clean state, past Sign in, on the main menu
 - runFlow: common/center.yaml           # open Music
 - tapOn: "(Don’t allow|Deny|Deny & don’t ask again)"   # a regex: API 33+ | API 30–32
 - assertVisible: "Allow music access to browse your songs. Select to ask again."
@@ -39,15 +39,18 @@ tags:
 The shared steps it uses:
 
 ```yaml
-# common/start-offline.yaml: a fresh install's state, past Sign in, on the main menu.
+# common/start-no-account.yaml: a fresh install's state, past Sign in, on the main menu.
 appId: com.eduardoflores.rolabox
 ---
 - launchApp:
     clearState: true                    # the same as a new install
     permissions:
       all: unset                        # without this, launchApp grants every permission
-- tapOn: "Use offline without an account"
-- assertVisible: "Shuffle Songs"
+    arguments:
+      rolabox_testhook_no_account: true # a hook that only debug builds have
+- assertVisible:
+    id: "device_row_label"
+    text: "Shuffle Songs"
 ```
 
 ```yaml
@@ -61,8 +64,64 @@ appId: com.eduardoflores.rolabox
     duration: 400
 ```
 
-Once agenticQA/03 adds test tags, `tapOn: { id: "wheel_center" }` replaces `tapOn: { point: … }`,
-and a flow still works when the layout moves.
+The others are `open-music` (from a clean state to Music, allowing the permission), `center`, `menu` and
+`turn-counterclockwise`.
+
+## Running flows from start to finish
+
+`run.sh` does the whole run. It needs Maestro.
+
+```bash
+.maestro/run.sh                                                   # every flow
+.maestro/run.sh --include-tags smoke                              # the smoke suite
+.maestro/run.sh .maestro/bug-185-shuffle-without-permission.yaml  # one flow
+```
+
+1. It uses the emulator named by `AVD`, such as `AVD=Rolabox_API_30`, and starts it if it isn't running. Without
+   `AVD`, it uses the one emulator that's running, or else starts `Rolabox_API_34`. `HEADLESS=1` starts it without a
+   window.
+2. It runs `setup.sh` (below).
+3. It runs the flows. Its arguments go to `maestro test`.
+4. It shuts down the emulator it started, whether the flows passed or failed, or the run was stopped with Ctrl-C.
+   An emulator that was already running is used and left running.
+
+The emulator it starts saves nothing to its quick-boot snapshot, so each run starts from the same snapshot and
+writes no new one to disk.
+
+## Setting up an emulator
+
+`setup.sh` takes a running emulator to Music with fixture songs, with no taps by hand.
+
+```bash
+.maestro/setup.sh
+```
+
+It installs the debug build, replaces the fixture songs, waits until Android has read them, and runs
+`common/open-music.yaml`. It clears Rolabox's data, so it refuses a phone unless `ALLOW_PHONE=1`. With several
+devices connected, set `ANDROID_SERIAL`.
+
+The songs are the `qa` set: 3 minutes each, so none ends during a check, and "One Hour", which is an hour long. Name
+another set to use it, such as `.maestro/setup.sh broken` (or `FIXTURES=broken .maestro/run.sh`) for damaged files, or `clean` for 2 s songs, to test what
+happens when a song or the queue ends. The sets are described in the [README](../README.md#test-audio).
+
+To go past Sign in by hand, from a cleared app:
+
+```bash
+adb shell am start -n com.eduardoflores.rolabox/.MainActivity --ez rolabox_testhook_no_account true
+```
+
+## The ids
+
+| Part | Ids |
+| --- | --- |
+| Wheel | `wheel_center`, `wheel_menu`, `wheel_previous`, `wheel_next`, `wheel_play_pause` |
+| Display | `device_display`, `device_title` (the header), `device_message`, `device_notice`, `device_cover_art` |
+| Lists | `device_row` (the highlighted one is `checked: true`), `device_row_label` (its text) |
+| Bar | `device_progress_bar`, `device_progress_start`, `device_progress_end` |
+| Now Playing | `now_playing_position`, `now_playing_mode`, `now_playing_title`, `now_playing_artist`, `now_playing_album` |
+
+The highlighted row's label is `id: "device_row_label"` with `childOf: { id: "device_row", checked: true }`. The
+Sign in screens have ids too, such as `sign_in_offline`.
 
 ## The keywords used most
 
@@ -84,7 +143,7 @@ and a flow still works when the layout moves.
   - `checked: true` is the highlighted row.
   - `childOf` narrows the search to inside another element.
 
-## Running flows
+## Running flows on an emulator that's already set up
 
 ```bash
 maestro test .maestro --include-tags smoke      # the smoke suite (a PR also runs the flows it changes)
@@ -111,6 +170,7 @@ separate desktop app, shows the screen's tree for writing selectors.
 | `launchApp` grants every permission | `permissions: { all: unset }` in every permission flow |
 | The prompt's buttons differ by API level | a regex matching both: `"(Don’t allow\|Deny)"` |
 | `dumpsys media_session` prints the state differently by API level | match `state=3` and `PLAYING(3)` |
-| `copyTextFrom` on the highlighted row copies `""`, and the check after it passes on any screen | select the row's child with `text: ".+"` |
+| `copyTextFrom` on the highlighted row copies `""`, and the check after it passes on any screen | copy from `device_row_label`, not from `device_row` |
 | A notification shade left open breaks the next flow | `adb shell cmd statusbar collapse` between flows |
-| A 2 s fixture song ends before the check | a long fixture song (agenticQA/03); until then, Repeat One |
+| A 2 s fixture song ends before the check | the `qa` set, with songs of 3 minutes |
+| ⏮ restarts the song instead of going back a song | it does that once a song is past its start, which Maestro's own delay is enough for |

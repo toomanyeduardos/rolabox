@@ -1,0 +1,9 @@
+# From a fresh install's state to Music's menu, allowing the permission when Android asks for it.
+appId: com.eduardoflores.rolabox
+---
+- runFlow: start-no-account.yaml
+- runFlow: center.yaml                  # Music, the first row
+- tapOn: "(Allow|While using the app)"
+- assertVisible:
+    id: "device_row_label"
+    text: "Artists"
