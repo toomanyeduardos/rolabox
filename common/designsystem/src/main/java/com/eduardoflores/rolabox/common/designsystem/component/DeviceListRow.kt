@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -111,6 +112,14 @@ data class DeviceListMessage(val title: String, val body: String)
  */
 fun List<DeviceListEntry>.isSelectable(index: Int): Boolean = getOrNull(index) is DeviceListRow
 
+/** The tags a UI test finds the rows of a [DeviceList] by. The highlighted row is the selected [ROW]. */
+object DeviceListTags {
+    const val ROW = "device_row"
+
+    /** On the text itself, so a test reads a row's label from it whether or not the row is highlighted. */
+    const val ROW_LABEL = "device_row_label"
+}
+
 @Composable
 internal fun DeviceListItem(row: DeviceListRow, selected: Boolean, animationsOff: Boolean) {
     val colors = RolaboxMetal.colors
@@ -128,7 +137,8 @@ internal fun DeviceListItem(row: DeviceListRow, selected: Boolean, animationsOff
                 top = RowVerticalPadding,
                 bottom = RowVerticalPadding,
             )
-            .semantics { this.selected = selected },
+            .semantics { this.selected = selected }
+            .testTag(DeviceListTags.ROW),
         horizontalArrangement = Arrangement.spacedBy(RowGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {

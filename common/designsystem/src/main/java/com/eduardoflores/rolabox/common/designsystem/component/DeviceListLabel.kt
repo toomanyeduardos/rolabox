@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
@@ -40,8 +41,16 @@ internal fun RowLabel(
     modifier: Modifier = Modifier,
 ) {
     when {
-        !highlighted -> Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
-        animationsOff -> Text(text, style = style, modifier = modifier)
+        !highlighted -> Text(
+            text,
+            style = style,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = modifier.testTag(DeviceListTags.ROW_LABEL),
+        )
+
+        animationsOff -> Text(text, style = style, modifier = modifier.testTag(DeviceListTags.ROW_LABEL))
+
         else -> ScrollingRowLabel(text, style, modifier)
     }
 }
@@ -76,10 +85,17 @@ private fun ScrollingRowLabel(text: String, style: TextStyle, modifier: Modifier
                 softWrap = false,
                 modifier = Modifier
                     .wrapContentWidth(Alignment.Start, unbounded = true)
-                    .graphicsLayer { translationX = direction * offset },
+                    .graphicsLayer { translationX = direction * offset }
+                    .testTag(DeviceListTags.ROW_LABEL),
             )
         } else {
-            Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                text,
+                style = style,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag(DeviceListTags.ROW_LABEL),
+            )
         }
     }
 }

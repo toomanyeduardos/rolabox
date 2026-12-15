@@ -240,6 +240,7 @@ private fun notWholeAudio(): List<AudioFixture> {
             FixtureContent.Text("This is a text file with an .mp3 extension.\n"),
             "a text file named .mp3",
         ),
+        AudioFixture("Unknown/Nothing Here.mp3", FixtureContent.Empty, "a zero-length mp3"),
         AudioFixture(
             "Unknown/Interrupted Download.mp3",
             FixtureContent.Truncated(id3v24(interrupted), fraction = TRUNCATED_MP3_KEEPS),

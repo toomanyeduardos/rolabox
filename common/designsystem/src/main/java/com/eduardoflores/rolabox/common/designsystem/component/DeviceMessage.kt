@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.eduardoflores.rolabox.common.designsystem.theme.RolaboxMetal
@@ -27,7 +28,10 @@ private val DisplayPreviewHeight = 318.dp
  */
 @Composable
 fun DeviceMessage(text: String, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().padding(MessagePadding), contentAlignment = Alignment.Center) {
+    Box(
+        modifier.fillMaxSize().padding(MessagePadding).testTag(DEVICE_MESSAGE_TEST_TAG),
+        contentAlignment = Alignment.Center,
+    ) {
         Text(
             text,
             style = RolaboxType.styles.displayRow.copy(color = RolaboxMetal.colors.displayMuted),
@@ -49,7 +53,7 @@ fun DeviceMessage(title: String, body: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun DeviceMessageLines(title: String, body: String, modifier: Modifier = Modifier) {
     Column(
-        modifier,
+        modifier.testTag(DEVICE_MESSAGE_TEST_TAG),
         verticalArrangement = Arrangement.spacedBy(TitleGap, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -61,6 +65,9 @@ internal fun DeviceMessageLines(title: String, body: String, modifier: Modifier 
         )
     }
 }
+
+/** The tag a UI test finds a [DeviceMessage] by, alone or under a list's rows. */
+const val DEVICE_MESSAGE_TEST_TAG = "device_message"
 
 @PreviewLightDark
 @Composable

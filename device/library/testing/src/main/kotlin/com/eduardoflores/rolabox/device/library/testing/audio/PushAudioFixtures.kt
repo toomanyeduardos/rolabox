@@ -5,7 +5,8 @@ import java.nio.file.Files
 import java.util.Properties
 import kotlin.system.exitProcess
 
-private const val DEVICE_FOLDER = "/sdcard/Music/RolaboxFixtures"
+// The shared storage by its real path: API 30's scanner isn't allowed to follow the /sdcard link.
+private const val DEVICE_FOLDER = "/storage/emulated/0/Music/RolaboxFixtures"
 private const val ALL_SETS = "all"
 private const val SCAN_FILE_ACTION = "android.intent.action.MEDIA_SCANNER_SCAN_FILE"
 
@@ -17,7 +18,7 @@ private const val SCAN_FILE_ACTION = "android.intent.action.MEDIA_SCANNER_SCAN_F
  * ./gradlew :device:library:testing:pushAudioFixtures -Pset=broken
  * ```
  *
- * `set` is `clean`, `broken`, `formats`, `large` or `all`, or the path of a folder of your own music. Each
+ * `set` is `clean`, `broken`, `formats`, `qa`, `large` or `all`, or the path of a folder of your own music. Each
  * set replaces what an earlier push of it left. With several devices, set `ANDROID_SERIAL`.
  *
  * Arguments: the set, and the root of the project, whose `local.properties` may name the SDK.
@@ -35,7 +36,7 @@ fun main(args: Array<String>) {
         else -> {
             val set = AudioFixtures.named(setName) ?: fail(
                 "No fixture set or folder '$setName'. Use ${AudioFixtures.sets.joinToString { it.name }}, " +
-                    "$ALL_SETS, or the path of a folder.",
+                    "qa, large, $ALL_SETS, or the path of a folder.",
             )
             listOf(set.name to set.writeToTemporaryFolder())
         }

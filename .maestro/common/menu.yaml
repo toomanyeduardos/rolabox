@@ -1,0 +1,5 @@
+# Press MENU, which goes back a screen.
+appId: com.eduardoflores.rolabox
+---
+- tapOn:
+    id: "wheel_menu"

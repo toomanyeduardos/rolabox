@@ -1,0 +1,13 @@
+# A fresh install's state, past Sign in without an account, on the main menu.
+# The argument is a hook that only debug builds have. Permissions stay unset, so Android asks as it does for a user.
+appId: com.eduardoflores.rolabox
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+    arguments:
+      rolabox_testhook_no_account: true
+- assertVisible:
+    id: "device_row_label"
+    text: "Shuffle Songs"

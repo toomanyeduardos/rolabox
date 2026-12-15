@@ -11,6 +11,8 @@ import com.eduardoflores.rolabox.device.library.testing.audio.FixtureContent.Mp3
  * - [broken]: the tags and layouts real libraries have, one case per file.
  * - [formats]: the same tags over the encodings a phone meets: bitrates, sample rates, VBR, mono, and
  *   M4A with its index first and last.
+ * - [qa]: the clean set's songs at 3 minutes each, and one of an hour, for the saved device tests: a song doesn't end
+ *   while a test checks it. Also left out of [sets].
  * - [large]: a library of 10,000 small files, to time a scan. It is left out of [sets], since writing it takes a
  *   while: only asking for it by name does.
  */
@@ -23,9 +25,15 @@ object AudioFixtures {
 
     val sets: List<AudioFixtureSet> = listOf(clean, broken, formats)
 
+    val qa: AudioFixtureSet by lazy { AudioFixtureSet("qa", qaFixtures()) }
+
     val large: AudioFixtureSet by lazy { AudioFixtureSet("large", largeFixtures()) }
 
-    fun named(name: String): AudioFixtureSet? = if (name == "large") large else sets.firstOrNull { it.name == name }
+    fun named(name: String): AudioFixtureSet? = when (name) {
+        "qa" -> qa
+        "large" -> large
+        else -> sets.firstOrNull { it.name == name }
+    }
 }
 
 internal const val AURORA_LANE = "Aurora Lane"
@@ -130,6 +138,37 @@ private fun album(
         case = "clean: ${format.extension}, full tags",
     )
 }
+
+private const val THREE_MINUTES_MS = 180_000
+private const val ONE_HOUR_MS = 3_600_000
+
+// The lowest bitrate of MPEG-1, so an hour is about 14 MB to push.
+private val QA_MP3 = Mp3Stream(bitratesKbps = listOf(32), durationMs = THREE_MINUTES_MS)
+private val QA_AAC = AacStream(durationMs = THREE_MINUTES_MS)
+
+private fun qaFixtures(): List<AudioFixture> = cleanFixtures().map { fixture ->
+    val content = when (val content = fixture.content) {
+        is Mp3 -> content.copy(stream = QA_MP3)
+        is M4a -> content.copy(stream = QA_AAC)
+        else -> content
+    }
+    fixture.copy(content = content, case = "qa: 3 minutes, full tags")
+} + AudioFixture(
+    path = "Slow Meridian/The Long Set/01 - One Hour.mp3",
+    content = id3v24(
+        Tags(
+            title = "One Hour",
+            artist = "Slow Meridian",
+            album = "The Long Set",
+            albumArtist = "Slow Meridian",
+            track = "1/1",
+            year = "2024",
+            genre = "Ambient",
+        ),
+        QA_MP3.copy(durationMs = ONE_HOUR_MS),
+    ),
+    case = "qa: an hour long",
+)
 
 private const val LARGE_ARTISTS = 200
 private const val LARGE_ALBUMS_PER_ARTIST = 5

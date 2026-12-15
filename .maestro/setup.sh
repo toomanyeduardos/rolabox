@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+#
+# Takes an emulator to Music with fixture songs, with no taps by hand: installs the debug build, replaces the
+# fixture songs, waits until Android has found them, and opens Music from a fresh install's state.
+#
+#   .maestro/setup.sh           the qa set: songs of 3 minutes, and one of an hour
+#   .maestro/setup.sh broken    another set of :device:library:testing:pushAudioFixtures
+#
+# With several devices connected, set ANDROID_SERIAL. It clears Rolabox's data, so it refuses a device that isn't an
+# emulator, unless ALLOW_PHONE=1.
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+
+set_name="${1:-qa}"
+fixtures=/storage/emulated/0/Music/RolaboxFixtures
+timeout_seconds=180
+
+source .maestro/sdk.sh
+command -v maestro >/dev/null || fail "Maestro wasn't found. See .maestro/README.md."
+
+if [[ -z "${ANDROID_SERIAL:-}" ]]; then
+    serials="$("$adb" devices | awk '$2 == "device" { print $1 }')"
+    [[ -n "$serials" ]] || fail "No device is connected. Start an emulator, or use .maestro/run.sh, which starts one."
+    [[ "$(wc -l <<<"$serials")" -eq 1 ]] || fail "Several devices are connected. Set ANDROID_SERIAL to one of: $(xargs <<<"$serials")"
+    ANDROID_SERIAL="$serials"
+fi
+export ANDROID_SERIAL
+
+emulator="$("$adb" shell getprop ro.boot.qemu | tr -d '\r')$("$adb" shell getprop ro.kernel.qemu | tr -d '\r')"
+if [[ "$emulator" != *1* && "${ALLOW_PHONE:-}" != 1 ]]; then
+    fail "$ANDROID_SERIAL isn't an emulator, and this clears Rolabox's data on it. Set ALLOW_PHONE=1 to go on."
+fi
+
+./gradlew --quiet :app:assembleDebug
+"$adb" install -r app/build/outputs/apk/debug/app-debug.apk
+
+# How many of the fixture songs MediaStore has read. Its scan runs on its own after the push, and until it reaches a
+# file it may list it as pending, which Rolabox leaves out.
+indexed() {
+    "$adb" shell content query --uri content://media/external/audio/media --projection _data:is_music:is_pending |
+        grep RolaboxFixtures | grep -c 'is_music=1, is_pending=0' || true
+}
+
+deadline=$((SECONDS + timeout_seconds))
+wait_or_fail() {
+    ((SECONDS < deadline)) || fail "$1 after $timeout_seconds s."
+    sleep 1
+}
+
+# Every set, not only the one pushed next, so the library holds one set. API 29 goes on listing deleted files until it
+# scans their folder again.
+"$adb" shell "rm -rf $fixtures && mkdir -p $fixtures"
+"$adb" shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$fixtures" >/dev/null
+until (($(indexed) == 0)); do wait_or_fail "Android still lists the old songs"; done
+
+./gradlew --quiet :device:library:testing:pushAudioFixtures -Pset="$set_name"
+
+echo "Waiting for Android to find the songs"
+previous=-1
+steady=0
+deadline=$((SECONDS + timeout_seconds))
+while ((steady < 3)); do
+    count="$(indexed)"
+    if ((count > 0 && count == previous)); then steady=$((steady + 1)); else steady=0; fi
+    previous="$count"
+    wait_or_fail "Android hadn't finished finding the songs"
+done
+echo "Android lists $previous songs"
+
+maestro --device "$ANDROID_SERIAL" test .maestro/common/open-music.yaml

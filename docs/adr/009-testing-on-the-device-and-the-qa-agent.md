@@ -4,6 +4,9 @@
 - **Date:** 2026-12-11
 - **Author:** Eduardo Flores
 - **Reviewers:** AI-assisted review
+- **Revised 2026-12-14:** agenticQA/03 built the tags, the hook and the release check. A screen's own fields are
+  tagged in its module, not in the design system (rule 7). `pm clear` is the state reset, so the launch extra that
+  goes past Sign in is the only hook. Rule 9 is now enforced, and rule 19 is a convention.
 
 ## Context
 
@@ -192,9 +195,10 @@ tags:
     clearState: true                    # a fresh install's state
     permissions:
       all: unset                        # otherwise Maestro grants every permission
-- tapOn: "Use offline without an account"
+    arguments:
+      rolabox_testhook_no_account: true # past Sign in, in debug builds only
 - tapOn:
-    id: "wheel_center"                  # a test tag (agenticQA/03); opens Music
+    id: "wheel_center"                  # a test tag; opens Music
 - tapOn: "(Don’t allow|Deny|Deny & don’t ask again)"   # API 33+ | API 30–32
 - assertVisible: "Allow music access to browse your songs. Select to ask again."
 - tapOn:
@@ -223,9 +227,10 @@ The full guide is in [`.maestro/README.md`](../../.maestro/README.md). It covers
 ### How the device is exposed to tests
 
 Test tags are added to the wheel's buttons and center, the display's rows and Now Playing's fields.
-The app's root sets `testTagsAsResourceId`, so Maestro sees each tag as an `id`. The tags are
-defined with the parts they tag, in `:common:designsystem` (ADR-005 rule 23). Turning the wheel
-stays a swipe, in screen percentages.
+The app's root sets `testTagsAsResourceId`, so Maestro sees each tag as an `id`. A tag is defined with
+what it tags: the device's parts in `:common:designsystem` (ADR-005 rule 23), and a screen's own
+fields, such as Now Playing's title, in that screen's module. Turning the wheel stays a swipe, in
+screen percentages.
 
 No accessibility actions and no D-pad or key handling are added for tests. Making the wheel usable
 with TalkBack is an accessibility decision for ADR-004, made for its users, not for tests. ADR-004
@@ -233,15 +238,17 @@ and ADR-005 are unchanged.
 
 ### Debug-only test hooks
 
-Tests need to start from a known state and get past Sign in without real credentials. They do it
-through two debug-only hooks:
+Tests need to start from a known state and get past Sign in without real credentials.
 
-- **State reset:** clears the library index, the "already asked" flag and the preferences.
-  `pm clear` may be enough.
-- **No-account mode:** set from adb or an intent extra, with no tap on the Sign in screen.
+- **State reset needs no hook.** `pm clear`, which is Maestro's `clearState`, clears the library index, the
+  "already asked" flag, the preferences and the permission.
+- **Past Sign in is the one hook.** A launch with the boolean extra `rolabox_testhook_no_account` makes the choice
+  that "Use offline without an account" makes, before the app decides where to start. It is an extra because a flow
+  can't run adb, and `clearState` would clear anything set before the launch.
 
-Hooks live only in debug source sets. A check on the release APK, like `checkReleaseApkAudio`,
-fails the build when a hook is present.
+Hooks live only in debug source sets, and each has a string that starts with `rolabox_testhook`. R8
+renames classes but keeps that string, so `checkReleaseApkTestHooks` looks for it in the release APK,
+and `checkReleaseBundleTestHooks` in the bundle, and fails the build when it's there.
 
 ### The QA agent
 
@@ -340,7 +347,8 @@ gate again, or deletes it.
 - Adding a flow needs no build and no Kotlin: an agent writes, runs and fixes one in seconds.
 - Flows see only the screen and what `dumpsys` prints. A bug inside the app that shows nothing on
   screen is for unit tests.
-- Swipes and point taps break when the layout moves, until agenticQA/03's test tags replace them.
+- Presses find the wheel's buttons by test tag. Turning it is still a swipe in percentages, which breaks if the wheel
+  moves.
 - Maestro is a second toolchain outside Gradle, with its own version to keep current, and Java 17
   on the machine running it.
 - Audio output, Bluetooth, battery, and phones other than the emulator stay manual. agenticQA/09
@@ -361,10 +369,12 @@ gate again, or deletes it.
    https://trello.com/c/VImGm42F).
 6. `[convention]` Every flow that involves a permission launches with `permissions: { all: unset }`.
 7. `[convention]` Test tags for the device's parts are defined in `:common:designsystem`, with the
-   parts. No accessibility action or input handling is added to the device for tests.
+   parts, and those of a screen's own fields in the screen's module. No accessibility action or input
+   handling is added to the device for tests.
 8. `[convention]` Test hooks live only in debug source sets.
-9. `[planned]` A check fails the build when the release APK contains a test hook (agenticQA/03:
-   https://trello.com/c/bbSO3GwT).
+9. `[enforced]` No release contains a test hook: `checkReleaseApkTestHooks` and
+   `checkReleaseBundleTestHooks` fail when one contains `rolabox_testhook`, which every hook has a
+   string that starts with (`ReleaseTestHooks.kt`).
 10. `[planned]` The QA agent can write only `qa/` and `.maestro/`. This is verified by asking it to
     edit app code and seeing it refused (agenticQA/07a: https://trello.com/c/AcqaXFBg).
 11. `[convention]` The QA agent files bugs and never fixes them. The only state change it makes on
@@ -384,8 +394,8 @@ gate again, or deletes it.
     deletes it.
 18. `[convention]` The agent checks a card's Acceptance criteria and Should NOT sections, from the
     card template (agenticQA/04).
-19. `[planned]` The app's root sets `testTagsAsResourceId`, so flows select the device's parts by
-    `id` (agenticQA/03: https://trello.com/c/bbSO3GwT).
+19. `[convention]` The app's root sets `testTagsAsResourceId`, so flows select the device's parts by
+    `id`.
 20. `[convention]` Each check goes to the kind of test that owns it, in "Which kind of test owns
     what": logic in unit tests, looks in screenshot tests, wiring with fakes in instrumented tests,
     and only a user's path through the real app and Android in a Maestro flow.
@@ -401,5 +411,5 @@ gate again, or deletes it.
     changes, and every flow when a file in `.maestro/common/` changes (agenticQA/06:
     https://trello.com/c/VImGm42F).
 
-**Conformance.** Rules 2, 5, 9, 10, 14, 19 and 24 are `[planned]`, each with the card that builds its
-check. The rest are for review, which `/adr-enforcer` helps with.
+**Conformance.** Rule 9 is enforced by the build. Rules 2, 5, 10, 14 and 24 are `[planned]`, each with
+the card that builds its check. The rest are for review, which `/adr-enforcer` helps with.

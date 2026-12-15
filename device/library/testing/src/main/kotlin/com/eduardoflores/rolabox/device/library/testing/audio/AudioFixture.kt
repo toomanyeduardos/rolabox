@@ -39,6 +39,11 @@ sealed interface FixtureContent {
         override fun bytes(): ByteArray = text.toByteArray(Charsets.UTF_8)
     }
 
+    /** A file with nothing in it, whatever its extension says. */
+    data object Empty : FixtureContent {
+        override fun bytes(): ByteArray = ByteArray(0)
+    }
+
     /** The first [fraction] of another file, as an interrupted copy or download leaves it. */
     data class Truncated(val of: FixtureContent, val fraction: Double) : FixtureContent {
         init {

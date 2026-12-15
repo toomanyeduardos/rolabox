@@ -578,7 +578,7 @@ Every module gets [ktlint](https://pinterest.github.io/ktlint/) (with the [Compo
 
 | Command | What it does |
 | --- | --- |
-| `./gradlew check` | Everything: ktlint, detekt (including type-resolved rules), Android Lint, unit tests, and the [release audio check](#test-audio) |
+| `./gradlew check` | Everything: ktlint, detekt (including type-resolved rules), Android Lint, unit tests, and the checks that a release has [no test audio](#test-audio) and [no test hooks](#device-tests) |
 | `./gradlew unitTest` | Unit tests of every module (including screenshot tests): the debug variant of Android modules, and the pure Kotlin modules. Add `-Prolabox.skipScreenshotTests` to leave the screenshot tests out |
 | `./gradlew test` | Unit tests of every variant of every module (debug and release) |
 | `./gradlew ktlintCheck detekt` | Static analysis only (fast) |
@@ -623,8 +623,9 @@ title is made up.
 | Set | What's in it |
 | --- | --- |
 | `clean` | Full tags and cover art, laid out as `Artist/Album/NN - Title.ext`, with an album on two discs |
-| `broken` | One case per file: no tags, ID3v1 only, ID3v2.3 and v2.4, Latin-1, Windows-1252 and UTF-16 text, missing albums, wrong track numbers, genres as `(17)`, `17` and several, a compilation, two albums with one title, the same song twice, files dumped in one folder or named only by their file name, a text file named `.mp3`, and truncated files |
+| `broken` | One case per file: no tags, ID3v1 only, ID3v2.3 and v2.4, Latin-1, Windows-1252 and UTF-16 text, missing albums, wrong track numbers, genres as `(17)`, `17` and several, a compilation, two albums with one title, the same song twice, files dumped in one folder or named only by their file name, a text file named `.mp3`, an empty file, and truncated files |
 | `formats` | CBR and VBR, MPEG-1 and MPEG-2, mono, 32 to 48 kHz, a 4-minute song, and M4A with its index first and last |
+| `qa` | The `clean` songs at 3 minutes each, and one of an hour, for the [device tests](#device-tests). Only pushed by name, not with `all` |
 | `large` | 10,000 very short files by 200 artists, to time a scan. Only pushed by name, not with `all` |
 
 **In a unit test**, depend on the module from a test configuration
@@ -645,7 +646,7 @@ can compare what it reads with what was written.
 ./gradlew :device:library:testing:pushAudioFixtures -Pset=broken
 ```
 
-`-Pset` is `clean`, `broken`, `formats`, `large` or `all`, or the path of a folder of your own music to push
+`-Pset` is `clean`, `broken`, `formats`, `qa`, `large` or `all`, or the path of a folder of your own music to push
 instead. Each set goes to `/sdcard/Music/RolaboxFixtures/<set>` and replaces an earlier push of it.
 MediaStore then scans the folder, which takes up to half a minute after the task returns. With
 several devices connected, set `ANDROID_SERIAL`. The audio is silent, so to hear playback, push a
@@ -666,11 +667,28 @@ than the design system's wheel sounds (`ds_wheel_press.wav` and `ds_wheel_tick.w
 file it found. A release build renames resources, so the allowed sounds are recognised by their
 bytes, and the list lives in [`ReleaseAudio.kt`](build-logic/convention/src/main/kotlin/com/eduardoflores/rolabox/buildlogic/ReleaseAudio.kt).
 
+### Device tests
+
+Saved tests that drive the real app on an emulator are [Maestro](https://maestro.mobile.dev) flows in `.maestro/`. Its
+[guide](.maestro/README.md) says how to write and run them, and
+[ADR-009](docs/adr/009-testing-on-the-device-and-the-qa-agent.md) why they're made this way. This starts `Rolabox_API_34` if no emulator is running, sets it
+up with fixture songs, runs every flow, and shuts the emulator down at the end:
+
+```bash
+.maestro/run.sh
+```
+
+**No test hook ships.** Debug builds have a launch extra that goes past Sign in. After `assembleRelease` and
+`bundleRelease`, and in `./gradlew check`, the build fails if the packaged release contains one (see
+[`ReleaseTestHooks.kt`](build-logic/convention/src/main/kotlin/com/eduardoflores/rolabox/buildlogic/ReleaseTestHooks.kt)).
+
+Debug builds also log disk and network work on the main thread, and leaks: `adb logcat -s StrictMode`.
+
 ### CI
 
 [GitHub Actions](.github/workflows/ci.yml) runs three jobs in parallel on every pull request and every push to `main`:
 
-- **`build`** (built the way a fresh clone is, with the placeholder Firebase config): a check that no `google-services.json` is committed, ktlint, detekt, `assembleDebug`, the [release audio check](#test-audio), unit tests (without the screenshot tests) and Android Lint. It needs no secrets, because nothing talks to Firebase.
+- **`build`** (built the way a fresh clone is, with the placeholder Firebase config): a check that no `google-services.json` is committed, ktlint, detekt, `assembleDebug`, the checks that a release has [no test audio](#test-audio) and [no test hooks](#device-tests), unit tests (without the screenshot tests) and Android Lint. It needs no secrets, because nothing talks to Firebase.
 - **`screenshots`**: verifies every screenshot golden (`verifyPaparazziDebug`). When it fails, the actual and diff images are uploaded as the `screenshot-diffs` artifact. It needs no secrets either.
 - **`firestore-rules`**: runs the Firestore security rules tests against the emulator (`npm test` in `firebase/`). It also needs no secrets.
 
