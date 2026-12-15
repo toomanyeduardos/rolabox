@@ -1,6 +1,6 @@
 # A fresh install's state, past Sign in without an account, on the main menu.
 # The argument is a hook that only debug builds have. Permissions stay unset, so Android asks as it does for a user.
-appId: com.eduardoflores.rolabox
+appId: com.eduardoflores.rolabox.debug
 ---
 - launchApp:
     clearState: true

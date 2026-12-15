@@ -1,5 +1,5 @@
 # Press the wheel's center button.
-appId: com.eduardoflores.rolabox
+appId: com.eduardoflores.rolabox.debug
 ---
 - tapOn:
     id: "wheel_center"

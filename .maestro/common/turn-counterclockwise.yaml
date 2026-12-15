@@ -1,5 +1,5 @@
 # One wheel step counterclockwise (up a list). See turn-clockwise.yaml.
-appId: com.eduardoflores.rolabox
+appId: com.eduardoflores.rolabox.debug
 ---
 - swipe:
     start: 59%, 66%
