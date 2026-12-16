@@ -14,6 +14,11 @@
 - **Revised 2026-12-15:** The debug build's id is `com.eduardoflores.rolabox.debug`, so it installs beside the Play
   build and flows never clear the Play build's data. The example flow's `appId` is updated; no rule changes
   (agenticQA/11).
+- **Revised 2026-12-16:** agenticQA/06 built the CI: `device-tests.yml` runs `.maestro/ci.sh` on an emulator. CI
+  installs Maestro from `rolabox.maestroVersion`, so rule 2 is now enforced. Rules 5 and 24 are now conventions, since
+  the workflow is what they describe and merging is blocked by a required check in the repository's settings. The
+  permission flows that run on API 30 are the ones tagged `permission` (rule 27), and the device tests use no secret
+  (rule 26).
 
 ## Context
 
@@ -128,7 +133,7 @@ with a unit test that would have caught it.
   emulator in GitHub Actions, and a failure blocks the merge. What makes a flow smoke is in "How
   the suite grows".
 - **Full suite:** every flow except quarantined ones. It runs nightly on API 34. The permission
-  flows also run on API 30, where the prompt's wording is different.
+  flows, tagged `permission`, also run on API 30, where the prompt's wording is different.
 - **Not in `check`.** Nothing that needs a device or an emulator is part of `./gradlew check`, which
   stays a JVM-only build that runs anywhere.
 - **No AI in CI.** The QA agent never runs in CI. CI runs only saved flows, which use no AI and
@@ -382,14 +387,14 @@ gate again, or deletes it.
 
 1. `[convention]` Saved device tests are Maestro flows in `.maestro/`, with shared steps in
    `.maestro/common/`. There is no `com.android.test` module.
-2. `[planned]` CI installs exactly the Maestro version in `rolabox.maestroVersion`, in
-   `gradle.properties` (agenticQA/06: https://trello.com/c/VImGm42F).
+2. `[enforced]` CI installs exactly the Maestro version in `rolabox.maestroVersion`, in
+   `gradle.properties`: the device tests' "Install Maestro" step fails when the installed version differs.
 3. `[convention]` A flow is named `<area>-<NN>-<what>.yaml` after the card it covers, and its first
    comment names the card, the criterion it checks, and what it doesn't check.
 4. `[convention]` Nothing that needs a device or an emulator runs in `./gradlew check`.
-5. `[planned]` Flows tagged `smoke` run on an emulator on every pull request, and block merging. The
-   full suite, and the permission flows on API 30, run nightly (agenticQA/06:
-   https://trello.com/c/VImGm42F).
+5. `[convention]` Flows tagged `smoke` run on an emulator on every pull request, and block merging. The
+   full suite, and the permission flows on API 30, run nightly. `device-tests.yml` runs them, and its
+   `Flows (smoke)` check is required on `main`.
 6. `[convention]` Every flow that involves a permission launches with `permissions: { all: unset }`.
 7. `[convention]` Test tags for the device's parts are defined in `:common:designsystem`, with the
    parts, and those of a screen's own fields in the screen's module. No accessibility action or input
@@ -430,13 +435,16 @@ gate again, or deletes it.
     its flows.
 23. (Removed 2026-12-15: smoke is no longer limited to the paths without which the app is
     unusable. Rule 25 replaces it.)
-24. `[planned]` The pull request job runs the smoke suite and every flow the pull request adds or
-    changes, and every flow when a file in `.maestro/common/` changes (agenticQA/06:
-    https://trello.com/c/VImGm42F).
+24. `[convention]` The pull request job runs the smoke suite and every flow the pull request adds or
+    changes, and every flow when a file in `.maestro/common/` changes (`.maestro/ci.sh`).
 25. `[convention]` A new flow runs nightly unless the developer tags it `smoke`. Smoke holds the main
     path of every user-facing feature. Edge cases, variants and error paths run nightly. The smoke
     suite stays near 10 minutes, and past that its flows are shortened or the job is split before a
     feature's main path leaves smoke.
+26. `[enforced]` The device tests use no secret: they run the debug build in no-account mode, and CI's
+    "No secrets in CI" step fails when `device-tests.yml` names one.
+27. `[convention]` A flow that checks the permission prompt is tagged `permission`, and the nightly run on
+    API 30 runs those flows.
 
-**Conformance.** Rule 9 is enforced by the build. Rules 2, 5, 10, 14 and 24 are `[planned]`, each with
-the card that builds its check. The rest are for review, which `/adr-enforcer` helps with.
+**Conformance.** Rule 9 is enforced by the build, and rules 2 and 26 by CI. Rules 10 and 14 are
+`[planned]`, each with the card that builds its check. The rest are for review, which `/adr-enforcer` helps with.

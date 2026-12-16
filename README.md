@@ -694,6 +694,8 @@ Debug builds also log disk and network work on the main thread, and leaks: `adb 
 
 Test and lint reports are uploaded as the `reports` artifact on each run.
 
+A second workflow, [Device tests](.github/workflows/device-tests.yml), runs the [device tests](#device-tests) on an Android emulator: the smoke suite and the flows a pull request changes on every pull request, and every flow nightly. It needs no secrets either. The [Maestro guide](.maestro/README.md#in-ci) has the details.
+
 ## License
 
 Rolabox is licensed under the [Apache License 2.0](LICENSE).

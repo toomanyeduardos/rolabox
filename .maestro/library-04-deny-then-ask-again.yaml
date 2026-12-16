@@ -7,6 +7,7 @@ appId: com.eduardoflores.rolabox.debug
 name: library-04-deny-then-ask-again
 tags:
   - smoke
+  - permission                          # also runs nightly on API 30
 ---
 - runFlow: common/start-no-account.yaml
 - assertNotVisible: "(Allow|While using the app|Don’t allow|Deny)"

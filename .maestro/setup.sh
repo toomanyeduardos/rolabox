@@ -19,6 +19,13 @@ timeout_seconds=180
 source .maestro/sdk.sh
 command -v maestro >/dev/null || fail "Maestro wasn't found. See .maestro/README.md."
 
+# CI runs the version in gradle.properties. Another one may behave differently, so it's named, but not refused.
+wanted="$(sed -n 's/^rolabox\.maestroVersion=//p' gradle.properties)"
+installed="$(maestro --version 2>/dev/null | tail -1 | tr -d '[:space:]')"
+if [[ "$installed" != "$wanted" ]]; then
+    echo "Warning: Maestro $installed is installed, and CI runs $wanted (rolabox.maestroVersion in gradle.properties)." >&2
+fi
+
 if [[ -z "${ANDROID_SERIAL:-}" ]]; then
     serials="$("$adb" devices | awk '$2 == "device" { print $1 }')"
     [[ -n "$serials" ]] || fail "No device is connected. Start an emulator, or use .maestro/run.sh, which starts one."

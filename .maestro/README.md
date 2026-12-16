@@ -177,6 +177,35 @@ maestro test .maestro/library-04-deny-twice.yaml
 own. `.maestro/config.yaml` can set which flows run and which tags are included. Maestro Studio, a
 separate desktop app, shows the screen's tree for writing selectors.
 
+## In CI
+
+[`device-tests.yml`](../.github/workflows/device-tests.yml) runs the flows on an emulator in GitHub Actions, through
+`ci.sh`. It isn't part of `./gradlew check`, and it uses no secrets: the debug build, past Sign in with the launch
+extra.
+
+| When | Job | Emulator | Flows |
+| --- | --- | --- | --- |
+| Every pull request | `Flows (smoke)`, which must pass to merge | API 34, Pixel 3a | the smoke suite, then every flow the pull request adds or changes that isn't smoke. A change in `common/` runs every flow |
+| Every night at 09:00 UTC, and from the Actions tab (Run workflow) | `Flows (full)` | API 34, Pixel 3a | every flow |
+| The same | `Flows (permission)` | API 30, Pixel 5 | the flows tagged `permission`, since the prompt is worded differently there |
+
+No job runs a flow tagged `quarantine`. When a job fails, its `device-tests-<job>` artifact holds Maestro's JUnit
+report, each failed flow's screenshot and logs, and the run's logcat.
+
+`ci.sh` takes the same steps on any running emulator, so a CI run can be repeated locally:
+
+```bash
+.maestro/ci.sh smoke origin/main   # the smoke suite, and the flows changed since main
+.maestro/ci.sh permission          # on Rolabox_API_30
+```
+
+**Maestro's version.** CI installs exactly `rolabox.maestroVersion` from `gradle.properties`, and fails if it gets
+another. `setup.sh` warns when the one on your machine differs. Updating Maestro is a pull request that changes that
+line and passes the smoke suite.
+
+**Tags.** `smoke` puts a flow in every pull request (below). `permission` marks a flow that checks the permission
+prompt, which also runs on API 30. `quarantine` takes a flaky flow out of every run (ADR-009, "Flaky tests").
+
 ## The smoke suite
 
 Every flow tagged `smoke` covers the main path of one user-facing feature (ADR-009, "What makes a flow smoke").
