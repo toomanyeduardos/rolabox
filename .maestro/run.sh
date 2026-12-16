@@ -2,7 +2,7 @@
 #
 # Runs flows from start to finish: starts an emulator if it isn't running, sets it up with setup.sh, runs the flows,
 # and shuts the emulator down at the end, whether the flows pass or fail. An emulator that was already running is used
-# and left running.
+# and left running, with its animation settings put back.
 #
 #   .maestro/run.sh                                     every flow in .maestro
 #   .maestro/run.sh --include-tags smoke                the smoke suite
@@ -41,9 +41,24 @@ serial_of() {
 
 started=""
 log=""
+animation_scales=(animator_duration_scale transition_animation_scale window_animation_scale)
+saved_scales=()
+
+# setup.sh turns the animations off. A device this run didn't start, such as a phone, gets its own values back.
+restore_animations() {
+    ((${#saved_scales[@]} > 0)) || return 0
+    local i
+    for i in "${!animation_scales[@]}"; do
+        if [[ "${saved_scales[$i]}" == null ]]; then
+            "$adb" shell settings delete global "${animation_scales[$i]}" >/dev/null 2>&1 || true
+        else
+            "$adb" shell settings put global "${animation_scales[$i]}" "${saved_scales[$i]}" >/dev/null 2>&1 || true
+        fi
+    done
+}
 
 shut_down() {
-    [[ -n "$started" ]] || return 0
+    [[ -n "$started" ]] || { restore_animations; return 0; }
     echo "Shutting down $started"
     "$adb" -s "$started" emu kill >/dev/null 2>&1 || true
     for _ in $(seq 30); do
@@ -87,6 +102,12 @@ else
     echo "$avd started as $started"
 fi
 export ANDROID_SERIAL
+
+if [[ -z "$started" ]]; then
+    for scale in "${animation_scales[@]}"; do
+        saved_scales+=("$("$adb" shell settings get global "$scale" | tr -d '\r')")
+    done
+fi
 
 .maestro/setup.sh "${FIXTURES:-qa}"
 

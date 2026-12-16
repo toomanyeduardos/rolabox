@@ -1,0 +1,19 @@
+# From any screen while something is loaded: hold MENU to the main menu, then open its Now Playing row, at the top.
+appId: com.eduardoflores.rolabox.debug
+---
+- runFlow: hold-menu.yaml
+- repeat:
+    times: 6
+    while:
+      notVisible:
+        id: "device_row_label"
+        text: "Now Playing"
+        childOf:
+          id: "device_row"
+          checked: true
+    commands:
+      - runFlow: turn-counterclockwise.yaml
+- runFlow: center.yaml
+- assertVisible:
+    id: "device_title"
+    text: "Now Playing"

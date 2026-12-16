@@ -1,0 +1,33 @@
+# From a fresh install's state to Now Playing, playing "Morning Signal" by Aurora Lane, song 1 of 4 of the album
+# Paper Lanterns, from the qa fixtures.
+appId: com.eduardoflores.rolabox.debug
+---
+- runFlow: open-music.yaml
+- runFlow: center.yaml                  # Artists
+- extendedWaitUntil:                    # the first scan may still be running
+    visible:
+      id: "device_row_label"
+      text: "Aurora Lane"
+      childOf:
+        id: "device_row"
+        checked: true
+    timeout: 20000
+- runFlow: center.yaml
+- runFlow:
+    file: highlight.yaml
+    env:
+      ROW: "Paper Lanterns"
+- runFlow: center.yaml
+- assertVisible:
+    id: "device_row_label"
+    text: "Morning Signal"
+    childOf:
+      id: "device_row"
+      checked: true
+- runFlow: center.yaml
+- assertVisible:
+    id: "now_playing_title"
+    text: "Morning Signal"
+- assertVisible:
+    id: "now_playing_position"
+    text: "1 OF 4"

@@ -1,0 +1,42 @@
+# playback/03 (https://trello.com/c/ipIlRrQ4): Background playback: service, notification, lock screen, buttons.
+# Checks: Acceptance criteria 1 (it keeps playing after Home), 3 (the media notification shows the song's title and
+# artist, with play/pause, previous and next) and 4 (the notification's pause and next work, and the device shows it
+# paused on the next song when the app comes back).
+# Doesn't check: the screen off, notifications denied, swiping the app away, or `dumpsys media_session`. Only on
+# API 34: the shade's layout differs on API 30.
+appId: com.eduardoflores.rolabox.debug
+name: playback-03-background-notification
+tags:
+  - smoke
+onFlowComplete:
+  - runFlow: common/close-notification-shade.yaml
+---
+- runFlow: common/play-a-song.yaml
+- pressKey: Home
+- swipe:                                # open the notification shade
+    start: 50%, 1%
+    end: 50%, 70%
+    duration: 500
+- extendedWaitUntil:
+    visible: "Morning Signal by Aurora Lane is playing from .*"
+    timeout: 10000
+- assertVisible: "Previous track"
+- assertVisible: "Next track"
+- tapOn: "Pause"
+- assertVisible: "Play"
+- tapOn: "Next track"
+- extendedWaitUntil:
+    visible: "Glass Harbor"
+    timeout: 10000
+- runFlow: common/close-notification-shade.yaml
+- launchApp:                           # as tapping the icon: no force-stop, so the app comes back where it was
+    stopApp: false
+- assertVisible:
+    id: "now_playing_title"
+    text: "Glass Harbor"
+- assertVisible:
+    id: "now_playing_position"
+    text: "2 OF 4"
+- assertVisible:                        # paused: the next song waits at 0:00
+    id: "device_progress_start"
+    text: "0:00"

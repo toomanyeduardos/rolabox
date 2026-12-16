@@ -1,0 +1,23 @@
+# library/04 (https://trello.com/c/LwHXdxKt): Permission and empty states on the device.
+# Checks: Acceptance criteria 1 (the permission is asked for when Music opens, not at launch), 3 (denied once, Music
+# says how to allow it, and center asks again) and 2 (allowed, Music fills in).
+# Doesn't check: a second denial and system settings, granting in settings, or an empty library. On API 30 the
+# prompt's buttons differ; the regex covers both.
+appId: com.eduardoflores.rolabox.debug
+name: library-04-deny-then-ask-again
+tags:
+  - smoke
+---
+- runFlow: common/start-no-account.yaml
+- assertNotVisible: "(Allow|While using the app|Don’t allow|Deny)"
+- runFlow: common/center.yaml           # Music, the first row
+- tapOn: "(Don’t allow|Deny)"           # API 33+ | API 29–32
+- assertVisible: "Allow music access to browse your songs. Select to ask again."
+- runFlow: common/center.yaml           # asks again
+- tapOn: "(Allow|While using the app)"
+- assertVisible:
+    id: "device_row_label"
+    text: "Artists"
+    childOf:
+      id: "device_row"
+      checked: true

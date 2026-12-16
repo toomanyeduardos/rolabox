@@ -1,0 +1,22 @@
+# Coverage: cards and their flows
+
+Which Maestro flows check each card (ADR-009 rule 22), so a gap is visible. A card listed with no flow says why. The
+flows are in [`.maestro/`](../.maestro/README.md); each one's first comment says which criteria it checks and which it
+doesn't.
+
+| Card | Flows | Tier |
+| --- | --- | --- |
+| [M1 Use offline without an account](https://trello.com/c/Km97UamG) | `m1-25-use-offline-without-an-account` | smoke |
+| [37.07 Main menu](https://trello.com/c/RSYEOQpc) | `m1-25-use-offline-without-an-account` (the rows, in order) | smoke |
+| [37.09 Music device screens](https://trello.com/c/kCQPqIwg) | `38-06-play-a-song-from-an-album` (Music → Artists → artist → album) | smoke |
+| [38.06 Song click, Now Playing row, previous and next](https://trello.com/c/fekemBHp) | `38-06-play-a-song-from-an-album`, `39-02-pause-resume-previous-next` | smoke |
+| [39.02 Playing and paused](https://trello.com/c/jzbCCbpU) | `39-02-pause-resume-previous-next` | smoke |
+| [39.04 ⏮ restarts the song first](https://trello.com/c/jpfA4yzu) | `39-02-pause-resume-previous-next` | smoke |
+| [39.07 Settings in the display](https://trello.com/c/YECGPNeb) | `39-07-setting-survives-restart` | smoke |
+| [library/04 Permission and empty states](https://trello.com/c/LwHXdxKt) | `library-04-deny-then-ask-again` | smoke |
+| [playback/02 Real player](https://trello.com/c/4yFSF9JL) | `38-06-play-a-song-from-an-album` (the time moves) | smoke |
+| [playback/03 Background playback](https://trello.com/c/ipIlRrQ4) | `playback-03-background-notification` | smoke |
+| [playback/05 Resume where you left off](https://trello.com/c/0WoN6cgW) | none yet: a gap, not decided as manual | |
+| [playback/08 Shuffle, repeat and Shuffle Songs](https://trello.com/c/gLPkD72P) | `playback-08-shuffle-and-repeat` | smoke |
+| [podcasts/05 Browse](https://trello.com/c/PKpP31ic) | `podcasts-05-podcasts-opens`, `39-07-setting-survives-restart` (hidden from the main menu) | smoke |
+| [Bug 185 Shuffle Songs without the permission](https://trello.com/c/eAvVh5cZ) | `bug-185-shuffle-without-permission` | nightly |

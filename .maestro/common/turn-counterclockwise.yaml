@@ -5,3 +5,4 @@ appId: com.eduardoflores.rolabox.debug
     start: 59%, 66%
     end: 45%, 65%
     duration: 400
+    waitToSettleTimeoutMs: 500

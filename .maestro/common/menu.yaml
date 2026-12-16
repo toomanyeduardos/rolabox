@@ -3,3 +3,5 @@ appId: com.eduardoflores.rolabox.debug
 ---
 - tapOn:
     id: "wheel_menu"
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false

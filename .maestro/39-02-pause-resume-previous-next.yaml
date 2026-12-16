@@ -1,0 +1,86 @@
+# 39.02 (https://trello.com/c/jzbCCbpU): Playing and paused: ⏯, a clock, and hold ⏮ / ⏭ to seek.
+# Checks: Acceptance criteria 1 (⏯ pauses and the time stops, ⏯ again plays on), 2 (⏯ on the main menu plays what's
+# loaded) and 5 (paused stays paused after ⏮ and ⏭); 38.06's criterion 2 (⏭ loads the next song at 0:00, "2 OF 4");
+# and 39.04's criteria 1, 2 and 5 (⏮ past 3 s restarts the song, ⏮ at 0:00 goes to the previous one, paused stays
+# paused).
+# Doesn't check: holding ⏮ or ⏭ to seek, or `dumpsys media_session`.
+appId: com.eduardoflores.rolabox.debug
+name: 39-02-pause-resume-previous-next
+tags:
+  - smoke
+---
+- runFlow: common/play-a-song.yaml
+- tapOn:
+    id: "wheel_play_pause"              # pause
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- copyTextFrom:
+    id: "device_progress_start"
+- runFlow: common/hold-menu.yaml        # the round trip takes a few seconds, while the time should stand still
+- tapOn:
+    id: "wheel_play_pause"              # ⏯ on the main menu plays
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- runFlow: common/open-now-playing.yaml
+- extendedWaitUntil:
+    notVisible:
+      id: "device_progress_start"
+      text: ${maestro.copiedText}
+    timeout: 10000
+- tapOn:
+    id: "wheel_play_pause"              # pause again
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- copyTextFrom:
+    id: "device_progress_start"
+- runFlow: common/hold-menu.yaml
+- runFlow: common/open-now-playing.yaml
+- assertVisible:                        # it stayed paused
+    id: "device_progress_start"
+    text: ${maestro.copiedText}
+- tapOn:
+    id: "wheel_play_pause"              # play
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- tapOn:
+    id: "wheel_next"
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "now_playing_position"
+    text: "2 OF 4"
+- assertVisible:
+    id: "now_playing_title"
+    text: "Glass Harbor"
+- extendedWaitUntil:                    # past 3 s
+    visible:
+      id: "device_progress_start"
+      text: "0:0[4-9]"
+    timeout: 15000
+- tapOn:
+    id: "wheel_play_pause"              # pause, so the next checks don't race the clock
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- tapOn:
+    id: "wheel_previous"                # past 3 s: restarts the song
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "now_playing_position"
+    text: "2 OF 4"
+- assertVisible:
+    id: "device_progress_start"
+    text: "0:00"
+- tapOn:
+    id: "wheel_previous"                # at 0:00: the previous song
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "now_playing_title"
+    text: "Morning Signal"
+- assertVisible:
+    id: "now_playing_position"
+    text: "1 OF 4"
+- assertVisible:                        # still paused
+    id: "device_progress_start"
+    text: "0:00"

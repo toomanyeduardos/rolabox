@@ -1,0 +1,35 @@
+# 39.07 (https://trello.com/c/YECGPNeb): Settings in the display.
+# Checks: Acceptance criterion 4 (Main Menu → Podcasts Off hides Podcasts from the main menu), and that the setting is
+# kept on disk, not only in memory: the app is stopped and opened again without clearing its data, and Podcasts is
+# still hidden. The same check as criterion 3, with a setting that changes text a flow can see.
+# Doesn't check: turning Podcasts On again, or the other rows of Settings.
+appId: com.eduardoflores.rolabox.debug
+name: 39-07-setting-survives-restart
+tags:
+  - smoke
+---
+- runFlow: common/start-no-account.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Settings"
+- runFlow: common/center.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Main Menu"
+- runFlow: common/center.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Podcasts"
+- runFlow: common/center.yaml           # On → Off
+- assertVisible: "Off"
+- stopApp
+- launchApp
+- assertVisible:
+    id: "device_row_label"
+    text: "Shuffle Songs"
+- assertNotVisible:
+    id: "device_row_label"
+    text: "Podcasts"
