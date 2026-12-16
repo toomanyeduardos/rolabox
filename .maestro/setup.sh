@@ -7,7 +7,7 @@
 #   .maestro/setup.sh broken    another set of :device:library:testing:pushAudioFixtures
 #
 # With several devices connected, set ANDROID_SERIAL. It works on a phone too: the debug build has its own id, so
-# clearing its data never touches the Play build's.
+# clearing its data never touches the Play build's. It turns the device's animations off (below).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -29,6 +29,13 @@ export ANDROID_SERIAL
 
 ./gradlew --quiet :app:assembleDebug
 "$adb" install -r app/build/outputs/apk/debug/app-debug.apk
+
+# Animations off, as UI tests usually run. While a song plays the header's record spins, so the screen never stands
+# still, and Maestro waits seconds before every tap for it to. The app's reduce-motion path keeps the record and the
+# rows still. run.sh puts the old values back when it ends; run on its own, this leaves them off.
+for scale in animator_duration_scale transition_animation_scale window_animation_scale; do
+    "$adb" shell settings put global "$scale" 0
+done
 
 # How many of the fixture songs MediaStore has read. Its scan runs on its own after the push, and until it reaches a
 # file it may list it as pending, which Rolabox leaves out.

@@ -1,0 +1,10 @@
+# Hold MENU, which goes straight to the main menu.
+appId: com.eduardoflores.rolabox.debug
+---
+- longPressOn:
+    id: "wheel_menu"
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "device_title"
+    text: "Rolabox"

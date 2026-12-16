@@ -1,0 +1,26 @@
+# 38.06 (https://trello.com/c/fekemBHp): Wiring: song click, Now Playing row, previous and next.
+# Checks: Acceptance criteria 1 (center on a song plays it and opens Now Playing with its title, artist, album and
+# "1 OF 4") and 3 (the main menu's Now Playing row opens it), on the way through 37.09's Music → Artists → artist →
+# album, and playback/02's criterion 2 (the time moves).
+# Doesn't check: `dumpsys media_session` (a flow can't run adb), or ⏮ ⏭, which 39-02 checks.
+appId: com.eduardoflores.rolabox.debug
+name: 38-06-play-a-song-from-an-album
+tags:
+  - smoke
+---
+- runFlow: common/play-a-song.yaml
+- assertVisible:
+    id: "now_playing_artist"
+    text: "Aurora Lane"
+- assertVisible:
+    id: "now_playing_album"
+    text: "Paper Lanterns"
+- extendedWaitUntil:                    # it plays: the time moves past 0:02
+    visible:
+      id: "device_progress_start"
+      text: "0:0[3-9]"
+    timeout: 15000
+- runFlow: common/open-now-playing.yaml
+- assertVisible:
+    id: "now_playing_title"
+    text: "Morning Signal"

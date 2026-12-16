@@ -1,0 +1,30 @@
+# podcasts/05 (https://trello.com/c/PKpP31ic): Browse: Podcasts, Owner and Show screens.
+# Checks: Acceptance criterion 1 (with no podcasts, Podcasts shows only Search, highlighted, and "No podcasts yet"),
+# and Should NOT 1 (it asks for no permission and no account).
+# Doesn't check: owners, shows and episodes, which need a followed show and the network; there are no podcast
+# fixtures yet.
+appId: com.eduardoflores.rolabox.debug
+name: podcasts-05-podcasts-opens
+tags:
+  - smoke
+---
+- runFlow: common/start-no-account.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Podcasts"
+- runFlow: common/center.yaml
+- assertVisible:
+    id: "device_title"
+    text: "Podcasts"
+- assertVisible:
+    id: "device_row_label"
+    text: "Search"
+    childOf:
+      id: "device_row"
+      checked: true
+- assertVisible: "No podcasts yet"
+- assertVisible: "Select Search to find a show."
+- assertNotVisible: "(Allow|While using the app|Don’t allow|Deny)"
+- assertNotVisible:
+    id: "sign_in_offline"

@@ -62,10 +62,24 @@ appId: com.eduardoflores.rolabox.debug
     start: 45%, 65%
     end: 59%, 66%
     duration: 400
+    waitToSettleTimeoutMs: 500          # don't wait for a ticking clock to stop
 ```
 
-The others are `open-music` (from a clean state to Music, allowing the permission), `center`, `menu` and
-`turn-counterclockwise`.
+The others:
+
+| Step | What it does |
+| --- | --- |
+| `open-music` | from a clean state to Music, allowing the permission |
+| `play-a-song` | from a clean state to Now Playing, playing "Morning Signal", 1 of 4 of Aurora Lane's Paper Lanterns |
+| `highlight` | turns the wheel until the row named `ROW` is highlighted (`runFlow` with `env: { ROW: Settings }`) |
+| `center`, `menu`, `hold-menu` | press center, press MENU, hold MENU (straight to the main menu) |
+| `open-now-playing` | from anywhere while something is loaded, to Now Playing through the main menu's row |
+| `turn-counterclockwise` | one wheel step up a list |
+| `close-notification-shade` | swipes the shade closed; a flow that opens it runs this in `onFlowComplete` |
+
+Every press of a wheel button has `waitToSettleTimeoutMs: 500` and `retryTapIfNoChange: false`. Without the first, a
+press waits for Now Playing's clock to stop. Without the second, Maestro presses again when it sees no change, which
+on the wheel is a second press.
 
 ## Running flows from start to finish
 
@@ -105,6 +119,12 @@ With several devices connected, set `ANDROID_SERIAL`.
 The songs are the `qa` set: 3 minutes each, so none ends during a check, and "One Hour", which is an hour long. Name
 another set to use it, such as `.maestro/setup.sh broken` (or `FIXTURES=broken .maestro/run.sh`) for damaged files, or `clean` for 2 s songs, to test what
 happens when a song or the queue ends. The sets are described in the [README](../README.md#test-audio).
+
+It also turns the device's animations off (the three animation scales in developer options), as UI tests usually
+run. While a song plays the header's record spins, so the screen never stands still, and Maestro waits seconds
+before every tap for it to. With animations off, the app's reduce-motion path keeps it still. `run.sh` puts a
+device's own values back when it ends, unless it started the emulator itself. After `setup.sh` on its own, turn them
+back on in developer options.
 
 To go past Sign in by hand, from a cleared app:
 
@@ -157,10 +177,29 @@ maestro test .maestro/library-04-deny-twice.yaml
 own. `.maestro/config.yaml` can set which flows run and which tags are included. Maestro Studio, a
 separate desktop app, shows the screen's tree for writing selectors.
 
+## The smoke suite
+
+Every flow tagged `smoke` covers the main path of one user-facing feature (ADR-009, "What makes a flow smoke").
+[`qa/coverage.md`](../qa/coverage.md) maps each card to its flows. On `Rolabox_API_34` the suite took about 6 minutes (2026-12-15). In some runs every wheel press waited about 10 s for the screen to settle, and the suite took 9 to 13 minutes. That cleared up without any change, so it is the emulator or the Mac under load, not a flow.
+
+| Flow | Card |
+| --- | --- |
+| `m1-25-use-offline-without-an-account` | M1 Use offline without an account (taps the real button; the only flow that does) |
+| `38-06-play-a-song-from-an-album` | 38.06 song click and the Now Playing row, through 37.09's Music screens |
+| `39-02-pause-resume-previous-next` | 39.02 ⏯, with 38.06's ⏭ and 39.04's ⏮ |
+| `playback-08-shuffle-and-repeat` | playback/08 Shuffle Songs, and Shuffle and Repeat in Settings |
+| `playback-03-background-notification` | playback/03 playing after Home, and the media notification's buttons |
+| `39-07-setting-survives-restart` | 39.07 a setting kept across a restart (Main Menu → Podcasts Off) |
+| `podcasts-05-podcasts-opens` | podcasts/05 Podcasts with no shows |
+| `library-04-deny-then-ask-again` | library/04 denied once, then asked again and allowed |
+
+A card with an M-number has no area number, so its flow uses the milestone and its Trello number, as a bug card does.
+
 ## How big a flow is
 
 - One card criterion, or one short user path, per flow. A failure then names what broke.
-- About 5 to 25 commands, and under 60 s. The smoke suite stays near 10 minutes.
+- About 5 to 25 commands, and under 60 s. A flow that plays a song spends about 40 s getting there from a clean
+  install, so those run to about 90 s. The smoke suite stays near 10 minutes.
 - Steps used by more than one flow go in `common/`.
 - Each flow starts from a clean state, and depends on no other flow or on the order flows run in.
 - Waits are assertions (`assertVisible`, `extendedWaitUntil`), never fixed sleeps.
@@ -176,3 +215,7 @@ separate desktop app, shows the screen's tree for writing selectors.
 | A notification shade left open breaks the next flow | `adb shell cmd statusbar collapse` between flows |
 | A 2 s fixture song ends before the check | the `qa` set, with songs of 3 minutes |
 | ⏮ restarts the song instead of going back a song | it does that once a song is past its start, which Maestro's own delay is enough for |
+| Every tap waits seconds while a song plays (the header's record spins, so the screen never settles) | `setup.sh` turns the device's animations off |
+| A tap that changes nothing visible is pressed again | `retryTapIfNoChange: false` on every wheel press |
+| Back from Home, the app opens on the main menu, not where it was | `launchApp` force-stops the app first, a cold start; `stopApp: false` brings it back as tapping the icon does |
+| ⏮ around 3 s goes back or restarts depending on Maestro's speed | pause first, so the time stands still at a known value |

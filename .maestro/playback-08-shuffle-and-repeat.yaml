@@ -1,0 +1,56 @@
+# playback/08 (https://trello.com/c/gLPkD72P): Shuffle, repeat and Shuffle Songs.
+# Checks: Acceptance criteria 1 (Settings steps Shuffle and Repeat in place), 2 (Shuffle Songs plays and opens Now
+# Playing with the Shuffle icon while the Shuffle setting is Off) and 6 (the Shuffle and Repeat All icons), and
+# Should NOT 1 (changing them doesn't interrupt the song: the same one still plays).
+# Doesn't check: the play order, Repeat One at a song's end, or ⏭ on the last song, which need short songs or many
+# steps; unit tests own the order.
+appId: com.eduardoflores.rolabox.debug
+name: playback-08-shuffle-and-repeat
+tags:
+  - smoke
+---
+- runFlow: common/open-music.yaml
+- runFlow: common/hold-menu.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Shuffle Songs"
+- runFlow: common/center.yaml
+- assertVisible:
+    id: "device_title"
+    text: "Now Playing"
+- assertVisible: "Shuffle on"           # the icon's description
+- assertNotVisible: "Repeat (all|one)"
+- copyTextFrom:
+    id: "now_playing_title"
+- runFlow: common/hold-menu.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Settings"
+- runFlow: common/center.yaml
+- assertVisible:
+    id: "device_row_label"
+    text: "Shuffle"
+    childOf:
+      id: "device_row"
+      checked: true
+- runFlow: common/center.yaml           # Off → Songs
+- assertVisible: "Songs"
+- assertVisible:                        # the highlight stays on the row
+    id: "device_row_label"
+    text: "Shuffle"
+    childOf:
+      id: "device_row"
+      checked: true
+- runFlow: common/turn-clockwise.yaml   # Repeat
+- runFlow: common/center.yaml           # Off → One
+- assertVisible: "One"
+- runFlow: common/center.yaml           # One → All
+- assertVisible: "All"
+- runFlow: common/open-now-playing.yaml
+- assertVisible:
+    id: "now_playing_title"
+    text: ${maestro.copiedText}
+- assertVisible: "Shuffle on"
+- assertVisible: "Repeat all"

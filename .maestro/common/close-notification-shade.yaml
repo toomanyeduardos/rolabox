@@ -1,0 +1,7 @@
+# Close the notification shade, so it doesn't cover the next flow. Harmless when it's already closed.
+appId: com.eduardoflores.rolabox.debug
+---
+- swipe:
+    start: 50%, 90%
+    end: 50%, 5%
+    duration: 500

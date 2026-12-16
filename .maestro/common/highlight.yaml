@@ -1,0 +1,24 @@
+# Turn the wheel clockwise until the row named ROW is highlighted, at most 12 steps, then check it is.
+#   - runFlow:
+#       file: common/highlight.yaml
+#       env:
+#         ROW: Settings
+appId: com.eduardoflores.rolabox.debug
+---
+- repeat:
+    times: 12
+    while:
+      notVisible:
+        id: "device_row_label"
+        text: ${ROW}
+        childOf:
+          id: "device_row"
+          checked: true
+    commands:
+      - runFlow: turn-clockwise.yaml
+- assertVisible:
+    id: "device_row_label"
+    text: ${ROW}
+    childOf:
+      id: "device_row"
+      checked: true

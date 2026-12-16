@@ -1,0 +1,50 @@
+# M1, Trello #25 (https://trello.com/c/Km97UamG): Use offline without an account.
+# Checks: Acceptance criteria 1 and 2 (the real "Use offline without an account" button opens the main menu, and a
+# restart goes straight back to it), 37.07's rows in order, and Should NOT 1 and 2 (no Sign in after the restart, no
+# permission prompt at launch).
+# Doesn't check: Settings → Account (criterion 3), and logcat for crashes. This is the one flow that taps the real
+# button instead of the debug launch extra.
+appId: com.eduardoflores.rolabox.debug
+name: m1-25-use-offline-without-an-account
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: unset
+- extendedWaitUntil:
+    visible:
+      id: "sign_in_offline"
+    timeout: 15000
+- tapOn:
+    id: "sign_in_offline"
+- assertVisible:
+    id: "device_title"
+    text: "Rolabox"
+- assertVisible:
+    id: "device_row_label"
+    text: "Music"
+    childOf:
+      id: "device_row"
+      checked: true
+- assertVisible:
+    text: "Podcasts"
+    below:
+      text: "Music"
+- assertVisible:
+    text: "Shuffle Songs"
+    below:
+      text: "Podcasts"
+- assertVisible:
+    text: "Settings"
+    below:
+      text: "Shuffle Songs"
+- assertNotVisible: "(Allow|While using the app|Don’t allow|Deny)"
+- stopApp
+- launchApp
+- assertVisible:
+    id: "device_title"
+    text: "Rolabox"
+- assertNotVisible:
+    id: "sign_in_offline"
