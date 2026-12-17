@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+#
+# Runs flows in CI, on the emulator that the device-tests workflow started (ADR-009). It sets the emulator up with
+# setup.sh, runs the flows, and keeps logcat and Maestro's output in build/maestro/, which the workflow uploads when
+# a run fails.
+#
+#   .maestro/ci.sh smoke <base>   the smoke suite, then every flow changed since the commit <base> that isn't smoke.
+#                                 A change to a file in .maestro/common/ runs every flow, since any of them may use it.
+#   .maestro/ci.sh full           every flow
+#   .maestro/ci.sh permission     the flows tagged `permission`
+#
+# Quarantined flows never run. Every set runs to the end, and the script fails if any flow failed.
+set -uo pipefail
+
+cd "$(dirname "$0")/.."
+source .maestro/sdk.sh
+
+# No update notice in the logs (the version is pinned), and no usage analytics sent from CI.
+export MAESTRO_DISABLE_UPDATE_CHECK=true MAESTRO_CLI_NO_ANALYTICS=1
+
+mode="${1:-}"
+out=build/maestro
+rm -rf "$out"
+mkdir -p "$out"
+
+# A flow's tags, from its config section: the lines `- <tag>` under `tags:`, before the `---`.
+tags_of() {
+    awk '/^---/ { exit }
+         /^tags:/ { in_tags = 1; next }
+         in_tags && /^[[:space:]]*-/ { sub(/^[[:space:]]*-[[:space:]]*/, ""); sub(/[[:space:]]*(#.*)?$/, ""); print; next }
+         /^[^[:space:]]/ { in_tags = 0 }' "$1"
+}
+
+# The flows changed since $1, which aren't smoke (the smoke run has them) or quarantined. "all" when a shared step
+# changed.
+changed_flows() {
+    local changed file
+    changed="$(git diff --name-only --diff-filter=d "$1"...HEAD -- .maestro)" || fail "Couldn't compare with $1."
+    if grep -q '^\.maestro/common/' <<<"$changed"; then
+        echo all
+        return
+    fi
+    for file in $(grep -E '^\.maestro/[^/]+\.ya?ml$' <<<"$changed"); do
+        tags_of "$file" | grep -qxE 'smoke|quarantine' || echo "$file"
+    done
+}
+
+failed=0
+
+# Runs one set of flows, with its own report and output folder.
+run_set() {
+    local name="$1"
+    shift
+    echo "::group::Flows: $name"
+    maestro --device "$ANDROID_SERIAL" test --format junit --output "$out/$name-report.xml" \
+        --test-output-dir "$out/$name" "$@" || failed=1
+    echo "::endgroup::"
+}
+
+case "$mode" in
+smoke)
+    base="${2:-}"
+    [[ -n "$base" ]] || fail "smoke needs the commit to compare with."
+    flows="$(changed_flows "$base")" || exit 1
+    ;;
+full | permission) ;;
+*) fail "Usage: ci.sh smoke <base> | full | permission" ;;
+esac
+
+if [[ -z "${ANDROID_SERIAL:-}" ]]; then
+    ANDROID_SERIAL="$("$adb" devices | awk '$1 ~ /^emulator-/ && $2 == "device" { print $1; exit }')"
+    [[ -n "$ANDROID_SERIAL" ]] || fail "No emulator is running."
+fi
+export ANDROID_SERIAL
+
+# The whole run's logcat, from before the app is installed, for crashes and ANRs.
+"$adb" logcat -c || true
+"$adb" logcat -v threadtime >"$out/logcat.txt" 2>&1 &
+logcat_pid=$!
+trap 'kill "$logcat_pid" 2>/dev/null || true' EXIT
+
+echo "::group::Setup"
+.maestro/setup.sh qa || fail "setup.sh failed: the flows didn't run."
+echo "::endgroup::"
+
+case "$mode" in
+smoke)
+    run_set smoke .maestro --include-tags smoke --exclude-tags quarantine
+    if [[ "$flows" == all ]]; then
+        echo "A shared step in .maestro/common/ changed, so every flow runs."
+        run_set changed .maestro --exclude-tags smoke,quarantine
+    elif [[ -n "$flows" ]]; then
+        echo "Flows this pull request adds or changes:"
+        echo "$flows"
+        # shellcheck disable=SC2086 # one flow per word; flow names have no spaces
+        run_set changed $flows
+    else
+        echo "This pull request adds or changes no flow outside smoke."
+    fi
+    ;;
+full)
+    run_set full .maestro --exclude-tags quarantine
+    ;;
+permission)
+    run_set permission .maestro --include-tags permission --exclude-tags quarantine
+    ;;
+esac
+
+exit "$failed"

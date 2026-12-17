@@ -52,12 +52,13 @@ jobs:
             exit 1
           fi
 
-      # ADR-008 rule 28: this workflow uses no secret, so every PR, including one from a fork, runs all of it
-      # (ADR-003). The release workflow is the only one with secrets, in the `release` environment.
+      # ADR-008 rule 28 and ADR-009 rule 26: this workflow and the device tests use no secret, so every PR, including
+      # one from a fork, runs all of them (ADR-003). The release workflow is the only one with secrets, in the
+      # `release` environment.
       - name: No secrets in CI
         run: |
-          if grep -nE 'secret[s][[:space:]]*[.[]' .github/workflows/ci.yml; then
-            echo "::error::ci.yml names a secret. Secrets belong only to the release workflow (ADR-008, rule 28)."
+          if grep -nE 'secret[s][[:space:]]*[.[]' .github/workflows/ci.yml .github/workflows/device-tests.yml; then
+            echo "::error::ci.yml or device-tests.yml names a secret. Secrets belong only to the release workflow (ADR-008 rule 28, ADR-009 rule 26)."
             exit 1
           fi
 

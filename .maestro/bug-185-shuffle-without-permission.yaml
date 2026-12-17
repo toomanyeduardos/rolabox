@@ -3,6 +3,8 @@
 # Doesn't check: a second denial, an empty library or a permission revoked later, which are unit tests.
 appId: com.eduardoflores.rolabox.debug
 name: bug-185-shuffle-without-permission
+tags:
+  - permission                          # also runs nightly on API 30
 ---
 - runFlow: common/start-no-account.yaml
 - runFlow: common/center.yaml           # Music, the first row

@@ -177,6 +177,35 @@ maestro test .maestro/library-04-deny-twice.yaml
 own. `.maestro/config.yaml` can set which flows run and which tags are included. Maestro Studio, a
 separate desktop app, shows the screen's tree for writing selectors.
 
+## In CI
+
+[`device-tests.yml`](../.github/workflows/device-tests.yml) runs the flows on an emulator in GitHub Actions, through
+`ci.sh`. It isn't part of `./gradlew check`, and it uses no secrets: the debug build, past Sign in with the launch
+extra.
+
+| When | Job | Emulator | Flows |
+| --- | --- | --- | --- |
+| Every pull request | `Flows (smoke)`, which must pass to merge | API 34, Pixel 3a | the smoke suite, then every flow the pull request adds or changes that isn't smoke. A change in `common/` runs every flow |
+| Every night at 09:00 UTC, and from the Actions tab (Run workflow) | `Flows (full)` | API 34, Pixel 3a | every flow |
+| The same | `Flows (permission)` | API 30, Pixel 5 | the flows tagged `permission`, since the prompt is worded differently there |
+
+No job runs a flow tagged `quarantine`. When a job fails, its `device-tests-<job>` artifact holds Maestro's JUnit
+report, each failed flow's screenshot and logs, and the run's logcat.
+
+`ci.sh` takes the same steps on any running emulator, so a CI run can be repeated locally:
+
+```bash
+.maestro/ci.sh smoke origin/main   # the smoke suite, and the flows changed since main
+.maestro/ci.sh permission          # on Rolabox_API_30
+```
+
+**Maestro's version.** CI installs exactly `rolabox.maestroVersion` from `gradle.properties`, and fails if it gets
+another. `setup.sh` warns when the one on your machine differs. Updating Maestro is a pull request that changes that
+line and passes the smoke suite.
+
+**Tags.** `smoke` puts a flow in every pull request (below). `permission` marks a flow that checks the permission
+prompt, which also runs on API 30. `quarantine` takes a flaky flow out of every run (ADR-009, "Flaky tests").
+
 ## The smoke suite
 
 Every flow tagged `smoke` covers the main path of one user-facing feature (ADR-009, "What makes a flow smoke").
@@ -213,6 +242,7 @@ A card with an M-number has no area number, so its flow uses the milestone and i
 | `dumpsys media_session` prints the state differently by API level | match `state=3` and `PLAYING(3)` |
 | `copyTextFrom` on the highlighted row copies `""`, and the check after it passes on any screen | copy from `device_row_label`, not from `device_row` |
 | A notification shade left open breaks the next flow | `adb shell cmd statusbar collapse` between flows |
+| On CI's emulator, the swipe that opens the notification shade is sometimes lost | pull again in a `repeat` while the notification isn't visible, then assert it (`playback-03`) |
 | A 2 s fixture song ends before the check | the `qa` set, with songs of 3 minutes |
 | ⏮ restarts the song instead of going back a song | it does that once a song is past its start, which Maestro's own delay is enough for |
 | Every tap waits seconds while a song plays (the header's record spins, so the screen never settles) | `setup.sh` turns the device's animations off |

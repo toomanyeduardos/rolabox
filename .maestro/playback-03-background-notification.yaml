@@ -13,13 +13,22 @@ onFlowComplete:
 ---
 - runFlow: common/play-a-song.yaml
 - pressKey: Home
-- swipe:                                # open the notification shade
-    start: 50%, 1%
-    end: 50%, 70%
-    duration: 500
-- extendedWaitUntil:
-    visible: "Morning Signal by Aurora Lane is playing from .*"
-    timeout: 10000
+# Open the notification shade. On CI's software-rendered emulator a pull from the top edge is sometimes lost and the
+# shade stays closed, so it's pulled again, up to 3 times. The check after it is unchanged.
+- repeat:
+    while:
+      notVisible: "Morning Signal by Aurora Lane is playing from .*"
+    times: 3
+    commands:
+      - swipe:
+          start: 50%, 1%
+          end: 50%, 70%
+          duration: 500
+      - extendedWaitUntil:
+          visible: "Morning Signal by Aurora Lane is playing from .*"
+          timeout: 5000
+          optional: true
+- assertVisible: "Morning Signal by Aurora Lane is playing from .*"
 - assertVisible: "Previous track"
 - assertVisible: "Next track"
 - tapOn: "Pause"
