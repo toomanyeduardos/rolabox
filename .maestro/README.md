@@ -244,6 +244,7 @@ A card with an M-number has no area number, so its flow uses the milestone and i
 | A notification shade left open breaks the next flow | `adb shell cmd statusbar collapse` between flows |
 | On CI's emulator, the swipe that opens the notification shade is sometimes lost | pull again in a `repeat` while the notification isn't visible, then assert it (`playback-03`) |
 | On CI's emulator, a system app sometimes stops responding after boot, and its "isn't responding" dialog covers the app | `ci.sh` turns Android's error dialogs off (`settings put global hide_error_dialogs 1`) before setup |
+| On CI's emulator, a launch with `clearState` is sometimes killed as it starts (removing the old task times out and Android kills the app), and the screen stays empty | `start-no-account` launches and checks the main menu in a `retry` |
 | A 2 s fixture song ends before the check | the `qa` set, with songs of 3 minutes |
 | ⏮ restarts the song instead of going back a song | it does that once a song is past its start, which Maestro's own delay is enough for |
 | Every tap waits seconds while a song plays (the header's record spins, so the screen never settles) | `setup.sh` turns the device's animations off |
