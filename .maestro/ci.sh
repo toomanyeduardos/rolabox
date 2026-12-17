@@ -79,6 +79,11 @@ export ANDROID_SERIAL
 logcat_pid=$!
 trap 'kill "$logcat_pid" 2>/dev/null || true' EXIT
 
+# A system app on CI's freshly booted emulator sometimes stops responding, and Android's "isn't responding" dialog
+# then covers every app until it's dismissed, so no flow can see the screen. Android shows no such dialog with this
+# setting. A crash of Rolabox still fails its flow, and still shows in logcat.
+"$adb" shell settings put global hide_error_dialogs 1 || fail "Couldn't turn off Android's error dialogs."
+
 echo "::group::Setup"
 .maestro/setup.sh qa || fail "setup.sh failed: the flows didn't run."
 echo "::endgroup::"
