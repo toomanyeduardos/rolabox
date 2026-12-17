@@ -3,7 +3,7 @@
 # Takes an emulator to Music with fixture songs, with no taps by hand: installs the debug build, replaces the
 # fixture songs, waits until Android has found them, and opens Music from a fresh install's state.
 #
-#   .maestro/setup.sh           the qa set: songs of 3 minutes, and one of an hour
+#   .maestro/setup.sh           the qa set: songs of 10 minutes, and one of an hour
 #   .maestro/setup.sh broken    another set of :device:library:testing:pushAudioFixtures
 #
 # With several devices connected, set ANDROID_SERIAL. It works on a phone too: the debug build has its own id, so

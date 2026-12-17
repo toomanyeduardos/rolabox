@@ -11,8 +11,8 @@ import com.eduardoflores.rolabox.device.library.testing.audio.FixtureContent.Mp3
  * - [broken]: the tags and layouts real libraries have, one case per file.
  * - [formats]: the same tags over the encodings a phone meets: bitrates, sample rates, VBR, mono, and
  *   M4A with its index first and last.
- * - [qa]: the clean set's songs at 3 minutes each, and one of an hour, for the saved device tests: a song doesn't end
- *   while a test checks it. Also left out of [sets].
+ * - [qa]: the clean set's songs at 10 minutes each, and one of an hour, for the saved device tests: a song doesn't end
+ *   while a test checks it, even on CI's slow emulator. Also left out of [sets].
  * - [large]: a library of 10,000 small files, to time a scan. It is left out of [sets], since writing it takes a
  *   while: only asking for it by name does.
  */
@@ -139,12 +139,12 @@ private fun album(
     )
 }
 
-private const val THREE_MINUTES_MS = 180_000
+private const val TEN_MINUTES_MS = 600_000
 private const val ONE_HOUR_MS = 3_600_000
 
 // The lowest bitrate of MPEG-1, so an hour is about 14 MB to push.
-private val QA_MP3 = Mp3Stream(bitratesKbps = listOf(32), durationMs = THREE_MINUTES_MS)
-private val QA_AAC = AacStream(durationMs = THREE_MINUTES_MS)
+private val QA_MP3 = Mp3Stream(bitratesKbps = listOf(32), durationMs = TEN_MINUTES_MS)
+private val QA_AAC = AacStream(durationMs = TEN_MINUTES_MS)
 
 private fun qaFixtures(): List<AudioFixture> = cleanFixtures().map { fixture ->
     val content = when (val content = fixture.content) {
@@ -152,7 +152,7 @@ private fun qaFixtures(): List<AudioFixture> = cleanFixtures().map { fixture ->
         is M4a -> content.copy(stream = QA_AAC)
         else -> content
     }
-    fixture.copy(content = content, case = "qa: 3 minutes, full tags")
+    fixture.copy(content = content, case = "qa: 10 minutes, full tags")
 } + AudioFixture(
     path = "Slow Meridian/The Long Set/01 - One Hour.mp3",
     content = id3v24(
