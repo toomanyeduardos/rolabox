@@ -385,7 +385,7 @@ internal class MediaPlayback @Inject constructor(
         settings.value?.let { applyRepeat(it, player) }
         applyOrder(player)
         player.prepare()
-        player.play()
+//        player.play()
         state.update { it.copy(startCount = it.startCount + 1, skipped = null, unplayableQueue = null) }
         wait.end()
         refresh(player)
