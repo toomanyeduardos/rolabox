@@ -9,14 +9,19 @@ name: m1-25-use-offline-without-an-account
 tags:
   - smoke
 ---
-- launchApp:
-    clearState: true
-    permissions:
-      all: unset
-- extendedWaitUntil:
-    visible:
-      id: "sign_in_offline"
-    timeout: 15000
+# In a retry, as in common/start-no-account.yaml: on CI's slow emulator, Android sometimes kills a launch with a clear
+# state as it starts, and the screen stays empty.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+          permissions:
+            all: unset
+      - extendedWaitUntil:
+          visible:
+            id: "sign_in_offline"
+          timeout: 15000
 - tapOn:
     id: "sign_in_offline"
 - assertVisible:
