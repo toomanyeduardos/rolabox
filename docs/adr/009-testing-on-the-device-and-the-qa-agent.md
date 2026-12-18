@@ -19,6 +19,13 @@
   the workflow is what they describe and merging is blocked by a required check in the repository's settings. The
   permission flows that run on API 30 are the ones tagged `permission` (rule 27), and the device tests use no secret
   (rule 26).
+- **Revised 2026-12-18:** agenticQA/07a built the QA agent. It is three skills, not one: `rolabox-qa` checks cards,
+  `rolabox-qa-explore` explores, and `rolabox-qa-criteria` drafts the criteria that older cards lack, so more than the
+  back-filled cards can be checked. A guard hook refuses the agent's writes outside `qa/runs/` and its shortcuts on
+  the device, and CI tests the guard, so rule 10 is now enforced. CI also fails when `qa/runs/` holds a tracked file
+  or isn't ignored, so rule 14 is now enforced. The skill's own session, not the agent, writes `findings.md`,
+  `explore-log.md` and Trello, and files a bug only when the developer says yes. Each bug carries a severity, S1 to
+  S4, defined in `qa/severity.md`.
 
 ## Context
 
@@ -275,12 +282,22 @@ and `checkReleaseBundleTestHooks` in the bundle, and fails the build when it's t
 
 ### The QA agent
 
-The agent is the `rolabox-qa` skill in `.claude/skills/`. It runs a subagent with limited tools,
-locally and on demand, never in CI.
+The agent is three skills in `.claude/skills/`, run locally and on demand, never in CI:
+
+- `rolabox-qa` checks a card, or a sweep of the Done cards whose last check is oldest.
+- `rolabox-qa-explore` explores one area of `qa/charters.md`.
+- `rolabox-qa-criteria` drafts the checkable sections for cards that lack them. It needs no device, and the
+  developer approves each card before it is written.
+
+The two device skills run one subagent, `rolabox-qa` in `.claude/agents/`, with limited tools. Each skill's own
+session prepares the device, reads the agent's report, writes the notes, and does everything on Trello. `qa/README.md`
+lists the skills and how a run works.
 
 - **What it may write:** only `qa/` (its notes and reports) and `.maestro/` (flows it proposes).
   It never edits the app's or any module's sources or build files. It files bugs and never fixes
-  them.
+  them. A guard hook, `.claude/hooks/rolabox-qa-guard.py`, runs before each of the subagent's tool calls. Until
+  agenticQA/07b gives the agent flows to write, the guard allows only its run's folder in `qa/runs/`. It also
+  refuses commands off its list and the shortcuts below, and `rolabox-qa-guard-test.sh` tests it in CI.
 - **What it may change on the device:** only `pm clear`, the same reset a user gets from "Clear
   storage". It never uses `pm grant`, `pm revoke` or settings changes to get past a state, unless
   the item it checks is about that state.
@@ -303,8 +320,12 @@ locally and on demand, never in CI.
 
 The agent checks a card's **Acceptance criteria** and **Should NOT** sections, written to the card
 template from agenticQA/04. That template also has **Setup** and **Stays manual** sections. The
-agent comments its result on the card and sets the card's QA label. A bug it finds goes to Backlog
-with the 🪳 Bug label and a link to the card it came from.
+agent comments its result on the card and sets the card's QA label: ✅ QA verified, ❌ QA failed, or ❓ QA
+inconclusive when nothing failed but an item couldn't be settled. A bug it finds is shown to the developer first,
+since an agent's bug may be intended behaviour. The ones the developer approves go to Backlog, written to the
+"Template: bug" card, with the 🪳 Bug label and a link to the card they came from. Each also gets a severity label,
+S1 🔥 Critical to S4 💬 Cosmetic, defined in `qa/severity.md`: the agent proposes one, the developer confirms it, and
+a crash or an ANR is always S1. An S1 goes to the top of Up Next instead of Backlog.
 
 ### Which model does which job
 
@@ -403,16 +424,17 @@ gate again, or deletes it.
 9. `[enforced]` No release contains a test hook: `checkReleaseApkTestHooks` and
    `checkReleaseBundleTestHooks` fail when one contains `rolabox_testhook`, which every hook has a
    string that starts with (`ReleaseTestHooks.kt`).
-10. `[planned]` The QA agent can write only `qa/` and `.maestro/`. This is verified by asking it to
-    edit app code and seeing it refused (agenticQA/07a: https://trello.com/c/AcqaXFBg).
+10. `[enforced]` The QA agent can write only `qa/` and `.maestro/`. Its guard hook refuses every other write, and
+    `rolabox-qa-guard-test.sh`, which CI runs, fails when the guard lets one through. `qa/README.md` has the live
+    check: asking the agent to edit app code, and seeing it refused.
 11. `[convention]` The QA agent files bugs and never fixes them. The only state change it makes on
     the device is `pm clear`, unless the item it checks is about that state.
 12. `[convention]` An item the agent can't settle is inconclusive, never a pass, and names what
     blocked it. A check weaker than its item is named in the report.
 13. `[convention]` The agent proposes playbook changes in its report. `qa/playbook.md` changes only
     in a pull request the developer reviews.
-14. `[planned]` `qa/runs/` is gitignored, and screenshots and Maestro output are never committed
-    (agenticQA/07a: https://trello.com/c/AcqaXFBg).
+14. `[enforced]` `qa/runs/` is gitignored, and screenshots and Maestro output are never committed. CI's "No QA run
+    output committed" step fails when a file in `qa/runs/` is tracked or the folder isn't ignored.
 15. `[convention]` A new or changed flow counts only after 10 passing runs in a row, run apart from
     the attempts that wrote it.
 16. `[convention]` The model for a QA job changes only after a new measurement shows the new one
@@ -446,5 +468,5 @@ gate again, or deletes it.
 27. `[convention]` A flow that checks the permission prompt is tagged `permission`, and the nightly run on
     API 30 runs those flows.
 
-**Conformance.** Rule 9 is enforced by the build, and rules 2 and 26 by CI. Rules 10 and 14 are
-`[planned]`, each with the card that builds its check. The rest are for review, which `/adr-enforcer` helps with.
+**Conformance.** Rule 9 is enforced by the build, and rules 2, 10, 14 and 26 by CI. The rest are for review, which
+`/adr-enforcer` helps with.
