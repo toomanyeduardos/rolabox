@@ -108,12 +108,12 @@ class AudioFixturesTest {
     }
 
     @Test
-    fun `the qa set is the clean set's songs at 3 minutes, and one of an hour`() {
+    fun `the qa set is the clean set's songs at 10 minutes, and one of an hour`() {
         val clean = AudioFixtures.clean.fixtures
         val qa = AudioFixtures.qa.fixtures
 
         assertEquals(clean.map { it.path to it.tags() }, qa.dropLast(1).map { it.path to it.tags() })
-        assertEquals(List(clean.size) { 180L } + 3600L, qa.map { it.playedSeconds() })
+        assertEquals(List(clean.size) { 600L } + 3600L, qa.map { it.playedSeconds() })
     }
 
     @Test

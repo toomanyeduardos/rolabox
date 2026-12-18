@@ -116,7 +116,7 @@ own id, `com.eduardoflores.rolabox.debug`, so the Play build's data is never tou
 phone's `Music/RolaboxFixtures`, though, which the Play build lists too until the next `setup.sh` replaces them.
 With several devices connected, set `ANDROID_SERIAL`.
 
-The songs are the `qa` set: 3 minutes each, so none ends during a check, and "One Hour", which is an hour long. Name
+The songs are the `qa` set: 10 minutes each, so none ends during a check, even on CI's slow emulator, and "One Hour", which is an hour long. Name
 another set to use it, such as `.maestro/setup.sh broken` (or `FIXTURES=broken .maestro/run.sh`) for damaged files, or `clean` for 2 s songs, to test what
 happens when a song or the queue ends. The sets are described in the [README](../README.md#test-audio).
 
@@ -149,7 +149,8 @@ Sign in screens have ids too, such as `sign_in_offline`.
 
 - **Config:** `appId`, `name`, `tags`, and the hooks `onFlowStart` and `onFlowComplete`.
 - **Starting:** `launchApp` with `clearState` and `permissions` (each permission `grant`, `deny` or
-  `unset`).
+  `unset`). A flow that launches with `clearState` itself, rather than through `common/start-no-account.yaml`, puts the
+  launch and the check of its first screen in a `retry`, since CI's emulator sometimes kills that launch.
 - **Acting:** `tapOn`, `swipe`, `scrollUntilVisible`, `inputText`, `pressKey`, `back`.
 - **Checking:** `assertVisible`, `assertNotVisible`, and `extendedWaitUntil` for a state that takes
   a while, such as the first scan.
@@ -243,7 +244,9 @@ A card with an M-number has no area number, so its flow uses the milestone and i
 | `copyTextFrom` on the highlighted row copies `""`, and the check after it passes on any screen | copy from `device_row_label`, not from `device_row` |
 | A notification shade left open breaks the next flow | `adb shell cmd statusbar collapse` between flows |
 | On CI's emulator, the swipe that opens the notification shade is sometimes lost | pull again in a `repeat` while the notification isn't visible, then assert it (`playback-03`) |
-| A 2 s fixture song ends before the check | the `qa` set, with songs of 3 minutes |
+| On CI's emulator, a system app sometimes stops responding after boot, and its "isn't responding" dialog covers the app | `ci.sh` turns Android's error dialogs off (`settings put global hide_error_dialogs 1`) before setup |
+| On CI's emulator, a launch with `clearState` is sometimes killed as it starts (removing the old task times out and Android kills the app), and the screen stays empty | every launch with `clearState` and the check of its first screen are in a `retry` (`start-no-account`, `m1-25`) |
+| A 2 s fixture song ends before the check | the `qa` set, with songs of 10 minutes (3 minutes ran out once on CI, in `playback-03`) |
 | ⏮ restarts the song instead of going back a song | it does that once a song is past its start, which Maestro's own delay is enough for |
 | Every tap waits seconds while a song plays (the header's record spins, so the screen never settles) | `setup.sh` turns the device's animations off |
 | A tap that changes nothing visible is pressed again | `retryTapIfNoChange: false` on every wheel press |
