@@ -62,6 +62,23 @@ jobs:
             exit 1
           fi
 
+      # ADR-009 rule 10: the QA agent's guard refuses every write outside qa/runs/, every command off its list, and
+      # every shortcut a user can't take, such as pm grant. The test feeds it the calls the agent might make.
+      - name: QA agent's limits
+        run: .claude/hooks/rolabox-qa-guard-test.sh
+
+      # ADR-009 rule 14: the QA agent's run reports, screenshots and Maestro output are never committed.
+      - name: No QA run output committed
+        run: |
+          if git ls-files | grep -E '^qa/runs/'; then
+            echo "::error::Files in qa/runs/ are tracked. Remove them with git rm --cached; the folder is git-ignored (ADR-009 rule 14)."
+            exit 1
+          fi
+          if ! git check-ignore -q qa/runs/any-run/report.md; then
+            echo "::error::qa/runs/ isn't git-ignored (ADR-009 rule 14)."
+            exit 1
+          fi
+
       # ADR-008 rule 30: every action is pinned to a full commit SHA, which its owner can't move, as they can a
       # tag. Dependabot keeps the pins up to date.
       - name: Actions pinned to commits

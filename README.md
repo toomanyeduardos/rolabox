@@ -684,11 +684,15 @@ up with fixture songs, runs every flow, and shuts the emulator down at the end:
 
 Debug builds also log disk and network work on the main thread, and leaks: `adb logcat -s StrictMode`.
 
+**The QA agent** checks finished Trello cards on the emulator, explores for bugs, and files them once you approve them.
+It runs in Claude Code with `/rolabox-qa <card>`, `/rolabox-qa sweep`, `/rolabox-qa-explore` and
+`/rolabox-qa-criteria`, and never in CI. [`qa/README.md`](qa/README.md) says what each skill does and how a run works.
+
 ### CI
 
 [GitHub Actions](.github/workflows/ci.yml) runs three jobs in parallel on every pull request and every push to `main`:
 
-- **`build`** (built the way a fresh clone is, with the placeholder Firebase config): a check that no `google-services.json` is committed, ktlint, detekt, `assembleDebug`, the checks that a release has [no test audio](#test-audio) and [no test hooks](#device-tests), unit tests (without the screenshot tests) and Android Lint. It needs no secrets, because nothing talks to Firebase.
+- **`build`** (built the way a fresh clone is, with the placeholder Firebase config): a check that no `google-services.json` is committed, the test of the [QA agent's](qa/README.md) limits, ktlint, detekt, `assembleDebug`, the checks that a release has [no test audio](#test-audio) and [no test hooks](#device-tests), unit tests (without the screenshot tests) and Android Lint. It needs no secrets, because nothing talks to Firebase.
 - **`screenshots`**: verifies every screenshot golden (`verifyPaparazziDebug`). When it fails, the actual and diff images are uploaded as the `screenshot-diffs` artifact. It needs no secrets either.
 - **`firestore-rules`**: runs the Firestore security rules tests against the emulator (`npm test` in `firebase/`). It also needs no secrets.
 

@@ -30,3 +30,7 @@ firebase/*-debug.log
 
 # Real artwork for the README's screenshots: read at render time, never committed.
 .screenshots-local/
+
+# The QA agent's run reports, screenshots and Maestro output (ADR-009 rule 14). Results land on the Trello card and in
+# qa/findings.md, which are kept. CI fails if a file here is tracked.
+/qa/runs/
