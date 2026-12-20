@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """The QA agent's limits (ADR-009), checked before each of its tool calls.
 
-The `rolabox-qa` subagent runs this as a PreToolUse hook (.claude/agents/rolabox-qa.md). It reads the tool call as
+The `rolabox-qa` subagent, which checks and explores, and the `rolabox-qa-flows` subagent, which drafts flows, run
+this as a PreToolUse hook (.claude/agents/). It reads the tool call as
 JSON on stdin and refuses it with exit code 2 and a reason on stderr. It allows nothing by itself: a call it lets
 through still goes through Claude Code's own permissions.
 
 - Write and Edit: only the agent's own run folder, qa/runs/. The skill that started it copies its results into
-  qa/findings.md and qa/explore-log.md. Never the playbook, which the developer changes in a pull request, and never
+  qa/findings.md and qa/explore-log.md, and copies a drafted flow into .maestro/ once it passes the 10-run gate.
+  Paths are resolved, so the link to .maestro/common/ in a run's flows/ folder is no way in. Never the playbook, which the developer changes in a pull request, and never
   the app's code.
 - Bash: only the commands in ALLOWED, with no command substitution, no redirect outside qa/runs/, and no change to
   the device's permissions or settings except through qa/tools/device.sh's named state changes.

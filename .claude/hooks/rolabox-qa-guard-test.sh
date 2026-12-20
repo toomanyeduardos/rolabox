@@ -191,6 +191,33 @@ deny_bash "maestro test $flows/ok.yaml"
 rm "$flows/airplane.yaml"
 allow_bash "maestro test $flows/ok.yaml"
 
+# The flow writer drafts in its run's flows/ folder, where common/ is a link to .maestro/common/ (prepare.sh). The
+# guard resolves the link, so the shared steps can't be changed through it, and a draft that uses them still runs.
+mkdir -p "$flows/flows"
+ln -s ../../../../.maestro/common "$flows/flows/common"
+allow_file Write "$flows/flows/playback-05-resume-after-restart.yaml"
+allow_file Write "$flows/flows/_mutant-playback-05-resume-after-restart.yaml"
+allow_file Write "$flows/flows-report.md"
+deny_file Edit "$flows/flows/common/center.yaml"
+deny_file Write "$flows/flows/common/new-step.yaml"
+deny_file Write .maestro/playback-05-resume-after-restart.yaml
+deny_file Edit .maestro/common/start-no-account.yaml
+cp "$flows/ok.yaml" "$flows/flows/draft.yaml"
+allow_bash "maestro test $flows/flows/draft.yaml"
+cat >"$flows/flows/_mutant-draft.yaml" <<'YAML'
+appId: com.eduardoflores.rolabox.debug
+---
+- launchApp:
+    clearState: true
+YAML
+deny_bash "maestro test $flows/flows/draft.yaml"
+rm "$flows/flows/_mutant-draft.yaml"
+# The gate runs apart from the writer's tries, in the skill, and a draft is copied into .maestro/ only by the skill.
+deny_bash ".maestro/gate.sh $flows/flows/draft.yaml"
+deny_bash "cp $flows/flows/draft.yaml .maestro/"
+deny_bash "ln -sfn ../../.maestro/common $flows/flows/common"
+deny_bash "maestro test $flows/flows/draft.yaml > .maestro/out.txt"
+
 # A call the guard can't read is refused, not let through.
 expect deny 'not json'
 expect deny '{"tool_name": "Bash", "tool_input": {"command": 42}}'

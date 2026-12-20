@@ -16,7 +16,10 @@ source .maestro/sdk.sh
 run="${1:?Give the name of the run, such as 2026-12-18-1432-playback-08.}"
 [[ "$run" =~ ^[A-Za-z0-9._-]+$ ]] || fail "A run's name has only letters, digits, dots, dashes and underscores."
 dir="qa/runs/$run"
-mkdir -p "$dir"
+mkdir -p "$dir/flows"
+# Flows the writer agent drafts here use the saved flows' shared steps by the same path, common/..., so a draft that
+# passes the gate is copied into .maestro/ unchanged. The guard resolves the link, so nothing is written through it.
+ln -sfn ../../../../.maestro/common "$dir/flows/common"
 
 emulator="$sdk/emulator/emulator"
 [[ -x "$emulator" ]] || emulator="$(command -v emulator || true)"

@@ -81,6 +81,12 @@ These are the agent's limits. A run that breaks one is void.
 - A Maestro `launchApp` grants **every** permission unless it has `permissions: { all: unset }`. In the spike this
   looked like an app bug. The guard refuses a flow you wrote that would grant.
 - `launchApp` also force-stops the app first. `stopApp: false` brings it back as tapping the icon does.
+- `launchApp` with `permissions: { all: unset }` takes back a permission the user already granted, not only one
+  never asked for: after it, `dumpsys package` shows `READ_MEDIA_AUDIO granted=false`. A flow that reopens the app
+  after granting must not use `launchApp` again. A stored queue can't be read without the permission, and the
+  failed restore overwrites it. Reopen from the launcher instead: `pressKey: Home`, `stopApp`, swipe up for the app
+  drawer, and tap the app's exact label, "Rolabox 🪳" (`Rolabox.*` also matches the Play build), as the playback/05
+  flows do (2026-12-18).
 
 ### The permission prompt
 
@@ -104,6 +110,8 @@ These are the agent's limits. A run that breaks one is void.
 
 - `dumpsys media_session`'s state is `state=PLAYING(3)` / `PAUSED(2)` on API 34, and `state=3` / `state=2` on API 30.
   `device.sh player` filters it to the app.
+- The time shown (`device_progress_start`) rounds the position down to the second, so a restored time can read a
+  second more or less than the one shown before: 0:04 paused came back as 0:05. Compare times within 1 s.
 - The selected row is the node with `checked="true"`. Its label is a child with the id `device_row_label`.
 - In a flow, `copyTextFrom` on `device_row` copies `""`, and the check after it then passes on any screen. Copy from
   `device_row_label`.
@@ -124,6 +132,9 @@ These are the agent's limits. A run that breaks one is void.
 - To kill the process as Android would: `device.sh home`, `device.sh swipe-away`, then
   `device.sh adb shell am kill com.eduardoflores.rolabox.debug`. Check it's gone with
   `device.sh adb shell pidof com.eduardoflores.rolabox.debug`, which then prints nothing. Then `device.sh launch`.
+- A Maestro flow can't do either: it has no Recents key, and a swipe up from the bottom edge doesn't open Recents on
+  this emulator's gesture navigation. In a flow, `stopApp` (a force-stop) is the only way to end the process. Name
+  it in the flow's "Doesn't check" when the item says swipe away or `am kill`.
 
 ### The notification shade
 
