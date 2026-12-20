@@ -22,8 +22,13 @@ if ! "$adb" get-state >/dev/null 2>&1; then
     exit 0
 fi
 
-echo "Crashes and ANRs since the run started ($MARK):"
-qa/tools/device.sh crashes "$MARK" | sed 's/^/  /'
+# A run whose setup failed has no start time, and nothing ran to crash.
+if [[ -n "${MARK:-}" ]]; then
+    echo "Crashes and ANRs since the run started ($MARK):"
+    qa/tools/device.sh crashes "$MARK" | sed 's/^/  /'
+else
+    echo "The run didn't get past setup, so there are no crashes to look for."
+fi
 
 if [[ "${SAVED_global_airplane_mode_on:-0}" != 1 ]]; then
     "$adb" shell cmd connectivity airplane-mode disable >/dev/null 2>&1 || true

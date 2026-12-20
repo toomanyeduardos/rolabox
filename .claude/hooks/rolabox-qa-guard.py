@@ -68,7 +68,7 @@ FORBIDDEN_ON_DEVICE = [
     (r"\bcmd\s+package\s+(grant|revoke|reset-permissions|set-permission-flags|disable\S*|enable|hide|suspend|uninstall)\b",
      "changes the app's permissions or packages"),
     (r"\bcontent\s+(insert|update|delete)\b", "writes to a content provider, such as the settings"),
-    (r"\bsetprop\b|\bwm\s+(size|density)\s+\S|\bcmd\s+(uimode|locale|overlay|role|device_config)\b",
+    (r"\bsetprop\b|\bwm\s+(size|density)\s+(reset\b|-d\b|\d)|\bcmd\s+(uimode|locale|overlay|role|device_config)\b",
      "changes the device's settings"),
     (r"\bdumpsys\s+(deviceidle|battery)\s+(force|set|unplug|reset|enable|disable)", "changes the device's power state"),
     (r"\bmonkey\b", "sends random input"),

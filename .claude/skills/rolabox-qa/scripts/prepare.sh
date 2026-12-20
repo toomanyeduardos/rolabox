@@ -7,7 +7,9 @@
 #   .claude/skills/rolabox-qa/scripts/prepare.sh <run name>     e.g. 2026-12-18-1432-playback-08
 #
 # Settings: AVD=Rolabox_API_30 to use another emulator, ANDROID_SERIAL to pick one of several running devices,
-# FIXTURES=clean|broken|formats|large to push another set (default qa).
+# FIXTURES=clean|broken|formats|large to push another set (default qa), APK=<path> to install that build instead of
+# building the working tree's, such as a build of another branch, with the working tree on main, and OPEN_MUSIC=no
+# to leave the app unopened after setup (see .maestro/setup.sh).
 set -euo pipefail
 
 cd "$(dirname "$0")/../../../.."
@@ -82,8 +84,13 @@ setting() { "$adb" shell settings get "$1" "$2" | tr -d '\r'; }
     fail "setup.sh failed. Its output is in $dir/setup.log."
 }
 
-build="$(git rev-parse --short HEAD)"
-[[ -z "$(git status --porcelain --untracked-files=no -- . ':!qa' ':!.claude')" ]] || build="$build with uncommitted changes"
+if [[ -n "${APK:-}" ]]; then
+    # The working tree didn't make this build, so it is named by its file's hash, not by Git.
+    build="APK $(shasum "$APK" | cut -c1-8)"
+else
+    build="$(git rev-parse --short HEAD)"
+    [[ -z "$(git status --porcelain --untracked-files=no -- . ':!qa' ':!.claude')" ]] || build="$build with uncommitted changes"
+fi
 {
     echo "BUILD=\"$build\""
     echo "FIXTURES=${FIXTURES:-qa}"

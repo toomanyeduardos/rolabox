@@ -198,10 +198,17 @@ case "$command" in
     mark) adb_ shell "date '+%m-%d %H:%M:%S.000'" | tr -d '\r' ;;
     crashes)
         [[ -n "${1:-}" ]] || fail "crashes takes the time that mark printed."
+        # Only the app's: the crash buffer has every process's crashes, such as uiautomator's when two screen reads
+        # overlap. A crash's lines share its process's PID, the third field, and one of them names the app.
         {
             adb_ logcat -d -b crash -T "$1" 2>/dev/null
-            adb_ logcat -d -T "$1" 2>/dev/null | grep -E "ANR in $package|FATAL EXCEPTION|Process: $package" || true
-        } | tr -d '\r' | grep -v '^--------- beginning of' || echo "No crash or ANR since $1."
+            adb_ logcat -d -T "$1" 2>/dev/null | grep -F "ANR in $package" || true
+        } | tr -d '\r' | awk -v pkg="$package" '
+            /^--------- beginning of/ { next }
+            { line[++n] = $0; pid[n] = $3 }
+            index($0, "Process: " pkg ",") || index($0, ">>> " pkg " <<<") { app[$3] = 1 }
+            END { for (i = 1; i <= n; i++) if (app[pid[i]] || index(line[i], "ANR in " pkg)) print line[i] }
+        ' | grep . || echo "No crash or ANR since $1."
         ;;
     reset | reset-signin)
         adb_ shell pm clear "$package" >/dev/null

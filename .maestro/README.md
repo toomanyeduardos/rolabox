@@ -114,7 +114,8 @@ It installs the debug build, replaces the fixture songs, waits until Android has
 `common/open-music.yaml`. It works on a phone too: flows clear the debug build's data, and the debug build has its
 own id, `com.eduardoflores.rolabox.debug`, so the Play build's data is never touched. The fixture songs go in the
 phone's `Music/RolaboxFixtures`, though, which the Play build lists too until the next `setup.sh` replaces them.
-With several devices connected, set `ANDROID_SERIAL`.
+With several devices connected, set `ANDROID_SERIAL`. `APK=<path> .maestro/setup.sh` installs that build instead of
+building one, such as a build of another branch, and `OPEN_MUSIC=no` stops before opening Music.
 
 The songs are the `qa` set: 10 minutes each, so none ends during a check, even on CI's slow emulator, and "One Hour", which is an hour long. Name
 another set to use it, such as `.maestro/setup.sh broken` (or `FIXTURES=broken .maestro/run.sh`) for damaged files, or `clean` for 2 s songs, to test what
