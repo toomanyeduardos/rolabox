@@ -1,0 +1,129 @@
+# playback/05 Resume where you left off (https://trello.com/c/0WoN6cgW/91-playback-05-resume-where-you-left-off)
+# Checks: Acceptance criteria #4 (check report): "A shuffled queue comes back in the same order."
+# Starts Shuffle Songs and steps ⏭ to its 4th song, noting the titles of songs 1 to 4. Pauses on the 4th, closes the
+# app, opens it from the launcher, and checks it is on the 4th song, then steps ⏮ back through the 3rd, 2nd and 1st:
+# the same titles in the same order.
+# Doesn't check: the songs after the 4th, or the whole queue (a unit test owns the order); or the process killed by
+# `am kill` (the process is stopped instead).
+appId: com.eduardoflores.rolabox.debug
+name: playback-05-shuffled-order-restored
+---
+- runFlow: common/open-music.yaml
+- runFlow: common/hold-menu.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Shuffle Songs"
+- runFlow: common/center.yaml
+- assertVisible:
+    id: "device_title"
+    text: "Now Playing"
+- assertVisible:
+    id: "now_playing_position"
+    text: "1 OF \\d+"
+- copyTextFrom:
+    id: "now_playing_title"
+- evalScript: ${output.t1 = maestro.copiedText}
+- tapOn:
+    id: "wheel_next"
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "now_playing_position"
+    text: "2 OF \\d+"
+- copyTextFrom:
+    id: "now_playing_title"
+- evalScript: ${output.t2 = maestro.copiedText}
+- tapOn:
+    id: "wheel_next"
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "now_playing_position"
+    text: "3 OF \\d+"
+- copyTextFrom:
+    id: "now_playing_title"
+- evalScript: ${output.t3 = maestro.copiedText}
+- tapOn:
+    id: "wheel_next"
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "now_playing_position"
+    text: "4 OF \\d+"
+- copyTextFrom:
+    id: "now_playing_title"
+- evalScript: ${output.t4 = maestro.copiedText}
+- extendedWaitUntil:                    # past 3 s, so ⏮ restarts the song first
+    visible:
+      id: "device_progress_start"
+      text: "0:(0[4-9]|[1-5][0-9])"
+    timeout: 20000
+- tapOn:
+    id: "wheel_play_pause"              # pause
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- runFlow: common/hold-menu.yaml        # the round trip takes a few seconds, while the time stands still
+# Closed: Home, then the process is stopped. It is opened again from the launcher, as a user does: Maestro's launch
+# step with `unset` revokes the music permission, and the restored song can't be read.
+- pressKey: Home
+- stopApp
+- repeat:                               # the app drawer, pulled again if the pull is lost
+    while:
+      notVisible: "Rolabox 🪳"
+    times: 3
+    commands:
+      - swipe:
+          start: 50%, 80%
+          end: 50%, 20%
+          duration: 400
+- tapOn: "Rolabox 🪳"
+- extendedWaitUntil:                    # the stored queue loads as the app comes to the front
+    visible:
+      id: "device_row_label"
+      text: "Now Playing"
+    timeout: 15000
+- runFlow: common/open-now-playing.yaml
+- assertVisible:
+    id: "now_playing_position"
+    text: "4 OF \\d+"
+- assertVisible:
+    id: "now_playing_title"
+    text: ${output.t4}
+- tapOn:
+    id: "wheel_previous"                # past 3 s: restarts the 4th song
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "device_progress_start"
+    text: "0:00"
+- tapOn:
+    id: "wheel_previous"                # at 0:00: the 3rd
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "now_playing_position"
+    text: "3 OF \\d+"
+- assertVisible:
+    id: "now_playing_title"
+    text: ${output.t3}
+- tapOn:
+    id: "wheel_previous"                # paused at 0:00: the 2nd
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "now_playing_position"
+    text: "2 OF \\d+"
+- assertVisible:
+    id: "now_playing_title"
+    text: ${output.t2}
+- tapOn:
+    id: "wheel_previous"                # the 1st
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- assertVisible:
+    id: "now_playing_position"
+    text: "1 OF \\d+"
+- assertVisible:
+    id: "now_playing_title"
+    text: ${output.t1}

@@ -10,5 +10,6 @@ cards filed, or "proposed" when the developer chose not to file them.
 
 | Date | Card or charter | Build | Result | Pass / fail / inconclusive | Bugs | Run |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 | [playback/05 Resume where you left off](https://trello.com/c/0WoN6cgW) | c0513b49 | ❓ | 6 / 0 / 2 (3 weakened; 1 changed to inconclusive) | none | 2026-12-18-1331-playback-05 |
 | 2026-12-18 | Explore: Process death | e9863ba4 | ❌ | – | [Now Playing drops to the main menu after a death](https://trello.com/c/pPEbYw3B) (S3); 1 not filed (a tool artifact) | 2026-12-18-1740-explore-process-death |
 | 2026-12-18 | [playback/08 Shuffle, repeat and Shuffle Songs](https://trello.com/c/gLPkD72P) | e9863ba4 | ❓ | 9 / 0 / 1 (2 weakened) | none | 2026-12-18-1715-playback-08 |

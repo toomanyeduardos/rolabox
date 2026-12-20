@@ -1,0 +1,58 @@
+# playback/05 Resume where you left off (https://trello.com/c/0WoN6cgW/91-playback-05-resume-where-you-left-off)
+# Checks: Acceptance criteria #2 (check report): "Playing a song, then the process killed in the background (`adb
+# shell am kill`): opening the app again loads that song, paused, near where it was."
+# Plays a song past 0:05, sends the app to the background while it plays, stops its process, opens it from the
+# launcher, and checks the Now Playing row, the song, a time within 10 s of where it was, and that it stays paused.
+# Doesn't check: the kill by `am kill`: Maestro can't run it, and Android ignores it while a song plays (the
+# service keeps the process alive), so the process is stopped instead. Not the other criteria: pause then close, ⏯
+# and ⏭, shuffle.
+appId: com.eduardoflores.rolabox.debug
+name: playback-05-playing-song-restored-after-kill
+---
+- runFlow: common/play-a-song.yaml
+- extendedWaitUntil:                    # a time past the start
+    visible:
+      id: "device_progress_start"
+      text: "0:(0[5-9]|[1-5][0-9])"
+    timeout: 20000
+- copyTextFrom:
+    id: "device_progress_start"
+- evalScript: ${output.before = parseInt(maestro.copiedText.split(':')[0]) * 60 + parseInt(maestro.copiedText.split(':')[1])}
+# In the background while it plays, then its process is stopped. It is opened again from the launcher, as a user
+# does: Maestro's launch step with `unset` revokes the music permission, and the restored song can't be read.
+- pressKey: Home
+- stopApp
+- repeat:                               # the app drawer, pulled again if the pull is lost
+    while:
+      notVisible: "Rolabox 🪳"
+    times: 3
+    commands:
+      - swipe:
+          start: 50%, 80%
+          end: 50%, 20%
+          duration: 400
+- tapOn: "Rolabox 🪳"
+- extendedWaitUntil:                    # the stored queue loads as the app comes to the front
+    visible:
+      id: "device_row_label"
+      text: "Now Playing"
+    timeout: 15000
+- runFlow: common/open-now-playing.yaml
+- assertVisible:
+    id: "now_playing_title"
+    text: "Morning Signal"
+- assertVisible:
+    id: "now_playing_position"
+    text: "1 OF 4"
+- copyTextFrom:
+    id: "device_progress_start"
+- evalScript: ${output.restored = parseInt(maestro.copiedText.split(':')[0]) * 60 + parseInt(maestro.copiedText.split(':')[1])}
+- assertTrue: ${output.restored >= 1 && output.restored >= output.before - 10 && output.restored <= output.before + 10}
+- runFlow: common/hold-menu.yaml        # paused: after a few seconds the time is the same
+- runFlow: common/open-now-playing.yaml
+- assertVisible:
+    id: "now_playing_title"
+    text: "Morning Signal"
+- copyTextFrom:
+    id: "device_progress_start"
+- assertTrue: ${parseInt(maestro.copiedText.split(':')[0]) * 60 + parseInt(maestro.copiedText.split(':')[1]) == output.restored}

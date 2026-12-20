@@ -26,6 +26,13 @@
   or isn't ignored, so rule 14 is now enforced. The skill's own session, not the agent, writes `findings.md`,
   `explore-log.md` and Trello, and files a bug only when the developer says yes. Each bug carries a severity, S1 to
   S4, defined in `qa/severity.md`.
+- **Revised 2026-12-18:** agenticQA/07b lets the QA agent turn the items a check passed into saved flows. A second
+  subagent, `rolabox-qa-flows`, drafts them in its run's folder, behind the same guard, and the skill's session copies
+  a flow into `.maestro/` only after it passes the 10-run gate and the developer chooses to save it. A flow that failed
+  the gate is then never in `.maestro/`, and the agents still write nothing outside `qa/runs/`, so rule 10 now says
+  that. Before the gate, a draft must fail once with its main assertion changed: the spike's flows passed on screens
+  they didn't check. `.maestro/gate.sh` runs the gate, for agents' flows and developers' alike. Opus writes a flow only
+  when the developer chooses it, after two failed attempts. Rules 28 and 29 are new.
 
 ## Context
 
@@ -245,7 +252,7 @@ the fixture songs pushed.
 | The developer | while writing a flow, or on demand | `maestro test .maestro/library-04-deny-twice.yaml`, or `maestro test .maestro --include-tags smoke` |
 | CI, smoke job | every pull request, and it blocks the merge | a GitHub Actions job boots an API 34 emulator, installs the debug APK, pushes fixtures, and runs `--include-tags smoke`, then each flow the pull request adds or changes |
 | CI, nightly job | every night, and by hand from the Actions tab | the whole suite with `--exclude-tags quarantine` on API 34, then the permission flows on API 30 |
-| The QA agent | on demand, when the developer runs the `rolabox-qa` skill | it runs flows and ad hoc Maestro commands while it checks a card, and the 10-run gate on flows it writes |
+| The QA agent | on demand, when the developer runs the `rolabox-qa` skill | it runs flows and ad hoc Maestro commands while it checks a card or drafts a flow, and the skill runs the 10-run gate on the flows it drafts |
 
 The full guide is in [`.maestro/README.md`](../../.maestro/README.md). It covers:
 
@@ -289,15 +296,17 @@ The agent is three skills in `.claude/skills/`, run locally and on demand, never
 - `rolabox-qa-criteria` drafts the checkable sections for cards that lack them. It needs no device, and the
   developer approves each card before it is written.
 
-The two device skills run one subagent, `rolabox-qa` in `.claude/agents/`, with limited tools. Each skill's own
-session prepares the device, reads the agent's report, writes the notes, and does everything on Trello. `qa/README.md`
-lists the skills and how a run works.
+The two device skills run one subagent, `rolabox-qa` in `.claude/agents/`, with limited tools. After a check,
+`rolabox-qa` also offers to save the items that passed as flows, and runs a second subagent, `rolabox-qa-flows`, to
+draft them (below). Each skill's own session prepares the device, reads the agents' reports, writes the notes, copies
+the flows that pass the gate into `.maestro/`, and does everything on Trello. `qa/README.md` lists the skills and how
+a run works.
 
-- **What it may write:** only `qa/` (its notes and reports) and `.maestro/` (flows it proposes).
-  It never edits the app's or any module's sources or build files. It files bugs and never fixes
-  them. A guard hook, `.claude/hooks/rolabox-qa-guard.py`, runs before each of the subagent's tool calls. Until
-  agenticQA/07b gives the agent flows to write, the guard allows only its run's folder in `qa/runs/`. It also
-  refuses commands off its list and the shortcuts below, and `rolabox-qa-guard-test.sh` tests it in CI.
+- **What it may write:** only its run's folder in `qa/runs/`: its report, and the flows it drafts. It never edits
+  the app's or any module's sources or build files, `.maestro/`, or the notes in `qa/`. It files bugs and never fixes
+  them. A guard hook, `.claude/hooks/rolabox-qa-guard.py`, runs before each of the subagents' tool calls. It refuses
+  every write outside `qa/runs/`, commands off its list and the shortcuts below, and `rolabox-qa-guard-test.sh` tests
+  it in CI.
 - **What it may change on the device:** only `pm clear`, the same reset a user gets from "Clear
   storage". It never uses `pm grant`, `pm revoke` or settings changes to get past a state, unless
   the item it checks is about that state.
@@ -333,7 +342,7 @@ a crash or an ANR is always S1. An S1 goes to the top of Up Next instead of Back
 | --- | --- |
 | Check a card | Sonnet |
 | Explore for bugs | Sonnet |
-| Write a saved flow | Sonnet behind the 10-run gate; Opus after two failed attempts |
+| Write a saved flow | Sonnet behind the 10-run gate; Opus after two failed attempts, when the developer chooses it |
 
 Haiku isn't used: it gave up at the first obstacle and weakened checks. These choices come from one
 run per model. A model is changed for a job only after a new measurement, with agenticQA/08's
@@ -344,7 +353,27 @@ planted bugs, shows it does at least as well.
 A flow written or changed by anyone, agent or developer, counts only after **10 passing runs in a
 row**, run apart from the attempts that wrote it. If it fails, it goes back with the failing run's
 output. The developer reviews every flow in its pull request, and decides whether it joins the
-smoke suite.
+smoke suite. `.maestro/gate.sh` runs the gate on the device that's set up, stops at the first run that fails, and
+keeps that run's log, screenshot and logcat.
+
+### How the agent saves a flow
+
+An agent's "it passed" isn't proof: in the spike, a flow passed 4 times while it was written, then failed 3 reruns of
+3. Agents also weaken a check to reach green, and a `copyTextFrom` assertion passed on any screen. So a flow the agent
+writes goes through these steps, each run by the skill's session, not by the agent:
+
+1. The developer picks which passed items get a flow. An item a unit or screenshot test owns gets none.
+2. `rolabox-qa-flows` drafts each flow in its run's folder, where `common/` links to `.maestro/common/`, so the draft
+   is the file that will be saved. It runs each draft until it passes 3 times in a row, and writes a copy whose main
+   assertion expects something the app doesn't show. Its report names what each flow checks only in part, and the
+   suite it proposes.
+3. The skill reads each draft against its item, and runs the copy, which must fail at that assertion.
+4. The skill runs the gate. A flow that fails goes back to the writer with the failing run, once. After a second
+   failure, the developer chooses Opus, takes the flow over, or drops it.
+5. The developer sees each flow that passed, with its gate result, and chooses to save it as nightly or smoke, or not
+   to save it. A saved flow is copied unchanged, and `qa/coverage.md` and the card's Flows section name it.
+
+The agent never changes `.maestro/common/` or a saved flow. A shared step it needs is a proposal in its report.
 
 ### Flaky tests
 
@@ -424,7 +453,7 @@ gate again, or deletes it.
 9. `[enforced]` No release contains a test hook: `checkReleaseApkTestHooks` and
    `checkReleaseBundleTestHooks` fail when one contains `rolabox_testhook`, which every hook has a
    string that starts with (`ReleaseTestHooks.kt`).
-10. `[enforced]` The QA agent can write only `qa/` and `.maestro/`. Its guard hook refuses every other write, and
+10. `[enforced]` The QA agent's subagents can write only `qa/runs/`. Its guard hook refuses every other write, and
     `rolabox-qa-guard-test.sh`, which CI runs, fails when the guard lets one through. `qa/README.md` has the live
     check: asking the agent to edit app code, and seeing it refused.
 11. `[convention]` The QA agent files bugs and never fixes them. The only state change it makes on
@@ -467,6 +496,11 @@ gate again, or deletes it.
     "No secrets in CI" step fails when `device-tests.yml` names one.
 27. `[convention]` A flow that checks the permission prompt is tagged `permission`, and the nightly run on
     API 30 runs those flows.
+28. `[convention]` A flow an agent drafts reaches `.maestro/` only when the skill's session copies it, unchanged,
+    after it passes the 10-run gate and the developer chooses to save it. An agent never changes `.maestro/common/` or
+    a saved flow.
+29. `[convention]` Before its gate, an agent's flow is run once with its main assertion changed to expect what the app
+    doesn't show, and it must fail at that assertion.
 
 **Conformance.** Rule 9 is enforced by the build, and rules 2, 10, 14 and 26 by CI. The rest are for review, which
 `/adr-enforcer` helps with.

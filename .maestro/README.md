@@ -178,6 +178,27 @@ maestro test .maestro/library-04-deny-twice.yaml
 own. `.maestro/config.yaml` can set which flows run and which tags are included. Maestro Studio, a
 separate desktop app, shows the screen's tree for writing selectors.
 
+## The 10-run gate
+
+A new or changed flow counts only after it passes 10 runs in a row, run apart from the attempts that wrote it
+(ADR-009 rule 15), whether a developer or the QA agent wrote it. A flow that passes while it's being written can still
+race the app, as one in the spike did: it passed 4 times as it was written, then failed 3 reruns of 3. `gate.sh` runs
+the gate on the device that's connected and set up:
+
+```bash
+.maestro/gate.sh .maestro/podcasts-05-podcasts-opens.yaml
+```
+
+It stops at the first run that fails, and prints one line per run and a last line, `gate: passed 10 of 10 …` with the
+total and the fastest and slowest runs, or `gate: failed at run 7 of 10 …`. A failed run's log, Maestro's output with
+its screenshot, and the device's logcat are kept in `build/maestro-gate/<flow>/run-<n>/` (`--out` names another
+folder). `--runs n` changes the count, for a quick try; only 10 counts. A flow tagged `permission` passes it on
+`Rolabox_API_30` too.
+
+On `Rolabox_API_34`, `podcasts-05` passed 10 of 10 in 3 min 42 s (2026-12-18). A flow that plays a song takes about
+12 to 17 minutes (the playback/05 flows, 2026-12-18), and one that steps through several songs, or runs in an
+emulator's slow spell, up to about 35.
+
 ## In CI
 
 [`device-tests.yml`](../.github/workflows/device-tests.yml) runs the flows on an emulator in GitHub Actions, through
@@ -252,3 +273,4 @@ A card with an M-number has no area number, so its flow uses the milestone and i
 | A tap that changes nothing visible is pressed again | `retryTapIfNoChange: false` on every wheel press |
 | Back from Home, the app opens on the main menu, not where it was | `launchApp` force-stops the app first, a cold start; `stopApp: false` brings it back as tapping the icon does |
 | ⏮ around 3 s goes back or restarts depending on Maestro's speed | pause first, so the time stands still at a known value |
+| `Math.random()` in a script gives the same value in every run (3 runs of 3 on 2026-12-18) | don't use it for anything that should vary between runs |

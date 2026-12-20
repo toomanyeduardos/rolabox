@@ -16,7 +16,7 @@ doesn't.
 | [library/04 Permission and empty states](https://trello.com/c/LwHXdxKt) | `library-04-deny-then-ask-again` | smoke |
 | [playback/02 Real player](https://trello.com/c/4yFSF9JL) | `38-06-play-a-song-from-an-album` (the time moves) | smoke |
 | [playback/03 Background playback](https://trello.com/c/ipIlRrQ4) | `playback-03-background-notification` | smoke |
-| [playback/05 Resume where you left off](https://trello.com/c/0WoN6cgW) | none yet: a gap, not decided as manual | |
+| [playback/05 Resume where you left off](https://trello.com/c/0WoN6cgW) | `playback-05-paused-song-restored-after-close`, `playback-05-playing-song-restored-after-kill`, `playback-05-play-and-next-after-restore`, `playback-05-shuffled-order-restored` (the first 4 songs of the queue; at 2.5–4 min a run, the slowest flow) (a force-stop stands in for the swipe from Recents and `am kill`) | nightly |
 | [playback/08 Shuffle, repeat and Shuffle Songs](https://trello.com/c/gLPkD72P) | `playback-08-shuffle-and-repeat` | smoke |
 | [podcasts/05 Browse](https://trello.com/c/PKpP31ic) | `podcasts-05-podcasts-opens`, `39-07-setting-survives-restart` (hidden from the main menu) | smoke |
 | [Bug 185 Shuffle Songs without the permission](https://trello.com/c/eAvVh5cZ) | `bug-185-shuffle-without-permission` | nightly |
