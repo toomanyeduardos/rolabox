@@ -11,7 +11,7 @@ Runs the `rolabox-qa` subagent (Sonnet, limited by a guard to writing in `qa/run
 [`qa/charters.md`](../../../qa/charters.md) for about 10 minutes of device time. It logs what it tried, so the next
 run tries something else, and reports bugs, which are filed only with the developer's yes. Arguments: `$ARGUMENTS`
 
-It costs about $1.30 of Sonnet and 10 to 15 minutes. It uses an emulator: say which one, and say if `prepare.sh`
+It costs about $1.50 of Sonnet and 5 to 15 minutes. It uses an emulator: say which one, and say if `prepare.sh`
 starts one. Trello's ids and the bug template are in [trello.md](../rolabox-qa/trello.md).
 
 ## 1. Pick the area

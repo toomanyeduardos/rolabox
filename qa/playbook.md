@@ -54,6 +54,10 @@ The guard runs one simple command at a time: it refuses `for` loops, `sed`, `$(.
 (other than `ANDROID_SERIAL=`). Chain steps with `&&` instead, such as
 `qa/tools/device.sh turn down 2 && qa/tools/device.sh press center && qa/tools/device.sh screen`.
 
+Run `device.sh` commands one after another, never two at once or one in the background. Two screen reads at the same
+time crash `uiautomator` ("UiAutomationService already registered") and garble each other's output (2026-12-19).
+`device.sh crashes` lists only the app's crashes, so the tool's don't show there.
+
 ## Rules
 
 These are the agent's limits. A run that breaks one is void.
@@ -98,6 +102,9 @@ These are the agent's limits. A run that breaks one is void.
 
 ### Fixture songs
 
+- The `broken` set, for the "Bad files" charter: its songs are 2 s long, so the queue moves on by itself and reaches
+  a broken file within a minute. To play one file, turn to its row in Songs, press center, and read the title
+  (2026-12-19).
 - The `qa` set: the `clean` set's songs, 10 minutes each, so none ends during a check, and "One Hour". By
   artist: Aurora Lane → Paper Lanterns ("Morning Signal" is 1 OF 4, "Glass Harbor" 2 OF 4).
 - A 2-second song (the `clean` set) ends before most checks, and its end looks like a bug ("1 OF 17" becomes
@@ -115,6 +122,11 @@ These are the agent's limits. A run that breaks one is void.
 - The selected row is the node with `checked="true"`. Its label is a child with the id `device_row_label`.
 - In a flow, `copyTextFrom` on `device_row` copies `""`, and the check after it then passes on any screen. Copy from
   `device_row_label`.
+- A "keeps stopping" dialog shows in `device.sh screen` as `packages: android`. It means the app crashed: run
+  `device.sh crashes` (2026-12-19).
+- `device.sh rotate landscape` leaves the app in portrait, since it asks for portrait, so a screenshot looks the same
+  either way. Read the rotation from `device.sh adb shell dumpsys window displays` (`mDisplayRotation`) instead
+  (2026-12-19).
 - `uiautomator dump` fails while the screen moves. `device.sh` tries again. With animations on, a playing song's
   spinning record keeps it moving.
 
@@ -122,6 +134,12 @@ These are the agent's limits. A run that breaks one is void.
 
 - After holding MENU, the main menu keeps the highlight it had before, not Music. Read the highlighted row
   (`device.sh screen`, the `row ▶` line) before turning.
+- The same number of turns sometimes lands on a different row, after Back, after the permission prompt, or in a long
+  list. Read the `row ▶` line after each batch of turns, before pressing center (2026-12-19).
+- ⏮ on a song more than about 3 s in starts it again, as 39.04 says. Reading the screen takes longer than that, so
+  going back one song takes ⏮ twice in one command: `device.sh press previous && device.sh press previous`
+  (2026-12-19).
+- On Podcasts → Search the phone's keyboard covers the wheel, by design (ADR-005). BACK closes it (2026-12-19).
 - Scrubbing a 10-minute song to its end takes about 300 wheel steps. Turn in batches of about 100
   (`device.sh turn down 100`): one longer command can pass the 2-minute limit on a tool call.
 

@@ -6,8 +6,11 @@
 #   .maestro/setup.sh           the qa set: songs of 10 minutes, and one of an hour
 #   .maestro/setup.sh broken    another set of :device:library:testing:pushAudioFixtures
 #
-# With several devices connected, set ANDROID_SERIAL. It works on a phone too: the debug build has its own id, so
-# clearing its data never touches the Play build's. It turns the device's animations off (below).
+# APK=<path> installs that build instead of building one, such as a build of another branch; give the path from the
+# repository's root, or absolute. With several devices connected, set ANDROID_SERIAL. It works on a phone too: the
+# debug build has its own id, so clearing its data never touches the Play build's. It turns the device's animations
+# off (below). OPEN_MUSIC=no stops after the songs are found, without opening Music, for a check that starts from a
+# fresh install and resets the app itself, or a build that doesn't reach the main menu on its own.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -34,8 +37,14 @@ if [[ -z "${ANDROID_SERIAL:-}" ]]; then
 fi
 export ANDROID_SERIAL
 
-./gradlew --quiet :app:assembleDebug
-"$adb" install -r app/build/outputs/apk/debug/app-debug.apk
+apk="${APK:-}"
+if [[ -n "$apk" ]]; then
+    [[ -f "$apk" ]] || fail "There's no APK at $apk."
+else
+    ./gradlew --quiet :app:assembleDebug
+    apk=app/build/outputs/apk/debug/app-debug.apk
+fi
+"$adb" install -r "$apk"
 
 # Animations off, as UI tests usually run. While a song plays the header's record spins, so the screen never stands
 # still, and Maestro waits seconds before every tap for it to. The app's reduce-motion path keeps the record and the
@@ -77,4 +86,8 @@ while ((steady < 3)); do
 done
 echo "Android lists $previous songs"
 
-maestro --device "$ANDROID_SERIAL" test .maestro/common/open-music.yaml
+if [[ "${OPEN_MUSIC:-yes}" == no ]]; then
+    echo "Not opening Music (OPEN_MUSIC=no)"
+else
+    maestro --device "$ANDROID_SERIAL" test .maestro/common/open-music.yaml
+fi

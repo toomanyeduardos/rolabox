@@ -10,9 +10,9 @@ Run them in Claude Code, from the repository.
 
 | Skill | What it's for | Device | About |
 | --- | --- | --- | --- |
-| `/rolabox-qa <card>` | Checks one card's **Acceptance criteria** and **Should NOT** items on the emulator. Comments the result on the card, sets its QA label (✅ verified, ❌ failed, ❓ inconclusive), and shows you each bug before filing it. Then offers to save the items that passed as Maestro flows: you pick the items, and each flow that passes the 10-run gate is shown to you before it's copied into `.maestro/` | yes | $0.75, 3–10 min; each flow about $0.65 more, ~10 min of writing and 12–35 min of gate |
-| `/rolabox-qa sweep [n]` | Re-checks the `n` Done cards (default 5) that have criteria and whose last check is oldest, never-checked first. Shows the list and the cost before it starts | yes | $0.75 a card |
-| `/rolabox-qa-explore [area]` | Explores one area of [`charters.md`](charters.md), the one named or the one explored least recently, for about 10 minutes. Logs what it tried in [`explore-log.md`](explore-log.md) and shows you each bug before filing it. Runs on its own or after a check | yes | $1.30, 10–15 min |
+| `/rolabox-qa <card>` | Checks one card's **Acceptance criteria** and **Should NOT** items on the emulator. Comments the result on the card, sets its QA label (✅ verified, ❌ failed, ❓ inconclusive), and shows you each bug before filing it. Then offers to save the items that passed as Maestro flows: you pick the items, and each flow that passes the 10-run gate is shown to you before it's copied into `.maestro/` | yes | $1.20, 3–18 min; each flow about $0.65 more, ~10 min of writing and 12–35 min of gate |
+| `/rolabox-qa sweep [n]` | Re-checks the `n` Done cards (default 5) that have criteria and whose last check is oldest, never-checked first. Shows the list and the cost before it starts | yes | $1.20 a card |
+| `/rolabox-qa-explore [area]` | Explores one area of [`charters.md`](charters.md), the one named or the one explored least recently, for about 10 minutes. Logs what it tried in [`explore-log.md`](explore-log.md) and shows you each bug before filing it. Runs on its own or after a check | yes | $1.50, 5–15 min |
 | `/rolabox-qa-criteria <card> \| next [n]` | Drafts the Acceptance criteria, Should NOT, Setup and Stays manual sections for cards that don't have them, so they can be checked. You approve each card before anything is written to Trello | no | cents |
 
 Behind the device skills is one subagent, [`rolabox-qa`](../.claude/agents/rolabox-qa.md), on Sonnet (ADR-009,

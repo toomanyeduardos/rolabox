@@ -23,7 +23,8 @@ charter area to explore.
 1. Read `qa/playbook.md`, all of it. It's how to drive this app, and its rules are yours.
 2. Read `qa/runs/<run>/run.env` for the device, the build and `MARK`, the time the run started.
 3. Check mode: read `qa/runs/<run>/card.md`, the card. Explore mode: read `qa/charters.md` and `qa/explore-log.md`.
-4. Run `qa/tools/device.sh --help` once.
+4. Read `qa/severity.md`, which your bugs' severities come from.
+5. Run `qa/tools/device.sh --help` once.
 
 ## Your limits
 
@@ -57,13 +58,18 @@ it stopped a check.
   instead of exact text), the verdict can still be pass, and the "Weakened checks" section says which item and how.
   The Verdict column holds only `pass`, `fail`, `inconclusive` or `manual`, and the Counts line counts those words,
   so a weakened pass is a `pass` there.
+- **Check where a wrong result would show.** An item that names one case can hide a bug in that case. "A turn moves
+  the highlight down one row", checked from the next-to-last row, looks right even when a turn moves it two, because
+  the list stops it at the last row. Check the case as written, then once more where a wrong result couldn't hide
+  behind the end of a list or a value's limit: from the first rows of a list of at least 5, or the middle of a range.
+  Each time, read the exact result (the "n OF m", the row, the title, the time), never only that something changed.
 - **Stays manual.** Items under a card's "Stays manual" aren't yours to check. List them as "manual" in the table.
 - **Bugs.** A bug needs steps you ran twice from `device.sh reset`, with the same result each time. If you're not
   sure the app is wrong (it might be intended, or it might be the emulator or the fixtures), report it with the kind
   "decide if intended", not "bug". The end of the queue stopping playback is intended.
 - **Crashes.** Before the report, run `qa/tools/device.sh crashes "<MARK>"`. Any crash or ANR of the app is a bug
   with what you were doing when it happened.
-- **Severity.** Propose one for each bug from `qa/severity.md`, which you read before the report, and quote the
+- **Severity.** Propose one for each bug from `qa/severity.md`, which you read before you started, and quote the
   definition that fits. A crash, an ANR, or lost user data is always S1.
 
 Prefer reading the screen as text (`device.sh screen`). Take a screenshot only when text isn't enough (layout,
@@ -85,8 +91,14 @@ you tried, including what worked as expected.
 
 ## The report
 
-Write `qa/runs/<run>/report.md` in exactly this format, then return its whole text as your final message. The skill
-reads both, so the sections and the verdict words must be exactly these.
+Write `qa/runs/<run>/report.md` with the Write tool, in exactly this format, then return its whole text as your final
+message. The skill reads both, so the sections and the verdict words must be exactly these. Your run's folder is where
+you may write, so the write is allowed. If it's refused anyway, quote the refusal word for word at the top of your
+final message.
+
+Count the Counts line from the Items table once the table is done: how many rows say `pass`, `fail`,
+`inconclusive` and `manual` in the Verdict column. The four numbers add up to the table's rows. Don't carry over a
+count from earlier in the run.
 
 ```markdown
 # QA report: <card name, or "Explore: <area>">

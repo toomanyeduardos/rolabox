@@ -20,9 +20,10 @@ Trello's ids, the labels and the bug template are in [trello.md](trello.md). Rea
 After the check, it offers to turn the items that passed into saved Maestro flows (step 7): a second subagent,
 `rolabox-qa-flows`, drafts them, and only a flow that passes the 10-run gate is copied into `.maestro/`.
 
-Each card costs about $0.75 of Sonnet and 3 to 10 minutes. Each flow written costs about $0.65 more (the spike's
-measure), about 10 minutes of writing, and 12 to 35 minutes of gate: on playback/05 (2026-12-18), the writer took 44
-minutes for 4 flows, and their gates 12 to 33 minutes each. A run uses an emulator: say which one, and say if
+Each card costs about $1.20 of Sonnet, from $0.65 to $2.05, and 3 to 18 minutes (agenticQA/08's six checks, at list
+prices, 2026-12-19). Each flow written costs about $0.65 more (the spike's measure), about 10 minutes of writing, and
+12 to 35 minutes of gate: on playback/05 (2026-12-18), the writer took 44 minutes for 4 flows, and their gates 12 to
+33 minutes each. A run uses an emulator: say which one, and say if
 `prepare.sh` starts one (it shuts it down at the end).
 
 ## 1. Pick the cards
@@ -35,7 +36,7 @@ and confirm the match with the developer if the search returns more than one.
 1. List the Done list's cards (`trelloReadCard` `list_by_list`, every page).
 2. Keep the cards whose description has a `## Acceptance criteria` heading. Leave out template cards.
 3. Order them by their newest row in `qa/findings.md`, never-checked first, and take `n`.
-4. Show the list with the cost (about $0.75 and 5 minutes each), and say how many Done cards have no criteria yet
+4. Show the list with the cost (about $1.20 and 10 minutes each), and say how many Done cards have no criteria yet
    (`/rolabox-qa-criteria next` drafts them).
 5. Ask the developer to confirm with `AskUserQuestion` before starting. Then run steps 2 to 6, and 8, for each card,
    one at a time. Collect the bugs, and show them all at step 5, after the last card. Collect the flow candidates too:
