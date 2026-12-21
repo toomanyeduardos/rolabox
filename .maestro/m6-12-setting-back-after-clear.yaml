@@ -1,0 +1,47 @@
+# [M6] Firestore sync for preferences (https://trello.com/c/vpoOM9v2), as agenticQA/10 (https://trello.com/c/NBxvAzEJ)
+# checks it with the QA account.
+# Checks: agenticQA/10's Acceptance criterion 1. Sign in, change a setting (Main Menu → Podcasts Off), clear the app,
+# sign in again, and the setting is back. Clearing the app erases it from the phone, so it can only come back from
+# Firestore. The flow waits until the change is in Firestore before it clears the app.
+# Doesn't check: two phones signed in at once, a conflict between them, or the other synced settings.
+appId: com.eduardoflores.rolabox.debug
+name: m6-12-setting-back-after-clear
+tags:
+  - account
+---
+- runFlow: common/start-signed-in.yaml
+- assertVisible:                        # a new account's main menu shows Podcasts
+    id: "device_row_label"
+    text: "Podcasts"
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Settings"
+- runFlow: common/center.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Main Menu"
+- runFlow: common/center.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Podcasts"
+- runFlow: common/center.yaml           # On → Off
+- assertVisible: "Off"
+- runFlow:
+    file: common/wait-for-sync.yaml
+    env:
+      FIELD: mainMenuPodcasts
+      VALUE: HIDDEN
+# Clears the app and signs in again, on the main menu.
+- runFlow: common/sign-in.yaml
+# The phone starts with its defaults, Podcasts shown, until the first sync brings the setting back.
+- extendedWaitUntil:
+    notVisible:
+      id: "device_row_label"
+      text: "Podcasts"
+    timeout: 30000
+- assertVisible:
+    id: "device_row_label"
+    text: "Shuffle Songs"

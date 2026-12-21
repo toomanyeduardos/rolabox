@@ -11,7 +11,8 @@
 #
 # It runs on the device that's connected, which must already be set up: .maestro/setup.sh, or the QA skill's
 # prepare.sh. With several devices connected, set ANDROID_SERIAL. A flow tagged `permission` passes the gate on
-# Rolabox_API_30 too, in a second gate run there.
+# Rolabox_API_30 too, in a second gate run there. A flow tagged `account` signs in with the QA account, so it's gated
+# through `.maestro/account.sh gate <flow>`, which hands it the account and checks for leaks; here it's refused.
 #
 # It prints one line per run and a last line that starts with "gate: passed" or "gate: failed", and writes the same
 # lines to <out>/gate.txt. A failed run keeps its log, Maestro's output (with the screenshot of the failure) and the
@@ -48,6 +49,11 @@ done
 
 [[ -n "$flow" ]] || fail "Usage: gate.sh [--runs n] [--out dir] <flow.yaml>"
 [[ -f "$flow" ]] || fail "There's no flow at $flow."
+# A tag of the flow's config section: a line `- <tag>` under `tags:`, before the `---`.
+if awk '/^---/ { exit } /^tags:/ { t = 1; next } t && /^[[:space:]]*-[[:space:]]*account[[:space:]]*(#.*)?$/ { f = 1 }
+        /^[^[:space:]]/ { t = 0 } END { exit !f }' "$flow" && [[ "${ROLABOX_ACCOUNT_RUN:-}" != 1 ]]; then
+    fail "$flow is an account flow. Gate it with .maestro/account.sh gate $flow (ADR-009 rule 30)."
+fi
 [[ "$runs" =~ ^[1-9][0-9]*$ ]] || fail "--runs takes a whole number above 0."
 command -v maestro >/dev/null || fail "Maestro wasn't found. See .maestro/README.md."
 

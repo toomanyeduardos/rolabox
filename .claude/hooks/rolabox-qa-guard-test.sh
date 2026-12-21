@@ -78,7 +78,7 @@ allow_bash "qa/tools/device.sh airplane on"
 allow_bash "qa/tools/device.sh adb shell am kill com.eduardoflores.rolabox.debug"
 allow_bash "qa/tools/device.sh screenshot qa/runs/r1/now-playing.png"
 allow_bash "adb shell dumpsys media_session | grep -A3 rolabox"
-allow_bash "$HOME/Library/Android/sdk/platform-tools/adb shell uiautomator dump /sdcard/x.xml"
+allow_bash "$HOME/Library/Android/sdk/platform-tools/adb shell dumpsys window displays"
 allow_bash "adb shell pm clear com.eduardoflores.rolabox.debug"
 allow_bash "adb shell am force-stop com.eduardoflores.rolabox.debug"
 allow_bash "adb shell input tap 540 1720"
@@ -224,11 +224,63 @@ deny_bash "cp $flows/flows/draft.yaml .maestro/"
 deny_bash "ln -sfn ../../.maestro/common $flows/flows/common"
 deny_bash "maestro test $flows/flows/draft.yaml > .maestro/out.txt"
 
+# The QA account. Its values are in local.properties, which the agent never reads, by any tool or any path. It signs in
+# through account.sh, and reads the screen through device.sh, which both redact the account.
+allow_bash ".maestro/account.sh test .maestro/common/start-signed-in.yaml"
+allow_bash ".maestro/account.sh test --test-output-dir qa/runs/r1/account .maestro/m1-25-sign-out-returns-to-sign-in.yaml"
+allow_bash "./.maestro/account.sh gate .maestro/m6-12-setting-back-after-clear.yaml"
+allow_bash ".maestro/account.sh check qa/runs/r1"
+deny_bash ".maestro/account.sh"
+deny_bash ".maestro/account.sh run .maestro"
+deny_bash "maestro test .maestro/m1-25-sign-out-returns-to-sign-in.yaml"
+deny_bash "maestro test ./.maestro/m6-12-setting-back-after-clear.yaml"
+allow_bash "maestro test .maestro/common/start-no-account.yaml"
+deny_bash "cat local.properties"
+deny_bash "cat ./local.properties"
+deny_bash "head -5 $root/local.properties"
+deny_bash "cat loc'al'.properties"
+deny_bash "cat 'local.properties'"
+deny_bash "grep qa local.properties"
+deny_bash "cat *.properties"
+deny_bash "cat ./loc?l.properties"
+deny_bash "head -3 l[o]cal.properties"
+deny_bash "tail -n 3 *"
+deny_bash "grep -r password ."
+deny_bash "grep -rn password"
+deny_bash "grep -R --include=*.properties qa $root"
+deny_bash "grep --recursive password ."
+deny_bash "diff -r . qa/runs/r1"
+allow_bash "grep -rn 'Sign in' qa/runs/r1"
+allow_bash "grep -rn 'Sign in' qa/playbook.md .maestro"
+allow_bash "cat qa/runs/r1/*.md"
+allow_bash "ls"
+allow_bash "ls *.md"
+deny_bash "echo \$MAESTRO_QA_PASSWORD"
+deny_bash "echo \${MAESTRO_QA_EMAIL}"
+deny_bash "cat \$HOME/x"
+allow_bash "adb -s \$ANDROID_SERIAL shell input tap 1 2"
+deny_bash "grep rolabox.qa.email gradle.properties"
+deny_bash "grep appCheckDebugSecret -n README.md"
+deny_bash "MAESTRO_QA_EMAIL=x maestro test .maestro/common/sign-in.yaml"
+deny_bash "adb shell uiautomator dump /sdcard/x.xml"
+deny_bash "adb shell cat /sdcard/rolabox-qa.xml"
+deny_bash "adb push local.properties /sdcard/"
+deny_bash "jq . local.properties"
+expect deny '{"tool_name": "Read", "tool_input": {"file_path": "local.properties"}}'
+expect deny "$(jq -cn --arg p "$root/local.properties" '{tool_name: "Read", tool_input: {file_path: $p}}')"
+expect deny '{"tool_name": "Read", "tool_input": {"file_path": ".claude/worktrees/x/local.properties"}}'
+expect deny '{"tool_name": "Grep", "tool_input": {"pattern": "qa", "path": "local.properties"}}'
+expect deny '{"tool_name": "Grep", "tool_input": {"pattern": "qa", "glob": "local.properties"}}'
+expect deny '{"tool_name": "Glob", "tool_input": {"pattern": "**/local.properties"}}'
+expect allow '{"tool_name": "Read", "tool_input": {"file_path": "gradle.properties"}}'
+expect allow '{"tool_name": "Read", "tool_input": {"file_path": "qa/runs/r1/report.md"}}'
+expect allow '{"tool_name": "Grep", "tool_input": {"pattern": "Sign in", "path": "qa"}}'
+
 # A call the guard can't read is refused, not let through.
 expect deny 'not json'
 expect deny '{"tool_name": "Bash", "tool_input": {"command": 42}}'
 
-# Other tools are not the guard's business.
+# Reading the repository is the agent's business, apart from local.properties. Grep skips the files Git ignores.
 expect allow '{"tool_name": "Read", "tool_input": {"file_path": "app/build.gradle.kts"}}'
 expect allow '{"tool_name": "Grep", "tool_input": {"pattern": "x"}}'
 

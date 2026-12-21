@@ -200,6 +200,67 @@ On `Rolabox_API_34`, `podcasts-05` passed 10 of 10 in 3 min 42 s (2026-12-18). A
 12 to 17 minutes (the playback/05 flows, 2026-12-18), and one that steps through several songs, or runs in an
 emulator's slow spell, up to about 35.
 
+## Account flows
+
+Flows tagged `account` sign in with the QA account, an email and password account in the real Firebase project kept
+for tests. Every other flow goes past Sign in without an account. They run only on your machine, since CI has no
+credentials and a placeholder Firebase config.
+
+**Setting up.** Put the account in `local.properties`, which Git ignores, with a fixed App Check debug secret:
+
+```properties
+rolabox.qa.email=…
+rolabox.qa.password=…
+rolabox.qa.appCheckDebugSecret=…   # any UUID, registered in the Firebase console (README, "App Check")
+```
+
+Build and set the emulator up as usual (`setup.sh`): the debug build then uses that App Check secret. `setup.sh` also
+mutes the two SDK log tags that would write the account to logcat: App Check's debug provider logs the secret, and
+Firebase Auth logs the email of every sign-in. `app/google-services.json` must be the real one.
+
+**Running.** Always through `account.sh`, which hands the account to Maestro and checks for leaks afterwards. Nothing
+else runs them: `run.sh` with no arguments and every CI job leave out the tag `account`, `gate.sh` refuses an account
+flow, and one started any other way stops at its first step, `reset-account.yaml`, which finds no account:
+
+```bash
+.maestro/account.sh test .maestro --include-tags account   # every account flow
+.maestro/account.sh gate .maestro/<flow>.yaml              # the 10-run gate for one
+.maestro/account.sh check qa/runs/<run>                    # only the leak check, on output written elsewhere
+```
+
+A flow reads the account as `${MAESTRO_QA_EMAIL}` and `${MAESTRO_QA_PASSWORD}`. Maestro gives a flow every environment
+variable whose name starts with `MAESTRO_`, so the values are never on a command line. Type the password with a
+`label`, so Maestro prints the label in its place.
+
+**Shared steps.** An account flow starts with both, in this order:
+
+- `common/reset-account.yaml` deletes the account's synced data in Firestore: its preferences, podcast follows and
+  episode orders. Its script, `account.js`, signs in as the account through Firebase's REST APIs, with an App Check
+  token for the fixed secret, and the security rules let an owner delete their own documents, so no admin key is
+  needed. A new kind of synced data is added to the script's list, or flows find it left from the run before. It runs
+  first, since a signed-in app would sync the old data straight back.
+- `common/sign-in.yaml` clears the app, signs in on Sign in, and waits for the main menu.
+
+`common/wait-for-sync.yaml` waits, up to a minute, until a synced preference has the value the app writes, read from
+Firestore. A flow that clears the app after changing a setting waits for it first, or the change may not have left the
+phone. Both scripts are `account.js`, whose `ACTION` is `reset` or `wait`.
+
+| Flow | Checks | Runs in |
+| --- | --- | --- |
+| `m6-12-setting-back-after-clear` | a setting changed, the app cleared and signed in again: the setting is back | about 1 min 45 s |
+| `m1-25-sign-out-returns-to-sign-in` | Sign out returns to Sign in, and the next launch is Sign in too | about 1 min |
+
+When App Check refuses the secret, the reset fails with `HTTP 403, App attestation failed`: the secret isn't
+registered for the `.debug` app.
+
+**The leak check.** Maestro records the text a flow types in its own output (`commands.json`, `maestro.log`, and the
+screen hierarchy of a failed step), so `account.sh` replaces the email, password and App Check secret there with
+`<qa-email>`, `<qa-password>` and `<qa-app-check-secret>`, in place, and in what Maestro prints. The run fails if one of
+them is in the device's log, or in what Maestro or `gate.sh` printed, and `check` fails on a file that holds one.
+Screenshots aren't read, and one taken on Sign in shows the email. Maestro's driver on the device sometimes logs a
+screen element with its text, the typed email among them, so `account.sh` mutes its log tag for the run and puts it back
+after. A leak in the device's log is printed with the value redacted, so the line shows which tag wrote it.
+
 ## In CI
 
 [`device-tests.yml`](../.github/workflows/device-tests.yml) runs the flows on an emulator in GitHub Actions, through
@@ -212,7 +273,8 @@ extra.
 | Every night at 09:00 UTC, and from the Actions tab (Run workflow) | `Flows (full)` | API 34, Pixel 3a | every flow |
 | The same | `Flows (permission)` | API 30, Pixel 5 | the flows tagged `permission`, since the prompt is worded differently there |
 
-No job runs a flow tagged `quarantine`. When a job fails, its `device-tests-<job>` artifact holds Maestro's JUnit
+No job runs a flow tagged `quarantine` or `account`, and `ci.sh` fails before any flow runs if a flow tagged `account`
+is also tagged `smoke` or `permission`. When a job fails, its `device-tests-<job>` artifact holds Maestro's JUnit
 report, each failed flow's screenshot and logs, and the run's logcat.
 
 `ci.sh` takes the same steps on any running emulator, so a CI run can be repeated locally:
@@ -227,7 +289,8 @@ another. `setup.sh` warns when the one on your machine differs. Updating Maestro
 line and passes the smoke suite.
 
 **Tags.** `smoke` puts a flow in every pull request (below). `permission` marks a flow that checks the permission
-prompt, which also runs on API 30. `quarantine` takes a flaky flow out of every run (ADR-009, "Flaky tests").
+prompt, which also runs on API 30. `quarantine` takes a flaky flow out of every run (ADR-009, "Flaky tests"). `account`
+marks a flow that signs in with the QA account, which runs only on your machine (above).
 
 ## The smoke suite
 

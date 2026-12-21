@@ -75,6 +75,11 @@ Don't help it or give it hints about the app beyond that: its verdicts must be i
 
 ## 4. Read the report
 
+**The leak check first.** Before you read anything in the run's folder, run
+`.maestro/account.sh check qa/runs/<run>`. It redacts any of the QA account's values it finds there and names the file;
+with no account in `local.properties` it has nothing to do. If it names a file, tell the developer which one, and
+where the value probably came from (a screenshot the agent described, a log line), before going on.
+
 1. Read `qa/runs/<run>/report.md`. If it isn't there, save the agent's final message there yourself, and note that
    the agent didn't write it.
 2. Check it against the card: every Acceptance criteria and Should NOT item has a row. An item without a row counts
@@ -155,7 +160,8 @@ step 3, give it no hints beyond that.
 
 ### 7.3 Check the drafts
 
-Read the writer's report. If it isn't there, save its final message there yourself, and note that it didn't write
+Run the leak check on the flows run's folder first, as in step 4: `.maestro/account.sh check qa/runs/<flows run>`.
+Then read the writer's report. If it isn't there, save its final message there yourself, and note that it didn't write
 it. Then, for each flow in its "Flows" section:
 
 1. The file is in `flows/`, and its name isn't taken in `.maestro/`.
@@ -180,6 +186,9 @@ ANDROID_SERIAL=<from run.env> .maestro/gate.sh --out qa/runs/<flows run>/gate/<f
 - Run it with `run_in_background`: a flow that plays a song takes 12 to 17 minutes, and up to 35 in an emulator's slow spell, past a command's
   time limit.
   Wait for it to finish, and don't poll it. Gate one flow at a time: they share the device.
+- A flow tagged `account` (it starts with `common/start-signed-in.yaml`) is gated through `.maestro/account.sh gate`,
+  with the same arguments: `gate.sh` refuses it on its own. Saving it (7.6) never adds `smoke`: it stays tagged
+  `account` only, and runs only on the developer's machine, never in CI.
 - A flow tagged `permission` passes the gate on API 30 too: `AVD=Rolabox_API_30 prepare.sh <flows run>-api30`, the
   gate with that run's `ANDROID_SERIAL`, then `finish.sh <flows run>-api30`. Say that it starts a second emulator.
 - The last line says `gate: passed 10 of 10 …` or `gate: failed at run <n> …`. Keep the line for the report.

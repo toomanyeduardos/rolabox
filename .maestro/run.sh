@@ -4,11 +4,12 @@
 # and shuts the emulator down at the end, whether the flows pass or fail. An emulator that was already running is used
 # and left running, with its animation settings put back.
 #
-#   .maestro/run.sh                                     every flow in .maestro
+#   .maestro/run.sh                                     every flow in .maestro but the account flows
 #   .maestro/run.sh --include-tags smoke                the smoke suite
 #   .maestro/run.sh .maestro/bug-185-shuffle-without-permission.yaml
 #
-# The arguments go to `maestro test`; with none, it runs .maestro. Settings:
+# The arguments go to `maestro test`; with none, it runs .maestro without the flows tagged `account`, which need the QA
+# account and run through account.sh (README, "Account flows"). Settings:
 #   AVD=Rolabox_API_30   the emulator to use, started if it isn't running. Without it, the one emulator that's running,
 #                        or else Rolabox_API_34
 #   HEADLESS=1           start it without a window
@@ -111,5 +112,5 @@ fi
 
 .maestro/setup.sh "${FIXTURES:-qa}"
 
-if (($# == 0)); then set -- .maestro; fi
+if (($# == 0)); then set -- .maestro --exclude-tags account; fi
 maestro --device "$ANDROID_SERIAL" test "$@"

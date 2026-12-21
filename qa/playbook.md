@@ -37,6 +37,7 @@ test tags, so it works on any screen size.
 | Tap a system button | `qa/tools/device.sh tap-text '(Don’t allow\|Deny)'`: the whole text, as a regex |
 | Start from a fresh install, past Sign in | `qa/tools/device.sh reset` (`pm clear`, then a launch with the no-account hook) |
 | Start from a fresh install, on Sign in | `qa/tools/device.sh reset-signin` |
+| Start signed in with the QA account | `.maestro/account.sh test --test-output-dir qa/runs/<run>/account .maestro/common/start-signed-in.yaml` (below) |
 | Leave and come back | `qa/tools/device.sh home`, then `qa/tools/device.sh launch` (as tapping the icon: no force-stop) |
 | Close the app as a user does | `qa/tools/device.sh swipe-away` (Recents, swipe up) |
 | A cold start | `qa/tools/device.sh force-stop`, then `qa/tools/device.sh launch` |
@@ -49,6 +50,21 @@ test tags, so it works on any screen size.
 The saved flows in `.maestro/` can be run too, such as `maestro test .maestro/38-06-play-a-song-from-an-album.yaml`,
 and their shared steps in `.maestro/common/` show working selectors. `.maestro/README.md` lists the ids and the traps
 the flows hit. Starting Maestro takes about 5 s each time, so `device.sh` is faster for single steps.
+
+### The QA account
+
+A card whose Setup says "Account: QA account" needs the developer's test account, an email and password account in the
+real Firebase project. Start such a check with the command in the table: it deletes the account's synced data
+(settings, follows, episode orders) and signs in on a fresh install, on the main menu, in about 30 s. From there,
+drive the app as usual. `device.sh reset` afterwards leaves the account: it's a fresh install in no-account mode.
+
+- The account's email, password and App Check secret are in `local.properties`, and the guard refuses every way of
+  reading it. `account.sh` hands them to Maestro, and `device.sh` shows `<qa-email>` where the email is on screen.
+- An account flow (tagged `account`) runs only through `.maestro/account.sh test` or `gate`. Run with `maestro`
+  itself, it stops at its first step.
+- Don't type into Sign in, and never create or delete an account: creating, deleting and Google sign-in stay manual.
+- Before the skill reads your report, a leak check looks for the account's values in your run's folder, redacts any it
+  finds, and tells the developer which file held one.
 
 The guard runs one simple command at a time: it refuses `for` loops, `sed`, `$(...)` and `VAR=` assignments
 (other than `ANDROID_SERIAL=`). Chain steps with `&&` instead, such as

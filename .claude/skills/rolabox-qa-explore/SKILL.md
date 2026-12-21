@@ -49,6 +49,11 @@ prompt:
 
 ## 4. Read the report
 
+**The leak check first.** Before you read anything in the run's folder, run
+`.maestro/account.sh check qa/runs/<run>`. It redacts any of the QA account's values it finds there and names the file;
+with no account in `local.properties` it has nothing to do. If it names a file, tell the developer which one, and
+where the value probably came from (a screenshot the agent described, a log line), before going on.
+
 1. Read `qa/runs/<run>/report.md`. If it isn't there, save the agent's final message there and note it.
 2. It needs "Tried", "Not reached" and "Next time" sections. A run that tried almost nothing is worth telling the
    developer about, not logging as explored.

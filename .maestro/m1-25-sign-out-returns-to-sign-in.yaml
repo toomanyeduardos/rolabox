@@ -1,0 +1,35 @@
+# [M1] Use offline without an account (https://trello.com/c/Km97UamG), its "Stays manual" item that waited for a real
+# account, as agenticQA/10 (https://trello.com/c/NBxvAzEJ) checks it with the QA account.
+# Checks: agenticQA/10's Acceptance criterion 2. Signed in, Settings → Account → Sign out returns to Sign in. And M1's
+# original criterion: after signing out, the next launch is Sign in again, not the main menu.
+# Doesn't check: Cancel on Sign out, Delete account, or signing out offline.
+appId: com.eduardoflores.rolabox.debug
+name: m1-25-sign-out-returns-to-sign-in
+tags:
+  - account
+---
+- runFlow: common/start-signed-in.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Settings"
+- runFlow: common/center.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Account"
+- runFlow: common/center.yaml           # signed in, Account opens Sign out
+- assertVisible: "Sign out\\?"
+- tapOn:
+    id: "sign_out_confirm"
+- extendedWaitUntil:
+    visible:
+      id: "sign_in_email"
+    timeout: 15000
+- stopApp
+- launchApp
+- assertVisible:
+    id: "sign_in_email"
+- assertNotVisible:
+    id: "device_row_label"
+    text: "Shuffle Songs"

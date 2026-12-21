@@ -1,0 +1,35 @@
+# A fresh install's state, signed in with the QA account, on the main menu. Only for flows tagged `account`, which run
+# through account.sh: it gives the flow the account as MAESTRO_QA_EMAIL and MAESTRO_QA_PASSWORD (README, "Account
+# flows"). Each value is typed with a label, so Maestro prints the label instead. Permissions stay unset, so Android
+# asks as it does for a user.
+appId: com.eduardoflores.rolabox.debug
+---
+# The same race as start-no-account.yaml: clearing the app's data can make Android kill the new launch.
+- retry:
+    maxRetries: 2
+    commands:
+      - launchApp:
+          clearState: true
+          permissions:
+            all: unset
+      - assertVisible:
+          id: "sign_in_email"
+- tapOn:
+    id: "sign_in_email"
+- inputText:
+    text: ${MAESTRO_QA_EMAIL}
+    label: "Type the QA account's email"
+- tapOn:
+    id: "sign_in_password"
+- inputText:
+    text: ${MAESTRO_QA_PASSWORD}
+    label: "Type the QA account's password"
+- hideKeyboard
+- tapOn:
+    id: "sign_in_submit"
+# Signing in goes to Firebase, and the first sync follows it.
+- extendedWaitUntil:
+    visible:
+      id: "device_row_label"
+      text: "Shuffle Songs"
+    timeout: 30000

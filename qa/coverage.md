@@ -4,9 +4,13 @@ Which Maestro flows check each card (ADR-009 rule 22), so a gap is visible. A ca
 flows are in [`.maestro/`](../.maestro/README.md); each one's first comment says which criteria it checks and which it
 doesn't.
 
+The `account` tier runs only on the developer's machine, with the QA account, through `.maestro/account.sh` (its README,
+"Account flows"): never in CI.
+
 | Card | Flows | Tier |
 | --- | --- | --- |
-| [M1 Use offline without an account](https://trello.com/c/Km97UamG) | `m1-25-use-offline-without-an-account` | smoke |
+| [M1 Use offline without an account](https://trello.com/c/Km97UamG) | `m1-25-use-offline-without-an-account`; `m1-25-sign-out-returns-to-sign-in` (account) | smoke; account |
+| [M6 Firestore sync for preferences](https://trello.com/c/vpoOM9v2) | `m6-12-setting-back-after-clear` (a setting comes back from Firestore after the app is cleared) | account |
 | [37.07 Main menu](https://trello.com/c/RSYEOQpc) | `m1-25-use-offline-without-an-account` (the rows, in order) | smoke |
 | [37.09 Music device screens](https://trello.com/c/kCQPqIwg) | `38-06-play-a-song-from-an-album` (Music → Artists → artist → album) | smoke |
 | [38.06 Song click, Now Playing row, previous and next](https://trello.com/c/fekemBHp) | `38-06-play-a-song-from-an-album`, `39-02-pause-resume-previous-next` | smoke |

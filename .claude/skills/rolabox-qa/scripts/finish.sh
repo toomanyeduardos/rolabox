@@ -2,7 +2,8 @@
 #
 # Puts the device back after a QA agent run: the animation, font, rotation and airplane settings prepare.sh saved,
 # whatever the agent changed for a charter, and shuts down the emulator if prepare.sh started it. Prints the crashes
-# and ANRs since the run started, as a check on the agent's own.
+# and ANRs since the run started, as a check on the agent's own, and runs the QA account's leak check on the run's
+# folder.
 #
 #   .claude/skills/rolabox-qa/scripts/finish.sh <run name> [--keep-emulator]
 set -euo pipefail
@@ -16,6 +17,10 @@ env_file="qa/runs/$run/run.env"
 # shellcheck disable=SC1090
 source "$env_file"
 export ANDROID_SERIAL
+
+# The QA account's values never stay in a run's folder: the skill checks before it reads the reports, and this is the
+# last net, for anything written after. It needs no device, so it runs first.
+.maestro/account.sh check "qa/runs/$run" || echo "The leak check found a QA account value (above), now redacted."
 
 if ! "$adb" get-state >/dev/null 2>&1; then
     echo "$ANDROID_SERIAL isn't connected any more; nothing to put back."

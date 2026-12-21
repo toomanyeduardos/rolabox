@@ -155,6 +155,10 @@ the secret under **App Check → Apps → Manage debug tokens** in your Firebase
 a debug build is rejected by any product you enforce App Check on. Without enforcement, nothing
 changes. No token is ever fetched in no-account mode.
 
+Clearing the app's data makes the provider log a new secret, so for device tests with the QA account, set a fixed one
+instead: put any UUID in `local.properties` as `rolabox.qa.appCheckDebugSecret`, and register it the same way. Debug
+builds then always use it, and never log it on an emulator that `.maestro/setup.sh` has set up.
+
 ### Crash reporting
 
 Release builds report crashes, ANRs and a short list of non-fatal errors to Firebase Crashlytics,
