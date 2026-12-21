@@ -5,7 +5,7 @@
 # the same titles in the same order.
 # Doesn't check: the songs after the 4th, or the whole queue (a unit test owns the order); or the process killed by
 # `am kill` (the process is stopped instead).
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: playback-05-shuffled-order-restored
 ---
 - runFlow: common/open-music.yaml
@@ -70,14 +70,14 @@ name: playback-05-shuffled-order-restored
 - stopApp
 - repeat:                               # the app drawer, pulled again if the pull is lost
     while:
-      notVisible: "Rolabox 🪳"
+      notVisible: "${MAESTRO_APP_ID == 'com.eduardoflores.rolabox' ? 'Rolabox' : 'Rolabox 🪳'}"
     times: 3
     commands:
       - swipe:
           start: 50%, 80%
           end: 50%, 20%
           duration: 400
-- tapOn: "Rolabox 🪳"
+- tapOn: "${MAESTRO_APP_ID == 'com.eduardoflores.rolabox' ? 'Rolabox' : 'Rolabox 🪳'}"   # this build's name: the other build may be installed too
 - extendedWaitUntil:                    # the stored queue loads as the app comes to the front
     visible:
       id: "device_row_label"

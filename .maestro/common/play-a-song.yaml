@@ -1,6 +1,6 @@
 # From a fresh install's state to Now Playing, playing "Morning Signal" by Aurora Lane, song 1 of 4 of the album
 # Paper Lanterns, from the qa fixtures.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 ---
 - runFlow: open-music.yaml
 - runFlow: center.yaml                  # Artists

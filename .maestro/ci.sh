@@ -11,7 +11,9 @@
 #
 # Quarantined flows never run, and neither do the account flows: they sign in with the QA account, whose credentials
 # CI doesn't have (README, "Account flows"). A flow tagged `account` and also `smoke` or `permission` fails the run
-# before any flow starts. Every set runs to the end, and the script fails if any flow failed.
+# before any flow starts, and so does a flow tagged `release` that is also tagged `account` or names a test hook, since
+# a release build has neither (README, "Flows on a release build"). Every set runs to the end, and the script fails if
+# any flow failed.
 set -uo pipefail
 
 cd "$(dirname "$0")/.."
@@ -51,6 +53,13 @@ changed_flows() {
 for file in .maestro/*.yaml; do
     if tags_of "$file" | grep -qx account && tags_of "$file" | grep -qxE 'smoke|permission'; then
         fail "$file is tagged account and $(tags_of "$file" | grep -xE 'smoke|permission' | head -1): account flows never run in CI (ADR-009 rule 30)."
+    fi
+    # A release build has no test hook and no QA account, so a release flow that needs either can't run on one.
+    if tags_of "$file" | grep -qx release; then
+        tags_of "$file" | grep -qx account &&
+            fail "$file is tagged release and account: a release build can't use the QA account (ADR-009 rule 35)."
+        grep -q 'rolabox_testhook' "$file" &&
+            fail "$file is tagged release and names a test hook, which a release build doesn't have (ADR-009 rule 35)."
     fi
 done
 

@@ -1,7 +1,7 @@
 # Bug 185 (https://trello.com/c/eAvVh5cZ): Shuffle Songs did nothing when the music permission was denied.
 # Checks: after one denial, Shuffle Songs opens Music, which says how to allow the permission.
 # Doesn't check: a second denial, an empty library or a permission revoked later, which are unit tests.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: bug-185-shuffle-without-permission
 tags:
   - permission                          # also runs nightly on API 30

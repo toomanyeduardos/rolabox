@@ -1,6 +1,7 @@
 # Maestro flows
 
-Rolabox's saved device tests: Maestro flows, run against the installed debug APK on an emulator.
+Rolabox's saved device tests: Maestro flows, run against the installed debug APK on an emulator, and some of them
+against a release build before each production release.
 The decisions behind them, and the rules they follow, are in
 [ADR-009](../docs/adr/009-testing-on-the-device-and-the-qa-agent.md). This guide shows how to write
 one. The examples are adapted from the flows of spike agenticQA/01.
@@ -20,7 +21,7 @@ A flow has a config section, a `---` line, then a list of commands, run top to b
 ```yaml
 # library/04: deny the permission twice → the Music row says to use Settings, and opens them.
 # Checks: Acceptance criteria 2 and 3. Doesn't check: the Settings screen's own contents.
-appId: com.eduardoflores.rolabox.debug  # the package under test
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # the package under test; release.sh sets the release build's
 name: library-04-deny-twice             # shown in reports
 tags:
   - smoke                               # a feature's main path, tagged by the developer; none means nightly
@@ -39,8 +40,9 @@ tags:
 The shared steps it uses:
 
 ```yaml
-# common/start-no-account.yaml: a fresh install's state, past Sign in, on the main menu.
-appId: com.eduardoflores.rolabox.debug
+# common/start-no-account.yaml: a fresh install's state, past Sign in, on the main menu. This is its debug branch; on a
+# release build, which has no hook, it selects "Use offline without an account" instead.
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}
 ---
 - launchApp:
     clearState: true                    # the same as a new install
@@ -261,6 +263,47 @@ Screenshots aren't read, and one taken on Sign in shows the email. Maestro's dri
 screen element with its text, the typed email among them, so `account.sh` mutes its log tag for the run and puts it back
 after. A leak in the device's log is printed with the value redacted, so the line shows which tag wrote it.
 
+## Flows on a release build
+
+R8 minifies only the release build, so a keep rule it lacks breaks Hilt, Room, Firebase or Media3 there and nowhere
+else. Before each production release, the flows tagged `release` run on a release build signed with the upload key
+(ADR-009, "Flows on a release build"). They replace the release smoke test that was done by hand.
+
+```bash
+.maestro/release.sh                                          # build the release APK, run every release flow
+.maestro/release.sh gate .maestro/playback-08-shuffle-and-repeat.yaml   # the 10-run gate on the release build
+```
+
+- **The build.** `release.sh` runs `assembleRelease` with the four `rolaboxUpload*` properties from
+  `~/.gradle/gradle.properties` (ADR-008), and stops if the APK is signed with the debug key. `APK=<path>` runs one
+  built before.
+- **An emulator only.** It refuses a phone: the Play build there has the release build's id, so a flow would clear
+  your data. `setup.sh` uninstalls the release build already on the emulator, which may be signed with another key,
+  and the debug build, so the launcher shows one Rolabox.
+- **The app id.** Every flow's `appId` is `${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}`. `release.sh` sets
+  `MAESTRO_APP_ID=com.eduardoflores.rolabox`; nothing else does. Maestro passes a flow only the environment variables
+  that start with `MAESTRO_`.
+- **Past Sign in.** A release build has no test hook, so `common/start-no-account.yaml` selects "Use offline without an
+  account" when `MAESTRO_APP_ID` is the release build's. A release flow names no hook itself and isn't an account flow:
+  `ci.sh` fails when one does.
+- **Joining the tag.** A flow is tagged `release` after it passes the 10-run gate on the release build too
+  (`release.sh gate`), and on the debug build as usual.
+- **What stays manual** before a release: installing from Play's closed-testing track, sign-in with Google and with a
+  password, deleting an account, a test crash reaching Crashlytics deobfuscated, and the pre-launch report.
+
+The release build uses the real Firebase config, so a crash during a run reaches Crashlytics like a user's.
+
+| Flow | What it checks on the release build |
+| --- | --- |
+| `m1-25-use-offline-without-an-account` | first launch shows Sign in, and "Use offline without an account" reaches the main menu |
+| `library-04-deny-then-ask-again` | the music permission, then the scan fills Music |
+| `38-06-play-a-song-from-an-album` | browsing to an album and playing a song |
+| `39-02-pause-resume-previous-next` | pause, resume, ⏮ and ⏭ |
+| `playback-03-background-notification` | playback in the background, and the media notification's controls |
+| `playback-08-shuffle-and-repeat` | shuffle and repeat |
+| `playback-05-playing-song-restored-after-kill` | the song comes back after the app is killed |
+| `podcasts-05-podcasts-opens` | Podcasts opens |
+
 ## In CI
 
 [`device-tests.yml`](../.github/workflows/device-tests.yml) runs the flows on an emulator in GitHub Actions, through
@@ -274,7 +317,7 @@ extra.
 | The same | `Flows (permission)` | API 30, Pixel 5 | the flows tagged `permission`, since the prompt is worded differently there |
 
 No job runs a flow tagged `quarantine` or `account`, and `ci.sh` fails before any flow runs if a flow tagged `account`
-is also tagged `smoke` or `permission`. When a job fails, its `device-tests-<job>` artifact holds Maestro's JUnit
+is also tagged `smoke` or `permission`, or a flow tagged `release` is also tagged `account` or names a test hook. When a job fails, its `device-tests-<job>` artifact holds Maestro's JUnit
 report, each failed flow's screenshot and logs, and the run's logcat.
 
 `ci.sh` takes the same steps on any running emulator, so a CI run can be repeated locally:
@@ -290,7 +333,8 @@ line and passes the smoke suite.
 
 **Tags.** `smoke` puts a flow in every pull request (below). `permission` marks a flow that checks the permission
 prompt, which also runs on API 30. `quarantine` takes a flaky flow out of every run (ADR-009, "Flaky tests"). `account`
-marks a flow that signs in with the QA account, which runs only on your machine (above).
+marks a flow that signs in with the QA account, which runs only on your machine (above). `release` marks a flow that
+also runs on a release build, before each production release (above).
 
 ## The smoke suite
 

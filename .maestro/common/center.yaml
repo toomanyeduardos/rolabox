@@ -1,5 +1,5 @@
 # Press the wheel's center button.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 ---
 - tapOn:
     id: "wheel_center"

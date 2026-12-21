@@ -3,10 +3,11 @@
 # "1 OF 4") and 3 (the main menu's Now Playing row opens it), on the way through 37.09's Music → Artists → artist →
 # album, and playback/02's criterion 2 (the time moves).
 # Doesn't check: `dumpsys media_session` (a flow can't run adb), or ⏮ ⏭, which 39-02 checks.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: 38-06-play-a-song-from-an-album
 tags:
   - smoke
+  - release                             # also runs on a release build (release.sh)
 ---
 - runFlow: common/play-a-song.yaml
 - assertVisible:

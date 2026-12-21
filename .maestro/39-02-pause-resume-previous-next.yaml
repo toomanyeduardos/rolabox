@@ -4,10 +4,11 @@
 # and 39.04's criteria 1, 2 and 5 (⏮ past 3 s restarts the song, ⏮ at 0:00 goes to the previous one, paused stays
 # paused).
 # Doesn't check: holding ⏮ or ⏭ to seek, or `dumpsys media_session`.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: 39-02-pause-resume-previous-next
 tags:
   - smoke
+  - release                             # also runs on a release build (release.sh)
 ---
 - runFlow: common/play-a-song.yaml
 - tapOn:

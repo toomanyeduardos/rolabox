@@ -65,8 +65,8 @@ One flow per item, unless two items are one short user path. For each:
   `.maestro/` has the name.
 - **Its first comment** names the card (its name and link), the item it checks (the section and the number in the
   check's report, and the item's words), and what it doesn't check. The README's example shows the form.
-- **`appId: com.eduardoflores.rolabox.debug`**, a `name` the same as the file's, and no `smoke` tag: the developer
-  decides which suite it joins. Tag it `permission` if it checks the permission prompt.
+- **`appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}`**, as every flow has, a `name` the same as the
+  file's, and no `smoke` or `release` tag: the developer decides which suites it joins. Tag it `permission` if it checks the permission prompt.
 - **Check what the item says, all of it.** Assert the exact text the item names, not a pattern that matches more.
   Assert the state the item is about, not a state that comes with it. Never change what an item checks to get a flow
   to pass. A weaker check is still worth a flow, but say so: it goes under "Checks only in part" in your report.

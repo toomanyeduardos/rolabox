@@ -4,10 +4,11 @@
 # permission prompt at launch).
 # Doesn't check: Settings → Account (criterion 3), and logcat for crashes. This is the one flow that taps the real
 # button instead of the debug launch extra.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: m1-25-use-offline-without-an-account
 tags:
   - smoke
+  - release                             # also runs on a release build (release.sh)
 ---
 # In a retry, as in common/start-no-account.yaml: on CI's slow emulator, Android sometimes kills a launch with a clear
 # state as it starts, and the screen stays empty.

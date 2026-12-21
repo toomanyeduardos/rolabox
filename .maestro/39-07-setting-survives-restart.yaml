@@ -3,7 +3,7 @@
 # kept on disk, not only in memory: the app is stopped and opened again without clearing its data, and Podcasts is
 # still hidden. The same check as criterion 3, with a setting that changes text a flow can see.
 # Doesn't check: turning Podcasts On again, or the other rows of Settings.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: 39-07-setting-survives-restart
 tags:
   - smoke

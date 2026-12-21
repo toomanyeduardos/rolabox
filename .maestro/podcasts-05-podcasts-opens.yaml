@@ -3,10 +3,11 @@
 # and Should NOT 1 (it asks for no permission and no account).
 # Doesn't check: owners, shows and episodes, which need a followed show and the network; there are no podcast
 # fixtures yet.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: podcasts-05-podcasts-opens
 tags:
   - smoke
+  - release                             # also runs on a release build (release.sh)
 ---
 - runFlow: common/start-no-account.yaml
 - runFlow:

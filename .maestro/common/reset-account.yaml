@@ -1,7 +1,7 @@
 # Deletes the QA account's synced data, so an account flow starts from the state of a new account. It runs before
 # sign-in.yaml, since a signed-in app would sync its data straight back. Only for flows tagged `account`, which run
 # through account.sh (README, "Account flows"). The work is in account.js.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 ---
 - runScript:
     file: account.js

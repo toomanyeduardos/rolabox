@@ -3,7 +3,7 @@
 #       file: common/highlight.yaml
 #       env:
 #         ROW: Settings
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 ---
 - repeat:
     times: 12

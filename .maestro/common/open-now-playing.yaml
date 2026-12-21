@@ -1,5 +1,5 @@
 # From any screen while something is loaded: hold MENU to the main menu, then open its Now Playing row, at the top.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 ---
 - runFlow: hold-menu.yaml
 - repeat:
