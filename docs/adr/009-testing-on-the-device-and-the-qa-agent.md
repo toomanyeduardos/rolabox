@@ -33,6 +33,12 @@
   that. Before the gate, a draft must fail once with its main assertion changed: the spike's flows passed on screens
   they didn't check. `.maestro/gate.sh` runs the gate, for agents' flows and developers' alike. Opus writes a flow only
   when the developer chooses it, after two failed attempts. Rules 28 and 29 are new.
+- **Revised 2026-12-20:** agenticQA/10 adds flows that sign in, with a QA account: sync, sign-out and the other paths
+  that no-account mode can't reach were checked only by hand. They run only on the developer's machine, through
+  `.maestro/account.sh`, never in CI, so CI's device tests still use no secret. Rule 26 now says so: it is about the
+  flows CI runs. The account's credentials are only in the git-ignored `local.properties`. The QA agent may use the
+  account, but only through scripts that read the credentials for it, and its guard refuses every way of reading
+  them. Rules 30 to 33 are new (below, "Flows with the QA account").
 
 ## Context
 
@@ -381,6 +387,34 @@ A flow that fails twice in CI with no code cause is tagged `quarantine`, which t
 suites, and gets a Backlog card. The developer fixes it, and it rejoins after passing the 10-run
 gate again, or deletes it.
 
+### Flows with the QA account
+
+Signing in, sync and signing out need an account in the real Firebase project. A QA account, an email and password
+account that the developer created for testing and nothing else, signs in. Its email, password and a fixed App Check
+debug secret, registered once in the Firebase console, are in the developer's git-ignored `local.properties`.
+
+- **Where they run.** A flow that signs in is tagged `account` and runs only through `.maestro/account.sh`, on the
+  developer's machine. `account.sh` reads the credentials and hands them to Maestro as `MAESTRO_QA_*` environment
+  variables, so no flow names them. CI never runs an account flow: it holds no credential (rule 26), and every run of
+  `ci.sh` leaves the `account` tag out.
+- **A clean start.** An account flow starts with `common/start-signed-in.yaml`. Its first step signs in through
+  Firebase's REST API, as the account itself, and deletes the account's synced documents. No service account key is
+  needed: the Firestore rules let a user delete their own data. Then it signs in on a fresh install.
+- **The App Check secret.** A debug build reads the secret from `local.properties` and puts it in the debug provider's
+  store, so a cleared app keeps a registered token. Without the key, as in CI, the provider makes up its own secret,
+  as before. The provider stays in debug source sets only (ADR-003).
+- **Nothing in a log or a report.** The App Check debug provider logs its secret, and Firebase Auth logs the email of
+  every email sign-in. `.maestro/setup.sh` mutes those two log tags on the emulator, and `account.sh` mutes Maestro's
+  on-device driver during a run. `account.sh` fails a run whose device log or printout holds a credential, and
+  redacts Maestro's own output, which records what a flow types. `account.sh check <path>` runs the same search on
+  any file or folder.
+- **The QA agent.** It may sign in with the QA account, through `account.sh`, but never sees the credentials. Its
+  guard refuses every read of `local.properties` (Read, Grep, a shell command, a glob, a recursive search) and every
+  mention of the credentials' names, and refuses an account flow run without `account.sh`. `qa/tools/device.sh`
+  shows `<qa-email>` where the email is on screen. The skills run `account.sh check` on a run's folder before reading
+  its reports, and once more when the run finishes.
+- **Still manual.** Creating and deleting an account, and Google sign-in, which needs a Google account on the device.
+
 ## Alternatives considered
 
 - **Compose + UI Automator in a `com.android.test` module.** Native Kotlin, faster runs, and it can
@@ -415,6 +449,17 @@ gate again, or deletes it.
   keeps the pull request job fast, and suits a team whose testers and nightly triage catch the
   rest. With one developer, most features would be checked only by a nightly run that may go
   unread for days.
+- **Account flows in CI, with the credentials as a GitHub secret.** Sync would be checked on every pull request. But
+  CI would hold a credential to the real Firebase project, and a pull request's code, flows included, could send it
+  anywhere. Flows from forks couldn't run at all, and a shared account would race between parallel runs.
+- **The Firebase Auth and Firestore emulators.** No real account and no secret, and CI could run them. But the debug
+  build would need a second backend wired in for tests, and the flows would no longer check what users run against:
+  the real rules, App Check, and Google's sign-in service.
+- **Resetting the account with a service account key.** Admin access deletes anything, including the account's
+  data in a broken shape. But a key with admin rights over production on a laptop is a worse secret than the test
+  account's own password, which can reach only its own data.
+- **Letting the QA agent read the credentials.** It would sign in by typing, like a user. But what an agent reads
+  ends up in its transcript, its report and the model's provider's logs, and a report goes to Trello.
 - **Letting the agent save what it learns.** Less upkeep, but in the spike agents drew wrong
   lessons that would have become rules. The playbook is reviewed like code instead.
 
@@ -492,8 +537,8 @@ gate again, or deletes it.
     path of every user-facing feature. Edge cases, variants and error paths run nightly. The smoke
     suite stays near 10 minutes, and past that its flows are shortened or the job is split before a
     feature's main path leaves smoke.
-26. `[enforced]` The device tests use no secret: they run the debug build in no-account mode, and CI's
-    "No secrets in CI" step fails when `device-tests.yml` names one.
+26. `[enforced]` The device tests CI runs use no secret: they run the debug build in no-account mode, and CI's
+    "No secrets in CI" step fails when `device-tests.yml` names one. Flows that sign in run only locally (rule 30).
 27. `[convention]` A flow that checks the permission prompt is tagged `permission`, and the nightly run on
     API 30 runs those flows.
 28. `[convention]` A flow an agent drafts reaches `.maestro/` only when the skill's session copies it, unchanged,
@@ -502,5 +547,21 @@ gate again, or deletes it.
 29. `[convention]` Before its gate, an agent's flow is run once with its main assertion changed to expect what the app
     doesn't show, and it must fail at that assertion.
 
-**Conformance.** Rule 9 is enforced by the build, and rules 2, 10, 14 and 26 by CI. The rest are for review, which
+30. `[enforced]` A flow that signs in uses the QA account, is tagged `account`, and runs only through
+    `.maestro/account.sh`, on the developer's machine, never in CI. `ci.sh` leaves the tag out of every run and fails
+    when a flow is tagged both `account` and `smoke` or `permission`. `gate.sh` refuses an account flow, and run
+    without `account.sh`, one fails at its first step.
+31. `[enforced]` The QA account's credentials are only in the git-ignored `local.properties`, read only by
+    `.maestro/account.sh`, `qa/tools/device.sh` and the debug build. A flow gets them only as `MAESTRO_QA_*`
+    variables, and never names them. The QA agent never reads them: its guard refuses every read of
+    `local.properties` and every mention of their names, and `rolabox-qa-guard-test.sh`, which CI runs, fails when the
+    guard lets one through.
+32. `[convention]` No credential of the QA account is in a log, a report or Maestro's output. `account.sh` fails a run
+    whose device log or printout holds one and redacts the rest, and the QA skills run `account.sh check` on a run's
+    folder before reading its reports.
+33. `[convention]` An account flow starts with `common/start-signed-in.yaml`, which deletes the account's synced data
+    and signs in on a fresh install, so it depends on no earlier run (rule 21). Creating or deleting an account, and
+    Google sign-in, stay manual.
+
+**Conformance.** Rule 9 is enforced by the build, and rules 2, 10, 14, 26, 30 and 31 by CI. The rest are for review, which
 `/adr-enforcer` helps with.

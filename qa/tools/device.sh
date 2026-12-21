@@ -30,7 +30,9 @@
 #   qa/tools/device.sh font-scale 1.3|reset    the system's font size (largest on a Pixel is 1.3)
 #   qa/tools/device.sh rotate landscape|portrait|auto
 #
-# With several devices connected, set ANDROID_SERIAL.
+# With several devices connected, set ANDROID_SERIAL. When local.properties has the QA account (.maestro/README.md,
+# "Account flows"), what this prints from the screen, logcat or adb shows <qa-email>, <qa-password> and
+# <qa-app-check-secret> in place of the account's values, so the agent and its report never hold them.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
@@ -48,12 +50,29 @@ fi
 
 adb_() { "$adb" "$@"; }
 
+# The QA account's values, from local.properties, as environment variables of the filter below only. A screen read
+# while the email is typed in on Sign in shows it. `redact xml` writes the marker escaped, so the tree stays valid XML
+# and `screen` prints <qa-email>.
+account_value() {
+    sed -n "s/^[[:space:]]*rolabox\.qa\.$1[[:space:]]*=[[:space:]]*//p" local.properties 2>/dev/null | tail -1 | sed 's/[[:space:]]*$//'
+}
+redact() {
+    local open="<" close=">"
+    [[ "${1:-}" == xml ]] && open="&lt;" close="&gt;"
+    QA_O="$open" QA_C="$close" QA_E="$(account_value email)" QA_P="$(account_value password)" QA_A="$(account_value appCheckDebugSecret)" perl -pe '
+        BEGIN { %n = (); ($o, $c) = ($ENV{QA_O}, $ENV{QA_C});
+                $n{$ENV{QA_E}} = "${o}qa-email$c" if length $ENV{QA_E};
+                $n{$ENV{QA_P}} = "${o}qa-password$c" if length $ENV{QA_P};
+                $n{$ENV{QA_A}} = "${o}qa-app-check-secret$c" if length $ENV{QA_A} }
+        for my $v (keys %n) { s/\Q$v\E/$n{$v}/g }'
+}
+
 # The screen's tree as XML. uiautomator fails while the screen moves, so it's tried again.
 dump_xml() {
     local attempt
     for attempt in 1 2 3 4 5; do
         if adb_ shell uiautomator dump /sdcard/rolabox-qa.xml >/dev/null 2>&1; then
-            adb_ exec-out cat /sdcard/rolabox-qa.xml
+            adb_ exec-out cat /sdcard/rolabox-qa.xml | redact xml
             return
         fi
         sleep 1
@@ -208,7 +227,7 @@ case "$command" in
             { line[++n] = $0; pid[n] = $3 }
             index($0, "Process: " pkg ",") || index($0, ">>> " pkg " <<<") { app[$3] = 1 }
             END { for (i = 1; i <= n; i++) if (app[pid[i]] || index(line[i], "ANR in " pkg)) print line[i] }
-        ' | grep . || echo "No crash or ANR since $1."
+        ' | redact | grep . || echo "No crash or ANR since $1."
         ;;
     reset | reset-signin)
         adb_ shell pm clear "$package" >/dev/null
@@ -285,7 +304,7 @@ case "$command" in
         esac
         state_change "rotation $1"
         ;;
-    adb) adb_ "$@" ;;
+    adb) adb_ "$@" | redact ;;
     "" | -h | --help) sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//' ;;
     *) fail "Unknown command $command. Run it with --help." ;;
 esac

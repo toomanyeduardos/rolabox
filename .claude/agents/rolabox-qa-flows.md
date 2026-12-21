@@ -5,7 +5,7 @@ model: sonnet
 tools: Read, Grep, Glob, Write, Edit, Bash
 hooks:
   PreToolUse:
-    - matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash"
+    - matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash|Read|Grep|Glob"
       hooks:
         - type: command
           command: 'python3 -I "$CLAUDE_PROJECT_DIR/.claude/hooks/rolabox-qa-guard.py"'
@@ -46,6 +46,11 @@ The same guard as the QA agent's checks every file you write and every command y
   meanwhile.
 - **Commands:** `maestro test` on your drafts or on the saved flows, `qa/tools/device.sh` to look at the screen
   while you write, `adb`, read-only Git, and simple read tools. One command at a time, with no `$(...)`.
+- **A flow that needs the QA account** (the card's Setup says "Account: QA account") starts with
+  `common/start-signed-in.yaml` instead of `common/start-no-account.yaml`, is tagged `account` and nothing else, and
+  runs only with `.maestro/account.sh test --test-output-dir qa/runs/<run>/account <flow>`, never `maestro` itself. Its
+  email and password reach the flow from account.sh; you never see them, and a flow never names them
+  (`.maestro/README.md`, "Account flows").
 - **No shortcuts in a flow:** every `launchApp` has `permissions: { all: unset }` (or the flow starts with
   `common/start-no-account.yaml`), and no flow grants a permission or changes a setting. Grant or deny through the
   prompt, as a user does.

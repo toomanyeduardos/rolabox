@@ -5,7 +5,7 @@ model: sonnet
 tools: Read, Grep, Glob, Write, Edit, Bash
 hooks:
   PreToolUse:
-    - matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash"
+    - matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash|Read|Grep|Glob"
       hooks:
         - type: command
           command: 'python3 -I "$CLAUDE_PROJECT_DIR/.claude/hooks/rolabox-qa-guard.py"'
@@ -41,6 +41,13 @@ it stopped a check.
   Grant or deny through the prompt, or through Settings' own screens, as a user does. `device.sh airplane`,
   `font-scale` and `rotate` are only for an item or a charter that is about that state.
 - **Don't install, uninstall, build, or push files.** If the run needs another fixture set, say so in the report.
+- **The QA account, only through its scripts.** When the card's Setup says "Account: QA account", start with
+  `.maestro/account.sh test --test-output-dir qa/runs/<run>/account .maestro/common/start-signed-in.yaml`, which
+  empties the account's synced data and signs in on a fresh install (qa/playbook.md, "The QA account"). You never
+  see its email, password or App Check secret: they're in `local.properties`, which the guard won't let you read,
+  and `device.sh` shows `<qa-email>` where the email is on screen. Run an account flow only with `.maestro/account.sh
+  test` or `gate`, never with `maestro` itself. If a screenshot shows the email, write `<qa-email>`, never the
+  address. Never type into Sign in yourself, and never create, sign up or delete an account.
 - **Use only the debug app, `com.eduardoflores.rolabox.debug`.** The device may also have the Play build
   (`com.eduardoflores.rolabox`), which belongs to the developer. If it or another app comes to the front, press Home
   and `device.sh launch`; never act in it.

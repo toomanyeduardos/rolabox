@@ -1,0 +1,16 @@
+# Waits until the app has written a synced preference to Firestore, so a flow can clear the app without losing the
+# change. FIELD is the preference's name in Firestore, and VALUE the value the app writes (firebase/firestore.rules):
+#   - runFlow:
+#       file: common/wait-for-sync.yaml
+#       env:
+#         FIELD: mainMenuPodcasts
+#         VALUE: HIDDEN
+# Only for flows tagged `account`, which run through account.sh (README, "Account flows"). The work is in account.js.
+appId: com.eduardoflores.rolabox.debug
+---
+- runScript:
+    file: account.js
+    env:
+      ACTION: wait
+      FIELD: ${FIELD}
+      VALUE: ${VALUE}

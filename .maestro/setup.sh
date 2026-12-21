@@ -53,6 +53,15 @@ for scale in animator_duration_scale transition_animation_scale window_animation
     "$adb" shell settings put global "$scale" 0
 done
 
+# App Check's debug provider logs its secret each time the app starts. With the QA account's fixed secret
+# (rolabox.qa.appCheckDebugSecret), that would put the secret in logcat, which flows, CI and the QA agent keep. Android
+# drops every line of a suppressed tag, until the device restarts. The tag is the provider's full class name; if an SDK
+# update changes it, the account flows' leak check finds the secret in logcat and fails.
+"$adb" shell setprop log.tag.com.google.firebase.appcheck.debug.internal.DebugAppCheckProvider SUPPRESS
+# Firebase Auth's SDK logs the email of every email sign-in, which would put the QA account's in logcat. Rolabox logs
+# its own sign-in and sync failures under its own tags, so only the SDK's lines go.
+"$adb" shell setprop log.tag.FirebaseAuth SUPPRESS
+
 # How many of the fixture songs MediaStore has read. Its scan runs on its own after the push, and until it reaches a
 # file it may list it as pending, which Rolabox leaves out.
 indexed() {

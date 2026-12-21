@@ -12,10 +12,15 @@ through still goes through Claude Code's own permissions.
   the app's code.
 - Bash: only the commands in ALLOWED, with no command substitution, no redirect outside qa/runs/, and no change to
   the device's permissions or settings except through qa/tools/device.sh's named state changes.
+- The QA account (.maestro/README.md, "Account flows"): its email, password and App Check secret are in local.properties,
+  which the agent never reads, by Read, Grep or Bash, by name, glob, recursive grep or variable. It reaches the account
+  only through .maestro/account.sh, which hands it to Maestro and redacts it, and reads the screen through
+  qa/tools/device.sh, which redacts it too, never through uiautomator itself.
 
 .claude/hooks/rolabox-qa-guard-test.sh checks it, and CI runs that test.
 """
 
+import fnmatch
 import json
 import os
 import re
@@ -30,6 +35,7 @@ ALLOWED = {
     "adb",
     "maestro",
     "qa/tools/device.sh",
+    ".maestro/account.sh",
     "cat",
     "head",
     "tail",
@@ -82,6 +88,11 @@ FORBIDDEN_IN_FLOWS = [
 ]
 
 
+# The files that hold the QA account, and the words that name it or its keys.
+SECRET_FILE = "local.properties"
+SECRET_WORDS = re.compile(r"local\.properties|MAESTRO_QA_|rolabox\.qa\.|appCheckDebugSecret|rolabox-qa\.xml|\buiautomator\b")
+ACCOUNT_SH_MODES = {"test", "gate", "check"}
+
 ROOT = ""
 
 
@@ -98,9 +109,50 @@ def writable(path):
     return rel is not None and (rel in WRITABLE_FILES or rel.startswith(WRITABLE_DIRS))
 
 
-def deny(reason):
-    print(f"Refused by the QA agent's limits (ADR-009 rule 10): {reason}", file=sys.stderr)
+def deny(reason, rule=10):
+    print(f"Refused by the QA agent's limits (ADR-009 rule {rule}): {reason}", file=sys.stderr)
     sys.exit(2)
+
+
+def secret_files():
+    """Every local.properties the agent could reach: the repository's, whether or not it's there (CI has none, and its
+    test of these limits must match a developer's machine), and those of the worktrees."""
+    found = [os.path.join(ROOT, SECRET_FILE)]
+    worktrees = os.path.join(ROOT, ".claude", "worktrees")
+    if os.path.isdir(worktrees):
+        found += [os.path.join(worktrees, w, SECRET_FILE) for w in os.listdir(worktrees)]
+    return found
+
+
+def is_secret(path):
+    """Whether the path, resolved, is a local.properties."""
+    return os.path.basename(os.path.realpath(os.path.join(ROOT, os.path.expanduser(path)))) == SECRET_FILE
+
+
+def holds_secret(folder):
+    """Whether a local.properties is somewhere under the folder, so a search through it would read one."""
+    full = os.path.realpath(os.path.join(ROOT, os.path.expanduser(folder)))
+    return any(f == full or f.startswith(full.rstrip(os.sep) + os.sep) for f in secret_files())
+
+
+def deny_secret(what):
+    deny(
+        f"{what}. The QA account's email, password and App Check secret are in local.properties, which the agent never "
+        "reads. Sign in with .maestro/account.sh test .maestro/common/start-signed-in.yaml (qa/playbook.md), and read the "
+        "screen with qa/tools/device.sh, which shows <qa-email> in place of the email.",
+        rule=31,
+    )
+
+
+def check_read(payload):
+    tool_input = payload.get("tool_input") or {}
+    tool = payload.get("tool_name")
+    for key in ("file_path", "path", "glob", "pattern"):
+        value = tool_input.get(key) or ""
+        if tool == "Grep" and key == "pattern":
+            continue
+        if SECRET_FILE in value or (key in ("file_path", "path") and value and is_secret(value)):
+            deny_secret(f"{tool} on {value}")
 
 
 def check_write(payload):
@@ -186,6 +238,63 @@ def check_maestro(args):
                 )
 
 
+GLOB = re.compile(r"[*?\[]")
+RECURSIVE = {"grep": re.compile(r"^(-[A-Za-z]*[rR][A-Za-z]*|--recursive|--dereference-recursive|--directories=recurse)$"),
+             "diff": re.compile(r"^(-[A-Za-z]*r[A-Za-z]*|--recursive)$")}
+
+
+def check_secrets(command, commands):
+    """Refuses every way a command could read local.properties or name the QA account."""
+    found = SECRET_WORDS.search(command)
+    if found:
+        deny_secret(f"a command that names {found.group(0)}")
+    variable = re.search(r"\$(?!ANDROID_SERIAL\b|\{ANDROID_SERIAL\})\{?[A-Za-z_]\w*", command)
+    if variable:
+        deny(f"expanding {variable.group(0)}. Only $ANDROID_SERIAL is expanded; write paths out.")
+    # The shell's own words, in which a pattern such as l[o]cal stays one word, as the shell expands it.
+    try:
+        shell_words = shlex.split(command)
+    except ValueError:
+        shell_words = command.split()
+    for arg in shell_words:
+        if arg.startswith("-"):
+            continue
+        if is_secret(arg):
+            deny_secret(f"a command on {arg}")
+        folder, pattern = os.path.split(arg)
+        if (GLOB.search(arg) and fnmatch.fnmatch(SECRET_FILE, pattern or "*")
+                and (GLOB.search(folder) or holds_secret(folder or "."))):
+            deny_secret(f"the pattern {arg}, which could match local.properties")
+    for words in commands:
+        if not words:
+            continue
+        name = os.path.basename(words[0])
+        args = words[1:]
+        if name in RECURSIVE and any(RECURSIVE[name].match(a) for a in args):
+            operands = [a for a in args if not a.startswith("-")]
+            # grep's first operand is its pattern, unless -e or -f gave it.
+            if name == "grep" and not any(re.match(r"^(-[A-Za-z]*[ef]|--regexp|--file)", a) for a in args):
+                operands = operands[1:]
+            if not operands or any(holds_secret(f) for f in operands):
+                deny_secret(f"{name} through a folder that holds local.properties (give it one below the repository's root)")
+
+
+def check_account_sh(args):
+    if not args or args[0] not in ACCOUNT_SH_MODES:
+        deny(f".maestro/account.sh {' '.join(args[:1])}. It takes test, gate or check (.maestro/README.md, \"Account flows\").")
+    check_maestro(args[1:])
+
+
+def account_flow(path):
+    """Whether the file is a flow tagged `account`, in its config section before `---`."""
+    full = os.path.join(ROOT, path)
+    if not (path.endswith((".yaml", ".yml")) and os.path.isfile(full)):
+        return False
+    with open(full, encoding="utf-8", errors="replace") as flow:
+        config = flow.read().split("\n---", 1)[0]
+    return re.search(r"^tags:\s*\n(?:\s*-.*\n)*?\s*-\s*account\s*(#.*)?$", config, re.MULTILINE) is not None
+
+
 def check_bash(payload):
     command = (payload.get("tool_input") or {}).get("command") or ""
     if "`" in command or "$(" in command or "<(" in command or ">(" in command:
@@ -196,7 +305,10 @@ def check_bash(payload):
                 f"a command that {what}. The only state change allowed is pm clear (qa/tools/device.sh reset). "
                 "A state a user can't reach is inconclusive, and the report names what blocked it."
             )
-    for words in simple_commands(tokens(command)):
+    commands = simple_commands(tokens(command))
+    check_secrets(command, [c[next((i for i, w in enumerate(c) if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", w)), len(c)):]
+                            for c in commands])
+    for words in commands:
         while words and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*=.*", words[0]):
             if not words[0].startswith("ANDROID_SERIAL="):
                 deny(f"setting {words[0].split('=')[0]}. Only ANDROID_SERIAL may be set.")
@@ -207,7 +319,7 @@ def check_bash(payload):
         name = program
         if os.path.basename(program) == "adb":
             name = "adb"
-        elif program.endswith("device.sh"):
+        elif program.endswith(("device.sh", "account.sh")):
             name = relative(program, ROOT) or program
         if name not in ALLOWED:
             deny(f"{program}. The agent runs only: {', '.join(sorted(ALLOWED))}.")
@@ -221,6 +333,12 @@ def check_bash(payload):
                     deny(f"mkdir {path}. Folders go in qa/runs/.")
         if name == "maestro":
             check_maestro(args)
+            for arg in args:
+                if account_flow(arg):
+                    deny(f"maestro on {arg}, an account flow. Run it with .maestro/account.sh test {arg}, which hands it "
+                         "the QA account and checks for leaks.", rule=30)
+        if name == ".maestro/account.sh":
+            check_account_sh(args)
         if name == "adb" and "pull" in args:
             destination = args[-1]
             if not output_file(destination) and not output_file(destination.rstrip("/") + "/x"):
@@ -236,6 +354,8 @@ def main():
         check_write(payload)
     elif tool == "Bash":
         check_bash(payload)
+    elif tool in ("Read", "Grep", "Glob"):
+        check_read(payload)
     sys.exit(0)
 
 

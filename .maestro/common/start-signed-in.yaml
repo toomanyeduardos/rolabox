@@ -1,0 +1,7 @@
+# The QA account with no synced data, signed in on a fresh install's state, on the main menu: reset-account.yaml, then
+# sign-in.yaml. The account flows start here, as the others start with start-no-account.yaml, and so does a QA agent
+# check that needs an account. Only through account.sh (README, "Account flows").
+appId: com.eduardoflores.rolabox.debug
+---
+- runFlow: reset-account.yaml
+- runFlow: sign-in.yaml
