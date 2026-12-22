@@ -4,10 +4,11 @@
 # Should NOT 1 (changing them doesn't interrupt the song: the same one still plays).
 # Doesn't check: the play order, Repeat One at a song's end, or ⏭ on the last song, which need short songs or many
 # steps; unit tests own the order.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: playback-08-shuffle-and-repeat
 tags:
   - smoke
+  - release                             # also runs on a release build (release.sh)
 ---
 - runFlow: common/open-music.yaml
 - runFlow: common/hold-menu.yaml

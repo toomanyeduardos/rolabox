@@ -5,7 +5,7 @@
 # time (the paused one, within 1 s: the stored position and the displayed one differ by a few ms, across a second's edge) and that the time stands still.
 # Doesn't check: exactly 1:00, or the swipe from Recents, which Maestro can't do (the app's process is stopped
 # instead). Not the other criteria: kill in the background, ⏯ and ⏭, shuffle.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: playback-05-paused-song-restored-after-close
 ---
 - runFlow: common/play-a-song.yaml
@@ -29,14 +29,14 @@ name: playback-05-paused-song-restored-after-close
 - stopApp
 - repeat:                               # the app drawer, pulled again if the pull is lost
     while:
-      notVisible: "Rolabox 🪳"
+      notVisible: "${MAESTRO_APP_ID == 'com.eduardoflores.rolabox' ? 'Rolabox' : 'Rolabox 🪳'}"
     times: 3
     commands:
       - swipe:
           start: 50%, 80%
           end: 50%, 20%
           duration: 400
-- tapOn: "Rolabox 🪳"
+- tapOn: "${MAESTRO_APP_ID == 'com.eduardoflores.rolabox' ? 'Rolabox' : 'Rolabox 🪳'}"   # this build's name: the other build may be installed too
 - extendedWaitUntil:                    # the stored queue loads as the app comes to the front
     visible:
       id: "device_row_label"

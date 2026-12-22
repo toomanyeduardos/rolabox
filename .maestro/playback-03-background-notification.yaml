@@ -4,10 +4,11 @@
 # paused on the next song when the app comes back).
 # Doesn't check: the screen off, notifications denied, swiping the app away, or `dumpsys media_session`. Only on
 # API 34: the shade's layout differs on API 30.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: playback-03-background-notification
 tags:
   - smoke
+  - release                             # also runs on a release build (release.sh)
 onFlowComplete:
   - runFlow: common/close-notification-shade.yaml
 ---

@@ -1,5 +1,5 @@
 # Hold MENU, which goes straight to the main menu.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 ---
 - longPressOn:
     id: "wheel_menu"

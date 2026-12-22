@@ -39,6 +39,12 @@
   flows CI runs. The account's credentials are only in the git-ignored `local.properties`. The QA agent may use the
   account, but only through scripts that read the credentials for it, and its guard refuses every way of reading
   them. Rules 30 to 33 are new (below, "Flows with the QA account").
+- **Revised 2026-12-20:** agenticQA/09 replaces the release smoke test that launch/15 did by hand with flows run on a
+  release build. Every flow ran only on the debug build, and R8 can break Hilt, Room, Firebase or Media3 only in a
+  minified build, so the checks that matter most before production were the ones nobody automated. Flows tagged
+  `release` run before each production release on a release build signed with the upload key, on the developer's
+  machine and an emulator. They get past Sign in the way a user does, since a release build has no test hook. Every
+  flow now takes its app id from `MAESTRO_APP_ID`. Rules 34 to 37 are new (below, "Flows on a release build").
 
 ## Context
 
@@ -229,7 +235,7 @@ text.
 ```yaml
 # library/04: deny the permission twice → the Music row says to use Settings.
 # Checks: Acceptance criteria 2 and 3. Doesn't check: the Settings screen's own contents.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: library-04-deny-twice
 tags:
   - smoke
@@ -250,14 +256,15 @@ tags:
 - assertVisible: "Allow music access in Settings. Select to open Settings."
 ```
 
-Flows run in four ways. Each needs the debug APK installed on a running emulator or device, with
-the fixture songs pushed.
+Flows run in five ways. Each needs the debug APK installed on a running emulator or device, with
+the fixture songs pushed, except the release run, which installs the release APK on an emulator.
 
 | Who | When | How |
 | --- | --- | --- |
 | The developer | while writing a flow, or on demand | `maestro test .maestro/library-04-deny-twice.yaml`, or `maestro test .maestro --include-tags smoke` |
 | CI, smoke job | every pull request, and it blocks the merge | a GitHub Actions job boots an API 34 emulator, installs the debug APK, pushes fixtures, and runs `--include-tags smoke`, then each flow the pull request adds or changes |
 | CI, nightly job | every night, and by hand from the Actions tab | the whole suite with `--exclude-tags quarantine` on API 34, then the permission flows on API 30 |
+| The developer, on a release build | before each production release | `.maestro/release.sh` builds the release APK, installs it on an emulator and runs the flows tagged `release` (below, "Flows on a release build") |
 | The QA agent | on demand, when the developer runs the `rolabox-qa` skill | it runs flows and ad hoc Maestro commands while it checks a card or drafts a flow, and the skill runs the 10-run gate on the flows it drafts |
 
 The full guide is in [`.maestro/README.md`](../../.maestro/README.md). It covers:
@@ -415,6 +422,32 @@ debug secret, registered once in the Firebase console, are in the developer's gi
   its reports, and once more when the run finishes.
 - **Still manual.** Creating and deleting an account, and Google sign-in, which needs a Google account on the device.
 
+### Flows on a release build
+
+The debug build isn't minified. R8 renames and removes code in the release build only, so a missing keep rule for
+Hilt, Room, Firebase or Media3 shows up only there, and only when that code runs. The release smoke test that checked
+it (launch/15) was done by hand before each production release.
+
+- **What runs.** Flows tagged `release`: the main paths that launch/15 checked by hand, such as getting past Sign in
+  without an account, the music permission and scan, playing a song, the media notification, shuffle and repeat, and
+  resuming after the app is killed. A flow keeps its other tags, so it still runs on the debug build in CI.
+- **On which build.** `.maestro/release.sh` builds `assembleRelease`, minified and signed with the upload key from
+  the developer's `~/.gradle/gradle.properties` (ADR-008), installs it with `setup.sh`, and runs the `release` flows
+  with `MAESTRO_APP_ID` set to the release build's id. Every flow takes its app id from `MAESTRO_APP_ID`, which is the
+  debug build's id unless `release.sh` sets it. Maestro hands a flow only the environment variables that start with
+  `MAESTRO_`.
+- **Where.** On the developer's machine, on an emulator, before each production release. Never in CI, which holds no
+  upload key (ADR-008), and never on a phone: the Play build there has the same id, so the run would clear its data,
+  and the install would fail on its different signing key.
+- **No hook.** A release build has no test hook (rule 9), so `common/start-no-account.yaml` gets past Sign in by
+  selecting "Use offline without an account", as a user does, when the run is on a release build. A release flow names
+  no hook itself, and isn't an account flow: the QA account's App Check secret is for the debug provider, which a
+  release build doesn't have.
+- **The gate.** A flow joins the `release` tag only after it passes the 10-run gate on a release build too, since R8
+  changes timing as well as code.
+- **Still manual.** Installing from Play's closed-testing track, sign-in, a test crash reaching Crashlytics
+  deobfuscated, and the pre-launch report. They need Play, a real account, or Firebase's console.
+
 ## Alternatives considered
 
 - **Compose + UI Automator in a `com.android.test` module.** Native Kotlin, faster runs, and it can
@@ -460,6 +493,14 @@ debug secret, registered once in the Firebase console, are in the developer's gi
   account's own password, which can reach only its own data.
 - **Letting the QA agent read the credentials.** It would sign in by typing, like a user. But what an agent reads
   ends up in its transcript, its report and the model's provider's logs, and a report goes to Trello.
+- **Running release flows on the build Play makes, from the closed-testing track.** It checks exactly what users
+  install. But the APK has to be fetched from Play after each upload, and a problem is found only after the bundle is
+  uploaded. The local build is minified the same way, by the same R8 rules, before anything is uploaded.
+- **A minified build type signed with the debug key.** No upload key needed, so CI could run it. But it's a third
+  build type whose R8 setup could drift from release's, and a check of a build that never ships proves less than one of
+  the build that does.
+- **Keeping the release smoke test manual.** No new script, but it was the check that ran least often, and only once
+  a release was already on its way.
 - **Letting the agent save what it learns.** Less upkeep, but in the spike agents drew wrong
   lessons that would have become rules. The playbook is reviewed like code instead.
 
@@ -475,6 +516,8 @@ debug secret, registered once in the Firebase console, are in the developer's gi
   on the machine running it.
 - Audio output, Bluetooth, battery, and phones other than the emulator stay manual. agenticQA/09
   writes down each manual item and why.
+- A minified build's main paths are checked before each release, by a script rather than by hand. It still runs only
+  when the developer runs it, and it can't run in CI without the upload key there.
 - Every flow costs CI time. Smoke covers every feature's main path, so the pull request job is
   slower than a minimal smoke suite would be, and its 10 minutes are watched.
 
@@ -563,5 +606,15 @@ debug secret, registered once in the Firebase console, are in the developer's gi
     and signs in on a fresh install, so it depends on no earlier run (rule 21). Creating or deleting an account, and
     Google sign-in, stay manual.
 
-**Conformance.** Rule 9 is enforced by the build, and rules 2, 10, 14, 26, 30 and 31 by CI. The rest are for review, which
+34. `[convention]` Before each production release, the flows tagged `release` run on a release build, minified and
+    signed with the upload key, through `.maestro/release.sh`, on the developer's machine and on an emulator. Never in
+    CI, and never on a phone.
+35. `[enforced]` A flow tagged `release` names no test hook and isn't tagged `account`: `ci.sh` fails before any flow
+    runs when one does. It gets past Sign in through `common/start-no-account.yaml`, which selects "Use offline without
+    an account" on a release build.
+36. `[convention]` Every flow and shared step takes its app id from `MAESTRO_APP_ID`, which is the debug build's id
+    unless `release.sh` sets the release build's.
+37. `[convention]` A flow joins the `release` tag only after it also passes the 10-run gate on a release build.
+
+**Conformance.** Rule 9 is enforced by the build, and rules 2, 10, 14, 26, 30, 31 and 35 by CI. The rest are for review, which
 `/adr-enforcer` helps with.

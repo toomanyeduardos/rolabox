@@ -3,11 +3,12 @@
 # says how to allow it, and center asks again) and 2 (allowed, Music fills in).
 # Doesn't check: a second denial and system settings, granting in settings, or an empty library. On API 30 the
 # prompt's buttons differ; the regex covers both.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: library-04-deny-then-ask-again
 tags:
   - smoke
   - permission                          # also runs nightly on API 30
+  - release                             # also runs on a release build (release.sh)
 ---
 - runFlow: common/start-no-account.yaml
 - assertNotVisible: "(Allow|While using the app|Don’t allow|Deny)"

@@ -1,5 +1,5 @@
 # Close the notification shade, so it doesn't cover the next flow. Harmless when it's already closed.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 ---
 - swipe:
     start: 50%, 90%

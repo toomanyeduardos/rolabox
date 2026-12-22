@@ -166,7 +166,7 @@ it. Then, for each flow in its "Flows" section:
 
 1. The file is in `flows/`, and its name isn't taken in `.maestro/`.
 2. Its first comment names the card and the item, and what it doesn't check. It has
-   `appId: com.eduardoflores.rolabox.debug` and no `smoke` tag.
+   `appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}` and no `smoke` or `release` tag.
 3. Its assertions check what the item says. Read the flow against the item: an assertion on a pattern where the item
    names exact text, or on a state that comes with the item's state rather than the state itself, is a weakened
    check. Add it to the flow's "Checks only in part" if the writer didn't.

@@ -5,7 +5,8 @@ flows are in [`.maestro/`](../.maestro/README.md); each one's first comment says
 doesn't.
 
 The `account` tier runs only on the developer's machine, with the QA account, through `.maestro/account.sh` (its README,
-"Account flows"): never in CI.
+"Account flows"): never in CI. Flows tagged `release` also run on a release build before each production release,
+through `.maestro/release.sh` (its README, "Flows on a release build"); the tier column doesn't repeat it.
 
 | Card | Flows | Tier |
 | --- | --- | --- |

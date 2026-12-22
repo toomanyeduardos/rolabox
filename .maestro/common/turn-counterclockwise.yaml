@@ -1,5 +1,5 @@
 # One wheel step counterclockwise (up a list). See turn-clockwise.yaml.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 ---
 - swipe:
     start: 59%, 66%

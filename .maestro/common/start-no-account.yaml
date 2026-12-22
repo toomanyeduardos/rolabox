@@ -1,19 +1,45 @@
 # A fresh install's state, past Sign in without an account, on the main menu.
-# The argument is a hook that only debug builds have. Permissions stay unset, so Android asks as it does for a user.
-appId: com.eduardoflores.rolabox.debug
+# A debug build gets past Sign in with a launch argument, a hook that only debug builds have. A release build has no
+# hook, so on one (release.sh sets MAESTRO_APP_ID to its id) the real "Use offline without an account" button is
+# selected, as a user does. Permissions stay unset, so Android asks as it does for a user.
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 ---
 # On CI's slow emulator, Android sometimes kills the new launch: clearing the app's data starts removing its old task,
 # and when that removal times out, Android kills every process of the app, the one just started included. The screen
 # then stays empty, so the launch and its check are tried again.
-- retry:
-    maxRetries: 2
+- runFlow:
+    when:
+      true: ${MAESTRO_APP_ID != 'com.eduardoflores.rolabox'}
     commands:
-      - launchApp:
-          clearState: true
-          permissions:
-            all: unset
-          arguments:
-            rolabox_testhook_no_account: true
+      - retry:
+          maxRetries: 2
+          commands:
+            - launchApp:
+                clearState: true
+                permissions:
+                  all: unset
+                arguments:
+                  rolabox_testhook_no_account: true
+            - assertVisible:
+                id: "device_row_label"
+                text: "Shuffle Songs"
+- runFlow:
+    when:
+      true: ${MAESTRO_APP_ID == 'com.eduardoflores.rolabox'}
+    commands:
+      - retry:
+          maxRetries: 2
+          commands:
+            - launchApp:
+                clearState: true
+                permissions:
+                  all: unset
+            - extendedWaitUntil:
+                visible:
+                  id: "sign_in_offline"
+                timeout: 15000
+      - tapOn:
+          id: "sign_in_offline"
       - assertVisible:
           id: "device_row_label"
           text: "Shuffle Songs"

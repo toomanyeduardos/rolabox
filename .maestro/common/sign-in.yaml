@@ -2,7 +2,7 @@
 # through account.sh: it gives the flow the account as MAESTRO_QA_EMAIL and MAESTRO_QA_PASSWORD (README, "Account
 # flows"). Each value is typed with a label, so Maestro prints the label instead. Permissions stay unset, so Android
 # asks as it does for a user.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 ---
 # The same race as start-no-account.yaml: clearing the app's data can make Android kill the new launch.
 - retry:

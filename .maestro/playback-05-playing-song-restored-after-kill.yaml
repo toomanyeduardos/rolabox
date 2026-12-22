@@ -6,8 +6,10 @@
 # Doesn't check: the kill by `am kill`: Maestro can't run it, and Android ignores it while a song plays (the
 # service keeps the process alive), so the process is stopped instead. Not the other criteria: pause then close, ⏯
 # and ⏭, shuffle.
-appId: com.eduardoflores.rolabox.debug
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
 name: playback-05-playing-song-restored-after-kill
+tags:
+  - release                             # also runs on a release build (release.sh)
 ---
 - runFlow: common/play-a-song.yaml
 - extendedWaitUntil:                    # a time past the start
@@ -24,14 +26,14 @@ name: playback-05-playing-song-restored-after-kill
 - stopApp
 - repeat:                               # the app drawer, pulled again if the pull is lost
     while:
-      notVisible: "Rolabox 🪳"
+      notVisible: "${MAESTRO_APP_ID == 'com.eduardoflores.rolabox' ? 'Rolabox' : 'Rolabox 🪳'}"
     times: 3
     commands:
       - swipe:
           start: 50%, 80%
           end: 50%, 20%
           duration: 400
-- tapOn: "Rolabox 🪳"
+- tapOn: "${MAESTRO_APP_ID == 'com.eduardoflores.rolabox' ? 'Rolabox' : 'Rolabox 🪳'}"   # this build's name: the other build may be installed too
 - extendedWaitUntil:                    # the stored queue loads as the app comes to the front
     visible:
       id: "device_row_label"

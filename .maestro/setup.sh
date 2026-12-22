@@ -11,6 +11,10 @@
 # debug build has its own id, so clearing its data never touches the Play build's. It turns the device's animations
 # off (below). OPEN_MUSIC=no stops after the songs are found, without opening Music, for a check that starts from a
 # fresh install and resets the app itself, or a build that doesn't reach the main menu on its own.
+#
+# release.sh runs it with APK set to the release build and MAESTRO_APP_ID to that build's id, on an emulator only. It
+# then uninstalls the release build already there, which may be signed with another key and would refuse the update,
+# and the debug build, so the launcher has one Rolabox for the flows that open the app from it.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -44,7 +48,17 @@ else
     ./gradlew --quiet :app:assembleDebug
     apk=app/build/outputs/apk/debug/app-debug.apk
 fi
+release=""
+if [[ -n "${MAESTRO_APP_ID:-}" && "$MAESTRO_APP_ID" != com.eduardoflores.rolabox.debug ]]; then
+    release="$MAESTRO_APP_ID"
+    # On a phone, this would uninstall the Play build and the user's data with it.
+    [[ "$ANDROID_SERIAL" == emulator-* ]] || fail "A release build is set up only on an emulator, and $ANDROID_SERIAL isn't one."
+    "$adb" uninstall "$release" >/dev/null 2>&1 || true
+fi
 "$adb" install -r "$apk"
+if [[ -n "$release" ]]; then
+    "$adb" uninstall com.eduardoflores.rolabox.debug >/dev/null 2>&1 || true
+fi
 
 # Animations off, as UI tests usually run. While a song plays the header's record spins, so the screen never stands
 # still, and Maestro waits seconds before every tap for it to. The app's reduce-motion path keeps the record and the
