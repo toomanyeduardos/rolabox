@@ -32,8 +32,10 @@ FIXTURES=<set> .claude/skills/rolabox-qa/scripts/prepare.sh <run>
 ```
 
 - **"Bad files":** `FIXTURES=broken`.
-- **"Empty and huge libraries":** `FIXTURES=large`. A library with no songs at all can't be set up yet, so the agent
-  reports it as not reached.
+- **"Empty library":** `FIXTURES=none`.
+- **"Huge library":** `FIXTURES=large`.
+- **An area the charters say to run on API 30 too:** `AVD=Rolabox_API_30` when the developer names it, such as
+  "background playback on API 30". The default is API 34.
 - **Every other area:** the default `qa` set.
 
 If it fails, show the error and stop.

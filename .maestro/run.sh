@@ -13,7 +13,7 @@
 #   AVD=Rolabox_API_30   the emulator to use, started if it isn't running. Without it, the one emulator that's running,
 #                        or else Rolabox_API_34
 #   HEADLESS=1           start it without a window
-#   FIXTURES=broken      the set of songs setup.sh pushes (default qa)
+#   FIXTURES=broken      the set of songs setup.sh pushes (default qa). The flows need the qa set
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

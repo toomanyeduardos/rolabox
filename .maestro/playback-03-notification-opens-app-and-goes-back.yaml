@@ -1,0 +1,111 @@
+# playback/03 (https://trello.com/c/ipIlRrQ4): Background playback: service, notification, lock screen, buttons.
+# Checks: tapping the media notification opens the app on Now Playing with the music uninterrupted (the time is past
+# where it was, and moves), and Acceptance criterion 4's other half: the notification's previous and play work.
+# While a song plays the media card moves, and Maestro waits about 30 s for a still screen before and after each step on
+# the shade, so the steps cap that wait where they can, and the song is paused for the buttons.
+# Doesn't check: the notification's pause and next on their own (playback-03-background-notification), or the lock
+# screen. Only on API 34: the shade's layout differs on API 30.
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
+name: playback-03-notification-opens-app-and-goes-back
+onFlowComplete:
+  - runFlow: common/close-notification-shade.yaml
+---
+- runFlow: common/play-a-song.yaml
+- extendedWaitUntil:                    # it plays
+    visible:
+      id: "device_progress_start"
+      text: "(0:0[3-9]|0:[1-5][0-9]|[1-9]:[0-9]{2})"
+    timeout: 20000
+- copyTextFrom:
+    id: "device_progress_start"
+- evalScript: ${output.before = parseInt(maestro.copiedText.split(':')[0]) * 60 + parseInt(maestro.copiedText.split(':')[1]); output.leftAt = Date.now()}
+- pressKey: Home
+- repeat:                               # the shade, pulled again if the pull is lost (playback-03-background-notification)
+    while:
+      notVisible: "Morning Signal by Aurora Lane is playing from .*"
+    times: 3
+    commands:
+      - swipe:
+          start: 50%, 1%
+          end: 50%, 70%
+          duration: 500
+          waitToSettleTimeoutMs: 500
+      - extendedWaitUntil:
+          visible: "Morning Signal by Aurora Lane is playing from .*"
+          timeout: 5000
+          optional: true
+- tapOn:
+    text: "Morning Signal"              # the title: the notification's own tap, not one of its buttons
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible:
+      id: "now_playing_title"
+      text: "Morning Signal"
+    timeout: 10000
+- copyTextFrom:
+    id: "device_progress_start"
+- evalScript: ${output.opened = parseInt(maestro.copiedText.split(':')[0]) * 60 + parseInt(maestro.copiedText.split(':')[1]); output.away = (Date.now() - output.leftAt) / 1000}
+# The song played on all the while: a restart or a pause would leave it seconds behind. Getting to the tap takes more
+# than 10 s, so 5 s of slack for reading the screen can't hide one.
+- assertTrue: ${output.away > 10 && output.opened >= output.before + output.away - 5}
+- runFlow: common/open-now-playing.yaml # a round trip of a few seconds, while the song plays on
+- copyTextFrom:
+    id: "device_progress_start"
+- assertTrue: ${parseInt(maestro.copiedText.split(':')[0]) * 60 + parseInt(maestro.copiedText.split(':')[1]) > output.opened}
+# Paused first, so the next song stays at 0:00 and previous goes back to the song before, instead of restarting it.
+- tapOn:
+    id: "wheel_play_pause"
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- pressKey: Home
+- repeat:                               # the shade, pulled again if the pull is lost (playback-03-background-notification)
+    while:
+      notVisible: "Morning Signal by Aurora Lane is playing from .*"
+    times: 3
+    commands:
+      - swipe:
+          start: 50%, 1%
+          end: 50%, 70%
+          duration: 500
+          waitToSettleTimeoutMs: 500
+      - extendedWaitUntil:
+          visible: "Morning Signal by Aurora Lane is playing from .*"
+          timeout: 5000
+          optional: true
+- assertVisible: "Play"
+- tapOn:
+    text: "Next track"
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Glass Harbor"
+    timeout: 10000
+- tapOn:
+    text: "Previous track"
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Morning Signal"
+    timeout: 10000
+- tapOn:
+    text: "Play"
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: "Pause"
+    timeout: 10000
+- runFlow: common/close-notification-shade.yaml
+- launchApp:                            # as tapping the icon: no force-stop, so the app comes back where it was
+    stopApp: false
+- assertVisible:
+    id: "now_playing_title"
+    text: "Morning Signal"
+- assertVisible:
+    id: "now_playing_position"
+    text: "1 OF 4"
+- extendedWaitUntil:                    # it plays: the time moves
+    visible:
+      id: "device_progress_start"
+      text: "(0:0[3-9]|0:[1-5][0-9]|[1-9]:[0-9]{2})"
+    timeout: 15000

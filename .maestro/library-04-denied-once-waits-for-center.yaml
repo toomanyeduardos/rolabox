@@ -1,0 +1,47 @@
+# library/04 (https://trello.com/c/LwHXdxKt): Permission and empty states on the device.
+# Checks: Acceptance criterion 3's first half (denied once, Music shows why, and asks again only from center): turning
+# the wheel does nothing, MENU goes back, and opening Music again doesn't ask, also after the app is closed.
+# Doesn't check: center asking again (library-04-deny-then-ask-again), or the row's text scrolling, since animations
+# are off.
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
+name: library-04-denied-once-waits-for-center
+tags:
+  - permission                          # also runs nightly on API 30
+---
+- runFlow: common/start-no-account.yaml
+- runFlow: common/center.yaml           # Music, the first row
+- tapOn: "(Don’t allow|Deny)"           # API 33+ | API 29–32
+- assertVisible:
+    id: "device_row_label"
+    text: "Allow music access to browse your songs. Select to ask again."
+    childOf:
+      id: "device_row"
+      checked: true
+- runFlow: common/turn-clockwise.yaml   # nothing to turn to
+- assertVisible:
+    id: "device_row_label"
+    text: "Allow music access to browse your songs. Select to ask again."
+    childOf:
+      id: "device_row"
+      checked: true
+- runFlow: common/menu.yaml
+- assertVisible:
+    id: "device_title"
+    text: "Rolabox"
+- runFlow: common/center.yaml           # Music again
+- runFlow: common/turn-clockwise.yaml   # gives a prompt the time to show, which would hide the row
+- assertVisible:
+    id: "device_row_label"
+    text: "Allow music access to browse your songs. Select to ask again."
+    childOf:
+      id: "device_row"
+      checked: true
+- runFlow: common/reopen-from-launcher.yaml
+- runFlow: common/center.yaml
+- runFlow: common/turn-clockwise.yaml
+- assertVisible:
+    id: "device_row_label"
+    text: "Allow music access to browse your songs. Select to ask again."
+    childOf:
+      id: "device_row"
+      checked: true

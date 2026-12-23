@@ -77,6 +77,7 @@ The others:
 | `center`, `menu`, `hold-menu` | press center, press MENU, hold MENU (straight to the main menu) |
 | `open-now-playing` | from anywhere while something is loaded, to Now Playing through the main menu's row |
 | `turn-counterclockwise` | one wheel step up a list |
+| `reopen-from-launcher` | closes the app and opens it from the launcher, keeping the permission's answer, which `launchApp` would change |
 | `close-notification-shade` | swipes the shade closed; a flow that opens it runs this in `onFlowComplete` |
 
 Every press of a wheel button has `waitToSettleTimeoutMs: 500` and `retryTapIfNoChange: false`. Without the first, a
@@ -121,7 +122,8 @@ building one, such as a build of another branch, and `OPEN_MUSIC=no` stops befor
 
 The songs are the `qa` set: 10 minutes each, so none ends during a check, even on CI's slow emulator, and "One Hour", which is an hour long. Name
 another set to use it, such as `.maestro/setup.sh broken` (or `FIXTURES=broken .maestro/run.sh`) for damaged files, or `clean` for 2 s songs, to test what
-happens when a song or the queue ends. The sets are described in the [README](../README.md#test-audio).
+happens when a song or the queue ends. `none` leaves the device with no songs, to check an empty library: it stops
+before opening Music, and fails on a device that has music of its own. The sets are described in the [README](../README.md#test-audio).
 
 It also turns the device's animations off (the three animation scales in developer options), as UI tests usually
 run. While a song plays the header's record spins, so the screen never stands still, and Maestro waits seconds
@@ -288,8 +290,9 @@ else. Before each production release, the flows tagged `release` run on a releas
   `ci.sh` fails when one does.
 - **Joining the tag.** A flow is tagged `release` after it passes the 10-run gate on the release build too
   (`release.sh gate`), and on the debug build as usual.
-- **What stays manual** before a release: installing from Play's closed-testing track, sign-in with Google and with a
-  password, deleting an account, a test crash reaching Crashlytics deobfuscated, and the pre-launch report.
+- **What stays manual** before a release, on the "Release checks" card: installing from Play's closed-testing track,
+  sign-in with Google and with a password, a setting syncing to another device, signing out, deleting an account, Online
+  Artwork downloading a cover, a test crash reaching Crashlytics deobfuscated, and the pre-launch report.
 
 The release build uses the real Firebase config, so a crash during a run reaches Crashlytics like a user's.
 
@@ -298,6 +301,7 @@ The release build uses the real Firebase config, so a crash during a run reaches
 | `m1-25-use-offline-without-an-account` | first launch shows Sign in, and "Use offline without an account" reaches the main menu |
 | `library-04-deny-then-ask-again` | the music permission, then the scan fills Music |
 | `38-06-play-a-song-from-an-album` | browsing to an album and playing a song |
+| `37-09-albums-songs-and-genres` | Albums, Songs and Genres open and list the library |
 | `39-02-pause-resume-previous-next` | pause, resume, ⏮ and ⏭ |
 | `playback-03-background-notification` | playback in the background, and the media notification's controls |
 | `playback-08-shuffle-and-repeat` | shuffle and repeat |

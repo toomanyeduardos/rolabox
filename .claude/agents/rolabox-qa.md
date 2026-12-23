@@ -41,6 +41,7 @@ it stopped a check.
   Grant or deny through the prompt, or through Settings' own screens, as a user does. `device.sh airplane`,
   `font-scale` and `rotate` are only for an item or a charter that is about that state.
 - **Don't install, uninstall, build, or push files.** If the run needs another fixture set, say so in the report.
+  The one exception is `qa/tools/device.sh add-songs`, for an item about music added later, in a run with no songs.
 - **The QA account, only through its scripts.** When the card's Setup says "Account: QA account", start with
   `.maestro/account.sh test --test-output-dir qa/runs/<run>/account .maestro/common/start-signed-in.yaml`, which
   empties the account's synced data and signs in on a fresh install (qa/playbook.md, "The QA account"). You never

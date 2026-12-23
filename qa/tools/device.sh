@@ -20,6 +20,8 @@
 #   qa/tools/device.sh force-stop              stops the app, as "Force stop" in its App info does
 #   qa/tools/device.sh home | back             the system's Home and Back
 #   qa/tools/device.sh shade open|close        the notification shade
+#   qa/tools/device.sh add-songs               copies the qa songs onto the device, as a user adds music (for a run
+#                                              prepared with no songs). About 20 s, and the app must be opened again
 #   qa/tools/device.sh screenshot qa/runs/<run>/<name>.png
 #   qa/tools/device.sh dump                    the raw tree, from `uiautomator dump`
 #   qa/tools/device.sh adb <args>              any other adb command, with the SDK's adb (it may not be on the PATH)
@@ -37,6 +39,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 source .maestro/sdk.sh
+source .maestro/songs.sh
 
 package=com.eduardoflores.rolabox.debug
 activity=com.eduardoflores.rolabox.MainActivity
@@ -272,6 +275,11 @@ case "$command" in
             close) adb_ shell cmd statusbar collapse ;;
             *) fail "shade takes open or close." ;;
         esac
+        ;;
+    add-songs)
+        (($(indexed) == 0)) || fail "The device already has the fixture songs. add-songs is for a run prepared with none."
+        push_songs qa
+        state_change "the qa songs added"
         ;;
     screenshot)
         [[ "${1:-}" == qa/runs/*.png ]] || fail "screenshot takes a path qa/runs/<run>/<name>.png."

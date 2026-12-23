@@ -1,0 +1,34 @@
+# library/04 (https://trello.com/c/LwHXdxKt): Permission and empty states on the device.
+# Checks: Acceptance criterion 4's first half (denied twice, Music says to use Settings), also after the app is closed.
+# Doesn't check: center opening Settings, or granting it there: the QA agent's "Denied permissions" charter does.
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
+name: library-04-denied-twice-offers-settings
+tags:
+  - permission                          # also runs nightly on API 30
+---
+- runFlow: common/start-no-account.yaml
+- runFlow: common/center.yaml           # Music, the first row
+- tapOn: "(Don’t allow|Deny)"           # API 33+ | API 29–32
+- assertVisible:
+    id: "device_row_label"
+    text: "Allow music access to browse your songs. Select to ask again."
+    childOf:
+      id: "device_row"
+      checked: true
+- runFlow: common/center.yaml           # asks again
+- tapOn: "(Don’t allow|Deny|Deny & don’t ask again)"   # API 33+ | API 29–32, which may offer either
+- assertVisible:
+    id: "device_row_label"
+    text: "Allow music access in Settings. Select to open Settings."
+    childOf:
+      id: "device_row"
+      checked: true
+- runFlow: common/reopen-from-launcher.yaml
+- runFlow: common/center.yaml
+- runFlow: common/turn-clockwise.yaml   # gives a prompt the time to show, which would hide the row
+- assertVisible:
+    id: "device_row_label"
+    text: "Allow music access in Settings. Select to open Settings."
+    childOf:
+      id: "device_row"
+      checked: true

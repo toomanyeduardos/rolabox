@@ -1,0 +1,22 @@
+# Close the app (its process is stopped) and open it again from the launcher, as a user does, on the main menu.
+# Maestro's launch step can't do this in a flow about the permission: with `all: unset` it takes back what the user
+# answered, and without it, it grants everything.
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
+---
+- pressKey: Home
+- stopApp
+- repeat:                               # the app drawer, pulled again if the pull is lost
+    while:
+      notVisible: "${MAESTRO_APP_ID == 'com.eduardoflores.rolabox' ? 'Rolabox' : 'Rolabox 🪳'}"
+    times: 3
+    commands:
+      - swipe:
+          start: 50%, 80%
+          end: 50%, 20%
+          duration: 400
+- tapOn: "${MAESTRO_APP_ID == 'com.eduardoflores.rolabox' ? 'Rolabox' : 'Rolabox 🪳'}"   # this build's name: the other build may be installed too
+- extendedWaitUntil:
+    visible:
+      id: "device_row_label"
+      text: "Shuffle Songs"
+    timeout: 15000
