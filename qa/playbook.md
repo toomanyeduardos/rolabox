@@ -112,7 +112,7 @@ These are the agent's limits. A run that breaks one is void.
 
 - It appears the first time Music (or Shuffle Songs) is opened, not when the app opens.
 - Its buttons, by API level: **API 33+** "Allow" and "Don’t allow"; **API 30–32** "Allow", "Deny", and after one
-  denial "Deny & don’t ask again". The apostrophe is ’, not '. Match with a regex: `(Don’t allow|Deny)`.
+  denial "Deny" again or "Deny & don’t ask again" (API 30 showed "Deny", 2026-12-21). The apostrophe is ’, not '. Match with a regex: `(Don’t allow|Deny)`.
 - Back (`device.sh back`) dismisses it and leaves the permission undecided: a way to reach "denied once" rows
   without denying twice.
 
@@ -121,6 +121,8 @@ These are the agent's limits. A run that breaks one is void.
 - The `broken` set, for the "Bad files" charter: its songs are 2 s long, so the queue moves on by itself and reaches
   a broken file within a minute. To play one file, turn to its row in Songs, press center, and read the title
   (2026-12-19).
+- The `none` set, for the "Empty library" charter: no songs. `device.sh add-songs` then copies the `qa` songs on, as a
+  user adding music would. Close the app and open it again for it to find them.
 - The `qa` set: the `clean` set's songs, 10 minutes each, so none ends during a check, and "One Hour". By
   artist: Aurora Lane → Paper Lanterns ("Morning Signal" is 1 OF 4, "Glass Harbor" 2 OF 4).
 - A 2-second song (the `clean` set) ends before most checks, and its end looks like a bug ("1 OF 17" becomes

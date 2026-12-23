@@ -56,7 +56,8 @@ The run's name is `<date>-<HHMM>-<slug>`, where the slug is the card's area and 
 
 - It picks the emulator: the one running, else it starts `Rolabox_API_34`.
 - It builds and installs the debug build, pushes the fixtures, and writes `qa/runs/<run>/run.env`.
-- The card's Setup may name another fixture set or API level. Pass `FIXTURES=<set>` or `AVD=Rolabox_API_30` to
+- The card's Setup may name another fixture set or API level. Pass `FIXTURES=<set>` (`none` for an empty
+  library) or `AVD=Rolabox_API_30` to
   match. Only `Rolabox_API_34` and `Rolabox_API_30` are used; never create an emulator.
 - It makes `qa/runs/<run>/flows/`, for step 7, with `common` in it linking to `.maestro/common/`.
 - If it fails, show the error and stop. Run `finish.sh` (step 8) if it got as far as writing `run.env`.

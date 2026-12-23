@@ -1,0 +1,63 @@
+# 37.09 (https://trello.com/c/kCQPqIwg): Music device screens.
+# Checks: Music's Albums, Songs and Genres each open and list the fixture library, A to Z ("The Long Set" under L).
+# launch/15 asked for this on a release build, where R8 could break the database.
+# Doesn't check: Artists (38-06), or what a row of these lists opens.
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
+name: 37-09-albums-songs-and-genres
+tags:
+  - release                             # also runs on a release build (release.sh)
+---
+- runFlow: common/open-music.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Albums"
+- runFlow: common/center.yaml
+- assertVisible:
+    id: "device_title"
+    text: "Albums"
+- assertVisible:                        # "The" doesn't count, so it's before Northbound
+    id: "device_row_label"
+    text: "The Long Set"
+    childOf:
+      id: "device_row"
+      checked: true
+- assertVisible:
+    id: "device_row_label"
+    text: "Paper Lanterns"
+- runFlow: common/menu.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Songs"
+- runFlow: common/center.yaml
+- assertVisible:
+    id: "device_title"
+    text: "Songs"
+- assertVisible:
+    id: "device_row_label"
+    text: "Back Room"
+    childOf:
+      id: "device_row"
+      checked: true
+- assertVisible:
+    id: "device_row_label"
+    text: "Breakwater"
+- runFlow: common/menu.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Genres"
+- runFlow: common/center.yaml
+- assertVisible:
+    id: "device_title"
+    text: "Genres"
+- assertVisible:
+    id: "device_row_label"
+    text: "Ambient"
+    childOf:
+      id: "device_row"
+      checked: true
+- assertVisible:
+    id: "device_row_label"
+    text: "Jazz"

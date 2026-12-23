@@ -7,7 +7,7 @@
 #   .claude/skills/rolabox-qa/scripts/prepare.sh <run name>     e.g. 2026-12-18-1432-playback-08
 #
 # Settings: AVD=Rolabox_API_30 to use another emulator, ANDROID_SERIAL to pick one of several running devices,
-# FIXTURES=clean|broken|formats|large to push another set (default qa), APK=<path> to install that build instead of
+# FIXTURES=clean|broken|formats|large to push another set (default qa) or none for no songs, APK=<path> to install that build instead of
 # building the working tree's, such as a build of another branch, with the working tree on main, and OPEN_MUSIC=no
 # to leave the app unopened after setup (see .maestro/setup.sh).
 set -euo pipefail

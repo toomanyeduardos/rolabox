@@ -1,0 +1,19 @@
+# library/04 (https://trello.com/c/LwHXdxKt): Permission and empty states on the device.
+# Checks: Acceptance criterion 2 (allowed the first time Android asks, Music fills in with no other input), and that
+# opening the app and Music again doesn't ask again.
+# Doesn't check: the row "Looking for music", which a short scan may not show, or the songs, which 38-06 plays.
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
+name: library-04-allowed-stays-allowed
+tags:
+  - permission                          # also runs nightly on API 30
+---
+- runFlow: common/open-music.yaml       # allows it on the first ask, then waits for Music's menu
+- runFlow: common/reopen-from-launcher.yaml
+- runFlow: common/center.yaml           # Music, the first row
+- runFlow: common/turn-clockwise.yaml   # over a prompt, the wheel wouldn't turn, so the row below proves there's none
+- assertVisible:
+    id: "device_row_label"
+    text: "Albums"
+    childOf:
+      id: "device_row"
+      checked: true

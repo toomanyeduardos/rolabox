@@ -5,6 +5,7 @@
 #
 #   .maestro/setup.sh           the qa set: songs of 10 minutes, and one of an hour
 #   .maestro/setup.sh broken    another set of :device:library:testing:pushAudioFixtures
+#   .maestro/setup.sh none      no songs, to check an empty library. It stops before opening Music
 #
 # APK=<path> installs that build instead of building one, such as a build of another branch; give the path from the
 # repository's root, or absolute. With several devices connected, set ANDROID_SERIAL. It works on a phone too: the
@@ -20,10 +21,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 set_name="${1:-qa}"
-fixtures=/storage/emulated/0/Music/RolaboxFixtures
-timeout_seconds=180
 
 source .maestro/sdk.sh
+source .maestro/songs.sh
 command -v maestro >/dev/null || fail "Maestro wasn't found. See .maestro/README.md."
 
 # CI runs the version in gradle.properties. Another one may behave differently, so it's named, but not refused.
@@ -76,41 +76,18 @@ done
 # its own sign-in and sync failures under its own tags, so only the SDK's lines go.
 "$adb" shell setprop log.tag.FirebaseAuth SUPPRESS
 
-# How many of the fixture songs MediaStore has read. Its scan runs on its own after the push, and until it reaches a
-# file it may list it as pending, which Rolabox leaves out.
-indexed() {
-    "$adb" shell content query --uri content://media/external/audio/media --projection _data:is_music:is_pending |
-        grep RolaboxFixtures | grep -c 'is_music=1, is_pending=0' || true
-}
-
-deadline=$((SECONDS + timeout_seconds))
-wait_or_fail() {
-    ((SECONDS < deadline)) || fail "$1 after $timeout_seconds s."
-    sleep 1
-}
-
-# Every set, not only the one pushed next, so the library holds one set. API 29 goes on listing deleted files until it
-# scans their folder again.
-"$adb" shell "rm -rf $fixtures && mkdir -p $fixtures"
-"$adb" shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file://$fixtures" >/dev/null
-until (($(indexed) == 0)); do wait_or_fail "Android still lists the old songs"; done
-
-./gradlew --quiet :device:library:testing:pushAudioFixtures -Pset="$set_name"
-
-echo "Waiting for Android to find the songs"
-previous=-1
-steady=0
-deadline=$((SECONDS + timeout_seconds))
-while ((steady < 3)); do
-    count="$(indexed)"
-    if ((count > 0 && count == previous)); then steady=$((steady + 1)); else steady=0; fi
-    previous="$count"
-    wait_or_fail "Android hadn't finished finding the songs"
-done
-echo "Android lists $previous songs"
+remove_songs
+if [[ "$set_name" == none ]]; then
+    others="$(other_music)"
+    ((others == 0)) || fail "The device has $others songs of its own, so its library can't be empty. Use an emulator."
+    echo "No songs on the device"
+    OPEN_MUSIC=no # open-music.yaml waits for Music's menu, which an empty library doesn't have
+else
+    push_songs "$set_name"
+fi
 
 if [[ "${OPEN_MUSIC:-yes}" == no ]]; then
-    echo "Not opening Music (OPEN_MUSIC=no)"
+    echo "Not opening Music"
 else
     maestro --device "$ANDROID_SERIAL" test .maestro/common/open-music.yaml
 fi
