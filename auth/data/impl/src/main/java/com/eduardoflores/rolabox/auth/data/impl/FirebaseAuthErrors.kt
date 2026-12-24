@@ -1,6 +1,7 @@
 package com.eduardoflores.rolabox.auth.data.impl
 
 import com.eduardoflores.rolabox.auth.data.api.AuthError
+import com.google.firebase.FirebaseException
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuthException
@@ -39,5 +40,7 @@ internal fun Throwable.asAuthError(): AuthError? = when (this) {
     // code we haven't named, so it's an error and not a bug.
     is FirebaseAuthException -> AuthError.Unknown
 
-    else -> null
+    // Auth throws a bare FirebaseException when the backend's answer has no code the SDK knows, such as App Check
+    // refusing the request. Only that class: its other subclasses include bugs, such as nobody being signed in.
+    else -> if (javaClass == FirebaseException::class.java) AuthError.Unknown else null
 }
