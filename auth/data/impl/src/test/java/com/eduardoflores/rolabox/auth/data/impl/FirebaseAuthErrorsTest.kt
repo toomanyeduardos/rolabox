@@ -1,6 +1,7 @@
 package com.eduardoflores.rolabox.auth.data.impl
 
 import com.eduardoflores.rolabox.auth.data.api.AuthError
+import com.google.firebase.FirebaseException
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuthException
@@ -71,6 +72,21 @@ class FirebaseAuthErrorsTest {
     @Test
     fun unnamedFirebaseAuthError_isUnknown() {
         assertEquals(AuthError.Unknown, FirebaseAuthException("ERROR_OPERATION_NOT_ALLOWED", "off").asAuthError())
+    }
+
+    // What Auth throws when App Check refuses the request: the SDK has no code for it.
+    @Test
+    fun bareFirebaseException_isUnknown() {
+        val error = FirebaseException("An internal error has occurred. [ Firebase App Check token is invalid. ]")
+
+        assertEquals(AuthError.Unknown, error.asAuthError())
+    }
+
+    @Test
+    fun unnamedKindOfFirebaseException_isNotNamed() {
+        val error = object : FirebaseException("nobody is signed in") {}
+
+        assertNull(error.asAuthError())
     }
 
     @Test
