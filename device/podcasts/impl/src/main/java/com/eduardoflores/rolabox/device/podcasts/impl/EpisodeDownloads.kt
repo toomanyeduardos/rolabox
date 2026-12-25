@@ -16,6 +16,9 @@ import kotlinx.coroutines.flow.map
  */
 internal interface EpisodeDownloads {
     fun observe(): Flow<Map<EpisodeId, DownloadState>>
+
+    /** Removes the downloads of [episodes], done or in progress. An episode without one is left alone. */
+    suspend fun remove(episodes: Set<EpisodeId>)
 }
 
 /**
@@ -34,6 +37,9 @@ internal class PlaybackEpisodeDownloads @Inject constructor(private val download
             }
         }
         .distinctUntilChanged()
+
+    override suspend fun remove(episodes: Set<EpisodeId>) =
+        downloads.remove(episodes.mapTo(mutableSetOf(), PlaybackItemId::Episode))
 }
 
 private fun ItemDownload.toState(): DownloadState? = when (this) {

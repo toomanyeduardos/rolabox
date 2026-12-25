@@ -239,6 +239,36 @@ abstract class PodcastsLocalContract {
     }
 
     @Test
+    fun unfollowedShows_areOnlyThoseTurnedOff_withTheirEpisodes() = runTest {
+        val unfollowed = addShow(1)
+        val followed = addShow(2)
+        addShow(3) // Never followed, as one added by playing an episode.
+        val second = add(show(1, "The Daily", "NY Times"), episode("another"))
+        local.setFollow(unfollowed, followed = true, NOW)
+        local.setFollow(unfollowed, followed = false, LATER)
+        local.setFollow(followed, followed = true, NOW)
+
+        val shows = local.observeUnfollowedShows().first().getOrNull()!!
+
+        assertEquals(setOf(unfollowed), shows.keys)
+        assertEquals(episodesOf(unfollowed).map { it.id }.toSet(), shows[unfollowed])
+        assertEquals(true, second in shows.getValue(unfollowed))
+    }
+
+    @Test
+    fun anOwner_isLeftOut_onlyWhenAllItsShowsAreHidden() = runTest {
+        val daily = addShow(1)
+        val hardFork = addShow(2, title = "Hard Fork")
+        addShow(3, title = "Radiolab", owner = "WNYC")
+
+        suspend fun ownersWithout(hidden: Set<ShowId>) =
+            local.observeOwners(hidden).first().getOrNull()!!.map { it.name }
+
+        assertEquals(listOf("NY Times", "WNYC"), ownersWithout(setOf(daily)))
+        assertEquals(listOf("WNYC"), ownersWithout(setOf(daily, hardFork)))
+    }
+
+    @Test
     fun follow_ofAShowThatIsntThere_isShowNotFound() = runTest {
         assertEquals(PodcastError.ShowNotFound(ShowId(9)).left(), local.setFollow(ShowId(9), followed = true, NOW))
     }

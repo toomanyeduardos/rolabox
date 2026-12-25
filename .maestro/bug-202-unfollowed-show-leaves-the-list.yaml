@@ -1,0 +1,65 @@
+# Bug 202 (https://trello.com/c/o3Ht7iZD): an unfollowed podcast stayed in the Podcasts list.
+# Checks: a followed show's owner is listed; once unfollowed, it is gone from Podcasts at once and after a restart.
+# Doesn't check: that its downloads are deleted, or following it again, which are unit tests; or a signed-in user. It needs the network: it finds a real show through Apple's directory, as there are no podcast fixtures.
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
+name: bug-202-unfollowed-show-leaves-the-list
+---
+- runFlow: common/start-no-account.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Podcasts"
+- runFlow: common/center.yaml
+- assertVisible: "No podcasts yet"
+- runFlow: common/center.yaml           # Search, the first row
+- inputText: "radiolab"
+- tapOn:                                # the keyboard's Search key ends typing, and the wheel is on the results
+    id: ".*key_pos_ime_action"
+- extendedWaitUntil:
+    visible:
+      id: "device_row_label"
+      text: "Terrestrials.*"
+    timeout: 20000
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Terrestrials.*"
+- runFlow: common/center.yaml
+- extendedWaitUntil:                    # its feed is read from the network
+    visible:
+      id: "device_row_label"
+      text: "Follow"
+    timeout: 20000
+- runFlow: common/center.yaml           # Follow, the first row: On
+- assertVisible: "On"
+- runFlow: common/menu.yaml             # Search, on the result
+- runFlow: common/menu.yaml             # Search, on the field
+- runFlow: common/menu.yaml             # Podcasts
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "WNYC.*"
+- runFlow: common/center.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Terrestrials"
+- runFlow: common/center.yaml
+- assertVisible: "On"
+- runFlow: common/center.yaml           # Follow: Off
+- assertVisible: "Off"
+- runFlow: common/menu.yaml             # the owner's screen, which has no show left
+- runFlow: common/menu.yaml             # Podcasts
+- assertVisible:
+    id: "device_title"
+    text: "Podcasts"
+- assertVisible: "No podcasts yet"
+- assertNotVisible: "WNYC.*"
+- runFlow: common/reopen-from-launcher.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Podcasts"
+- runFlow: common/center.yaml
+- assertVisible: "No podcasts yet"
+- assertNotVisible: "WNYC.*"

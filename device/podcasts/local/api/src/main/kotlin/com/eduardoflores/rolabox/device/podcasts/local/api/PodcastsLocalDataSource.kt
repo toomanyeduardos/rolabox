@@ -21,8 +21,17 @@ import kotlinx.coroutines.flow.Flow
  */
 @Suppress("TooManyFunctions") // One for each read and write of the repositories it serves.
 interface PodcastsLocalDataSource {
-    /** Every owner of a show, each with the spelling most of its shows have. */
-    fun observeOwners(): Flow<Either<PodcastError, List<Owner>>>
+    /**
+     * Every owner of a show that isn't in [hidden], each with the spelling most of its shows have, the hidden ones
+     * too.
+     */
+    fun observeOwners(hidden: Set<ShowId> = emptySet()): Flow<Either<PodcastError, List<Owner>>>
+
+    /**
+     * The shows the user unfollowed, each with its episodes. A show that was never followed, such as one added by
+     * playing an episode, isn't one of them.
+     */
+    fun observeUnfollowedShows(): Flow<Either<PodcastError, Map<ShowId, Set<EpisodeId>>>>
 
     fun observeShowsByOwner(ownerId: OwnerId): Flow<Either<PodcastError, List<Show>>>
 

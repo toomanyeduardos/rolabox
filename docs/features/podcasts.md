@@ -1,4 +1,4 @@
-# Podcasts: found feeds, episode order, the Episode screen and skips
+# Podcasts: found feeds, listed shows, episode order, the Episode screen and skips
 
 How podcasts behave for the user. This is a living doc: a ticket that changes the behaviour updates
 it. The architecture behind it is [ADR-007](../adr/007-podcasts-and-network-security.md).
@@ -19,6 +19,22 @@ it. The architecture behind it is [ADR-007](../adr/007-podcasts-and-network-secu
 - A show still joins the library only when one of its episodes is played or it is followed. The
   library's follow checks read their feeds through the repository, with validators, not through the
   directory.
+
+## Which shows the library lists
+
+Podcasts lists the owners that have a listed show, and an owner's screen lists its listed shows.
+
+- **A followed show is listed,** and so is one never followed that joined by playing an episode.
+- **An unfollowed show leaves the lists at once,** and stays out after a restart. An owner with no
+  other listed show leaves with it. Following the show again, here or on another phone, lists it
+  again.
+- **Unfollowing deletes the show's downloads,** done or in progress, on this phone, and on another
+  signed-in phone once the unfollow syncs. An episode that is playing goes on from the network, and
+  waits when there is none it may use.
+- **An unfollowed show is listed again when an episode of it is played from search,** while that
+  episode has its download. Its screen lists only such episodes.
+- The show, its episodes and their progress stay in the database, so following it again keeps what
+  was played. Its own screen stays open when Follow is turned Off, to turn it On again.
 
 ## A show's episode order
 

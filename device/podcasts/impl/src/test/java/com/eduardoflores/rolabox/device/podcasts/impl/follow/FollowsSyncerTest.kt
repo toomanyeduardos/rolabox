@@ -9,7 +9,13 @@ import com.eduardoflores.rolabox.common.sync.api.SyncTimestamp
 import com.eduardoflores.rolabox.common.sync.api.SyncedValue
 import com.eduardoflores.rolabox.common.sync.testing.FakeLastWriteWins
 import com.eduardoflores.rolabox.device.podcasts.api.DirectoryId
+import com.eduardoflores.rolabox.device.podcasts.api.DownloadState
+import com.eduardoflores.rolabox.device.podcasts.api.EpisodeId
 import com.eduardoflores.rolabox.device.podcasts.api.Follow
+import com.eduardoflores.rolabox.device.podcasts.api.OwnerId
+import com.eduardoflores.rolabox.device.podcasts.impl.FakeEpisodeDownloads
+import com.eduardoflores.rolabox.device.podcasts.local.api.EpisodeWrite
+import com.eduardoflores.rolabox.device.podcasts.local.api.ShowWrite
 import com.eduardoflores.rolabox.device.podcasts.testing.FakeFollowsNetworkDataSource
 import com.eduardoflores.rolabox.device.podcasts.testing.FakePodcastsLocalDataSource
 import java.time.Instant
@@ -27,7 +33,8 @@ class FollowsSyncerTest {
     private val local = FakePodcastsLocalDataSource()
     private val network = FakeFollowsNetworkDataSource()
     private val followCheck = FakeFollowCheckScheduler()
-    private val syncer = FollowsSyncer(local, network, FakeLastWriteWins(), followCheck)
+    private val downloads = FakeEpisodeDownloads()
+    private val syncer = FollowsSyncer(local, network, FakeLastWriteWins(), followCheck, downloads)
 
     private fun synced(id: Long, followed: Boolean, at: Long) =
         SyncedValue(Follow(feedOf(id), followed), SyncTimestamp(at))
@@ -71,6 +78,26 @@ class FollowsSyncerTest {
 
         assertEquals(synced(1, followed = false, at = 2_000), localFollows()[DAILY])
         assertEquals(emptyList<DirectoryId>(), network.written)
+    }
+
+    @Test
+    fun anUnfollowOnTheOtherPhone_removesTheShowsDownloadsHere_andNoOthers() = runTest {
+        val daily = addEpisode(1)
+        val alreadyOff = addEpisode(2)
+        storeLocally(1, followed = true, at = 1_000)
+        storeLocally(2, followed = false, at = 1_000)
+        downloads.states.value = listOf(daily, alreadyOff).associateWith { DownloadState.Downloaded }
+        network.remote = mapOf(DAILY to synced(1, followed = false, at = 2_000))
+
+        syncer.sync(USER)
+
+        assertEquals(setOf(alreadyOff), downloads.states.value.keys)
+    }
+
+    private suspend fun addEpisode(showId: Long): EpisodeId {
+        val show = ShowWrite(DirectoryId.itunes(showId), feedOf(showId), "Show", null, OwnerId(""), "show", null)
+        val episode = EpisodeWrite("g", "g", "Episode", null, null, null, "https://example.com/$showId.mp3")
+        return local.addEpisode(show, episode, Instant.EPOCH).getOrNull()!!
     }
 
     @Test

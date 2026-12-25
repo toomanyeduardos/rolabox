@@ -8,12 +8,14 @@ import com.eduardoflores.rolabox.common.sync.api.SyncError
 import com.eduardoflores.rolabox.common.sync.api.Syncer
 import com.eduardoflores.rolabox.device.podcasts.api.PodcastError
 import com.eduardoflores.rolabox.device.podcasts.api.SyncedFollows
+import com.eduardoflores.rolabox.device.podcasts.impl.EpisodeDownloads
 import com.eduardoflores.rolabox.device.podcasts.local.api.PodcastsLocalDataSource
 import com.eduardoflores.rolabox.device.podcasts.network.api.FollowsNetworkDataSource
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
@@ -27,6 +29,7 @@ internal class FollowsSyncer @Inject constructor(
     private val network: FollowsNetworkDataSource,
     private val lastWriteWins: LastWriteWins,
     private val followCheck: FollowCheckScheduler,
+    private val downloads: EpisodeDownloads,
 ) : Syncer {
     // The first value is what's stored when collection starts, not a change. A read error isn't a change either: it
     // ends this flow, and sync() reads the same database and reports it there.
@@ -41,13 +44,19 @@ internal class FollowsSyncer @Inject constructor(
             .mapLeft(SyncError::Remote)
             .bind()
         if (merged != localFollows) {
+            val unfollowedBefore = unfollowedShows().bind()
             // Applying resolves each follow again, so a Follow set while this sync ran isn't overwritten.
             val turnedOn = local.applySyncedFollows(merged).mapLeft(PodcastError::toSyncError).bind()
             // Each show followed on another phone has its feed read, as turning Follow On here does. Its own unique
             // work, which a check already running can't drop.
             turnedOn.forEach(followCheck::checkShow)
+            // A show unfollowed on another phone loses its downloads, as turning Follow Off here does.
+            val turnedOff = unfollowedShows().bind() - unfollowedBefore.keys
+            downloads.remove(turnedOff.values.flatten().toSet())
         }
     }
+
+    private suspend fun unfollowedShows() = local.observeUnfollowedShows().first().mapLeft(PodcastError::toSyncError)
 
     override suspend fun deleteRemote(userId: String): Either<RemoteError, Unit> = network.delete(userId)
 

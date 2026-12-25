@@ -26,13 +26,17 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PodcastsRepositoryImplTest {
     private val local = FakePodcastsLocalDataSource()
     private val downloads = FakeEpisodeDownloads()
@@ -169,6 +173,106 @@ class PodcastsRepositoryImplTest {
         repository.setFollowed(showId, followed = true)
         assertEquals(2, repository.observeEpisodesByShow(showId).first().getOrNull()?.size)
     }
+
+    // Bug 202: an unfollowed show stayed in the lists.
+    @Test
+    fun anUnfollowedShow_leavesTheLists_andComesBackWhenFollowedAgain() = runTest {
+        val showId = showOf(add(episode("g1")))
+        add(episode("g2"), DirectoryShow(DirectoryId.itunes(2), "Radiolab", "WNYC", "https://e.com/2"))
+        repository.setFollowed(showId, followed = true)
+        assertEquals(setOf("NY Times", "WNYC"), ownerNames())
+
+        repository.setFollowed(showId, followed = false)
+
+        assertEquals(setOf("WNYC"), ownerNames())
+        assertEquals(PodcastError.OwnerNotFound(nyTimes).left(), repository.observeShowsByOwner(nyTimes).first())
+
+        repository.setFollowed(showId, followed = true)
+
+        assertEquals(setOf("NY Times", "WNYC"), ownerNames())
+        assertEquals(listOf(showId), listedShows())
+    }
+
+    @Test
+    fun anUnfollowedShow_leavesItsOwnersOtherShowsListed() = runTest {
+        val dailyId = showOf(add(episode("g1")))
+        val hardFork = DirectoryShow(DirectoryId.itunes(2), "Hard Fork", "NY Times", "https://e.com/2")
+        val hardForkId = showOf(add(episode("g2"), hardFork))
+        repository.setFollowed(dailyId, followed = true)
+
+        repository.setFollowed(dailyId, followed = false)
+
+        assertEquals(listOf(hardForkId), listedShows())
+        assertEquals(setOf("NY Times"), ownerNames())
+    }
+
+    @Test
+    fun unfollowing_removesTheShowsDownloads_andNoOthers_soItLeavesTheLists() = runTest {
+        val done = add(episode("g1"))
+        val running = add(episode("g2"))
+        val other = add(episode("g3"), DirectoryShow(DirectoryId.itunes(2), "Radiolab", "WNYC", "https://e.com/2"))
+        val showId = showOf(done)
+        repository.setFollowed(showId, followed = true)
+        downloads.states.value = mapOf(
+            done to DownloadState.Downloaded,
+            running to DownloadState.Downloading(0.2f),
+            other to DownloadState.Downloaded,
+        )
+
+        assertEquals(Unit, repository.setFollowed(showId, followed = false).getOrNull())
+
+        assertEquals(mapOf(other to DownloadState.Downloaded), downloads.states.value)
+        assertEquals(setOf("WNYC"), ownerNames())
+    }
+
+    @Test
+    fun anUnfollowThatFails_keepsTheDownloads() = runTest {
+        val id = add(episode("g1"))
+        val showId = showOf(id)
+        repository.setFollowed(showId, followed = true)
+        downloads.states.value = mapOf(id to DownloadState.Downloaded)
+        local.readError = StorageError.Unavailable
+
+        assertTrue(repository.setFollowed(showId, followed = false).isLeft())
+
+        assertEquals(mapOf(id to DownloadState.Downloaded), downloads.states.value)
+    }
+
+    @Test
+    fun anUnfollowedShow_playedAgainFromSearch_isListed_whileItHasADownload() = runTest {
+        val id = add(episode("g1"))
+        val showId = showOf(id)
+        repository.setFollowed(showId, followed = true)
+        repository.setFollowed(showId, followed = false)
+
+        listOf(DownloadState.Downloading(0.2f), DownloadState.Downloaded).forEach { state ->
+            downloads.states.value = mapOf(id to state)
+            assertEquals(setOf("NY Times"), ownerNames())
+            assertEquals(listOf(showId), listedShows())
+        }
+    }
+
+    // An owner's screen under the show's one is still observed when Follow is turned Off and On again.
+    @Test
+    fun anOwnersOnlyShow_unfollowedAndFollowedAgain_isListedToWhoeverWasObserving() = runTest {
+        val showId = showOf(add(episode("g1")))
+        repository.setFollowed(showId, followed = true)
+        val seen = mutableListOf<List<ShowId>?>()
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.observeShowsByOwner(nyTimes).collect { shows -> seen += shows.getOrNull()?.map { it.id } }
+        }
+
+        repository.setFollowed(showId, followed = false)
+        assertEquals(null, seen.last())
+        repository.setFollowed(showId, followed = true)
+        assertEquals(listOf(showId), seen.last())
+    }
+
+    private val nyTimes = OwnerId("ny times")
+
+    private suspend fun ownerNames() = repository.observeOwners().first().getOrNull()!!.map { it.name }.toSet()
+
+    private suspend fun listedShows() = repository.observeShowsByOwner(nyTimes).first().getOrNull()?.map { it.id }
 
     @Test
     fun anEpisode_readsAsNotDownloaded_untilPlaybackSaysOtherwise() = runTest {

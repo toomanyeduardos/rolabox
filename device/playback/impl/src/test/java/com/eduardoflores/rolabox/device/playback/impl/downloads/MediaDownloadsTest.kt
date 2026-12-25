@@ -124,6 +124,32 @@ class MediaDownloadsTest {
     }
 
     @Test
+    fun aRemovedDownload_isGoneWithItsBytes_andPlayingAgainAddsItAgain() {
+        Main.run { downloads.download(EPISODE, server.url, bytes.size.toLong()) }
+        Main.until("the download is done") { latest[ITEM] == ItemDownload.Done }
+
+        Main.run { downloads.remove(setOf(ITEM)) }
+
+        Main.until("the download is gone") { latest[ITEM] == null }
+        Main.until("its bytes are gone") { caches.last().cache.getCachedSpans(episodeCacheKey(EPISODE)).isEmpty() }
+        Main.run { downloads.download(EPISODE, server.url, bytes.size.toLong()) }
+        Main.until("the download is done again") { latest[ITEM] == ItemDownload.Done }
+    }
+
+    @Test
+    fun aDownloadUnderWay_isRemovedToo_andOneThatIsntThereIsLeftAlone() {
+        server.stallAfter = bytes.size / 2
+        Main.run { downloads.download(EPISODE, server.url, bytes.size.toLong()) }
+        Main.until("half is downloaded") { latest[ITEM].fraction() > 0f }
+
+        Main.run { downloads.remove(setOf(ITEM, PlaybackItemId.Episode(EpisodeId(99)))) }
+        server.dropConnections()
+
+        Main.until("the download is gone") { latest[ITEM] == null }
+        Main.until("its bytes are gone") { caches.last().cache.getCachedSpans(episodeCacheKey(EPISODE)).isEmpty() }
+    }
+
+    @Test
     fun aLostConnection_resumesWhereItStopped_withARangeRequest() {
         server.stallAfter = bytes.size / 2
         Main.run { downloads.download(EPISODE, server.url, bytes.size.toLong()) }
