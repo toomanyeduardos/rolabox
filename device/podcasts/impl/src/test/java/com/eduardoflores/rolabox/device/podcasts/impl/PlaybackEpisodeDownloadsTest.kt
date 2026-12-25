@@ -42,6 +42,15 @@ class PlaybackEpisodeDownloadsTest {
     }
 
     @Test
+    fun removing_removesOnlyThoseEpisodes() = runTest {
+        playback.downloads = listOf(1L, 2L).associate { PlaybackItemId.Episode(EpisodeId(it)) to ItemDownload.Done }
+
+        downloads.remove(setOf(EpisodeId(1)))
+
+        assertEquals(mapOf(EpisodeId(2) to DownloadState.Downloaded), downloads.observe().first())
+    }
+
+    @Test
     fun aSong_isntAnEpisode() = runTest {
         playback.downloads = mapOf(PlaybackItemId.Song(SongId(1)) to ItemDownload.Done)
 

@@ -25,3 +25,4 @@ through `.maestro/release.sh` (its README, "Flows on a release build"); the tier
 | [playback/08 Shuffle, repeat and Shuffle Songs](https://trello.com/c/gLPkD72P) | `playback-08-shuffle-and-repeat` | smoke |
 | [podcasts/05 Browse](https://trello.com/c/PKpP31ic) | `podcasts-05-podcasts-opens`, `39-07-setting-survives-restart` (hidden from the main menu) | smoke |
 | [Bug 185 Shuffle Songs without the permission](https://trello.com/c/eAvVh5cZ) | `bug-185-shuffle-without-permission` | nightly |
+| [Bug 202 Unfollowed podcast stays in the list](https://trello.com/c/o3Ht7iZD) | `bug-202-unfollowed-show-leaves-the-list` (no account; needs the network). Deleting its downloads, and following again: unit tests | nightly |

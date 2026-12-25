@@ -11,9 +11,17 @@ import kotlinx.coroutines.flow.Flow
  */
 @Suppress("TooManyFunctions") // One for each question the screens ask of the library, and each change they make.
 interface PodcastsRepository {
+    /**
+     * The owners with a show the library lists. A show the user unfollowed isn't listed, unless one of its episodes was
+     * played since and has a download, done or in progress. A show that was never followed, added by playing an
+     * episode, is.
+     */
     fun observeOwners(): Flow<Either<PodcastError, List<Owner>>>
 
-    /** Emits [PodcastError.OwnerNotFound] and ends when no show has that owner. */
+    /**
+     * The owner's shows that the library lists, as [observeOwners] says. Emits [PodcastError.OwnerNotFound] when there
+     * is none, and ends when the owner has no unlisted show either, which following again would list.
+     */
     fun observeShowsByOwner(ownerId: OwnerId): Flow<Either<PodcastError, List<Show>>>
 
     /** Emits [PodcastError.ShowNotFound] and ends when there is no such show. */
@@ -33,7 +41,8 @@ interface PodcastsRepository {
     suspend fun getEpisode(episodeId: EpisodeId): Either<PodcastError, Episode>
 
     /**
-     * Turns the show's Follow On or Off. The switch is kept even when Off, as the record that wins over an older On.
+     * Turns the show's Follow On or Off. Turning it Off removes the downloads of its episodes, and keeps what was
+     * played of them. The switch is kept even when Off, as the record that wins over an older On.
      * Turning it On reads the show's feed once there is a connection, so its new episodes are
      * listed.
      */

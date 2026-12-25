@@ -70,12 +70,13 @@ redact() {
         for my $v (keys %n) { s/\Q$v\E/$n{$v}/g }'
 }
 
-# The screen's tree as XML. uiautomator fails while the screen moves, so it's tried again.
+# The screen's tree as XML. uiautomator fails while the screen moves, so it's tried again. It can fail and still exit
+# with 0, so the last read is deleted first and a new file must be there: an old screen is never printed as the new one.
 dump_xml() {
-    local attempt
+    local attempt file=/sdcard/rolabox-qa.xml
     for attempt in 1 2 3 4 5; do
-        if adb_ shell uiautomator dump /sdcard/rolabox-qa.xml >/dev/null 2>&1; then
-            adb_ exec-out cat /sdcard/rolabox-qa.xml | redact xml
+        if adb_ shell "rm -f $file && uiautomator dump $file && test -s $file" >/dev/null 2>&1; then
+            adb_ exec-out cat "$file" | redact xml
             return
         fi
         sleep 1

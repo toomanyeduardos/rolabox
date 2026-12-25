@@ -7,6 +7,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 /** Downloads that tests set: [downloads] is what [observe] emits, and none to begin with. */
 @Singleton
@@ -20,4 +21,8 @@ class FakeItemDownloads @Inject constructor() : ItemDownloads {
         }
 
     override fun observe(): Flow<Map<PlaybackItemId, ItemDownload>> = state
+
+    override suspend fun remove(items: Set<PlaybackItemId>) {
+        state.update { it - items }
+    }
 }

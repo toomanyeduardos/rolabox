@@ -84,8 +84,9 @@ class FakePodcastsLocalDataSource @Inject constructor() :
 
     // Each owner's name is the spelling most of its shows have. Owners and shows are sorted by the sort keys they were
     // written with, the owner with none last.
-    override fun observeOwners(): Flow<Either<PodcastError, List<Owner>>> = read { stored ->
+    override fun observeOwners(hidden: Set<ShowId>): Flow<Either<PodcastError, List<Owner>>> = read { stored ->
         stored.shows.groupBy { it.write.ownerKey }
+            .filterValues { shows -> shows.any { it.id !in hidden } }
             .map { (key, shows) ->
                 Owner(key, mostCommonSpelling(shows.map { it.write.ownerName })) to
                     shows.mapNotNull { it.write.ownerSortKey }.minOrNull()
@@ -96,6 +97,12 @@ class FakePodcastsLocalDataSource @Inject constructor() :
                     .thenBy { it.first.id.value },
             )
             .map { it.first }
+    }
+
+    override fun observeUnfollowedShows(): Flow<Either<PodcastError, Map<ShowId, Set<EpisodeId>>>> = read { stored ->
+        stored.shows.filter { stored.follows[it.write.directoryId]?.first == false }.associate { show ->
+            show.id to stored.episodes.filter { it.showId == show.id }.map { it.id }.toSet()
+        }
     }
 
     override fun observeShowsByOwner(ownerId: OwnerId): Flow<Either<PodcastError, List<Show>>> = read { stored ->

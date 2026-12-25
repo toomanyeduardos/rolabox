@@ -9,6 +9,13 @@ import kotlinx.coroutines.flow.Flow
 interface ItemDownloads {
     /** Every download, by item, and again each time one changes, its fraction included while it runs. */
     fun observe(): Flow<Map<PlaybackItemId, ItemDownload>>
+
+    /**
+     * Removes the downloads of [items], done, failed or in progress, with their bytes. An item without one is left
+     * alone. An item that is playing goes on from the network, when it may use it. Playing an item adds its download
+     * again.
+     */
+    suspend fun remove(items: Set<PlaybackItemId>)
 }
 
 /** Where an item's download is. Every [fraction] is of the bytes, from 0 to 1. */

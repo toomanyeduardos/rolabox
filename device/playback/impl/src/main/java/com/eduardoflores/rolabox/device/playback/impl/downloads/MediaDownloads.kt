@@ -200,6 +200,16 @@ internal class MediaDownloads @Inject constructor(
         }
     }
 
+    // Media3 removes the bytes by the cache key, on its own thread, and goes on at the next start when a kill stops it.
+    override suspend fun remove(items: Set<PlaybackItemId>) {
+        withContext(main) { manager }
+        val known = record.filterNotNull().first().keys
+        val ids = items.filterIsInstance<PlaybackItemId.Episode>()
+            .map { episodeCacheKey(it.id) }
+            .filter(known::contains)
+        withContext(main) { ids.forEach(manager::removeDownload) }
+    }
+
     /**
      * Tells the player that the download of [key] is on its way, from the end of what is cached from the start: it
      * opens its first request before the download does. Not while the network keeps the download
@@ -257,7 +267,7 @@ internal class MediaDownloads @Inject constructor(
 private fun requirementsFor(mobileData: Boolean) =
     Requirements(if (mobileData) Requirements.NETWORK else Requirements.NETWORK_UNMETERED)
 
-/** What playback says of a download. One being removed is gone already, which nothing does yet. */
+/** What playback says of a download. One being removed is gone already. */
 @OptIn(UnstableApi::class)
 private fun Download.toItemDownload(): ItemDownload? = when (state) {
     Download.STATE_QUEUED, Download.STATE_STOPPED, Download.STATE_RESTARTING -> ItemDownload.Waiting(fraction())

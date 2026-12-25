@@ -34,10 +34,17 @@ internal interface PodcastsDao {
     @Query(
         "SELECT s.ownerKey AS ownerKey, (SELECT o.ownerName FROM shows o WHERE o.ownerKey = s.ownerKey " +
             "GROUP BY o.ownerName ORDER BY count(*) DESC, o.ownerName LIMIT 1) AS name " +
-            "FROM shows s GROUP BY s.ownerKey " +
+            "FROM shows s WHERE s.id NOT IN (:hiddenShowIds) GROUP BY s.ownerKey " +
             "ORDER BY min(s.ownerSortKey) IS NULL, min(s.ownerSortKey), s.ownerKey",
     )
-    fun observeOwners(): Flow<List<OwnerRow>>
+    fun observeOwners(hiddenShowIds: Set<Long>): Flow<List<OwnerRow>>
+
+    // A row for each episode, and one with no episode for a show that has none. A show never followed has no follow.
+    @Query(
+        "SELECT s.id AS showId, e.id AS episodeId FROM follows f JOIN shows s ON s.directoryId = f.directoryId " +
+            "LEFT JOIN episodes e ON e.showId = s.id WHERE f.followed = 0",
+    )
+    fun observeUnfollowedShows(): Flow<List<UnfollowedShowRow>>
 
     @Query("$SHOWS WHERE s.ownerKey = :ownerKey ORDER BY s.titleSortKey, s.id")
     fun observeShowsByOwner(ownerKey: String): Flow<List<ShowRow>>
@@ -337,6 +344,8 @@ internal interface ProgressDao {
 }
 
 internal data class OwnerRow(val ownerKey: String, val name: String?)
+
+internal data class UnfollowedShowRow(val showId: Long, val episodeId: Long?)
 
 internal data class ShowRow(
     val id: Long,

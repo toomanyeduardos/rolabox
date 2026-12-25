@@ -3,6 +3,7 @@ package com.eduardoflores.rolabox.device.podcasts.impl
 import arrow.core.Either
 import arrow.core.flatMap
 import arrow.core.left
+import arrow.core.raise.either
 import arrow.core.right
 import com.eduardoflores.rolabox.device.podcasts.api.DirectoryEpisode
 import com.eduardoflores.rolabox.device.podcasts.api.DirectoryShow
@@ -28,13 +29,16 @@ import com.eduardoflores.rolabox.device.podcasts.local.api.ShowWrite
 import java.time.Clock
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformWhile
+import kotlinx.coroutines.withContext
 
 /** The podcasts as the database holds them, with each episode's download from playback. */
 @Suppress("TooManyFunctions") // One for each function of the repository.
@@ -44,13 +48,24 @@ internal class PodcastsRepositoryImpl @Inject constructor(
     private val clock: Clock,
     private val followCheck: FollowCheckScheduler,
 ) : PodcastsRepository {
-    override fun observeOwners(): Flow<Either<PodcastError, List<Owner>>> = local.observeOwners()
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observeOwners(): Flow<Either<PodcastError, List<Owner>>> = observeHiddenShows()
+        .flatMapLatest { hidden -> hidden.fold({ flowOf(it.left()) }, local::observeOwners) }
+        .endingAtFirstLeft()
 
     override fun observeShowsByOwner(ownerId: OwnerId): Flow<Either<PodcastError, List<Show>>> =
-        local.observeShowsByOwner(ownerId).map { shows ->
-            // An owner is only the key its shows share: with none left, it isn't there.
-            shows.flatMap { if (it.isEmpty()) PodcastError.OwnerNotFound(ownerId).left() else it.right() }
-        }.endingAtFirstLeft()
+        combine(local.observeShowsByOwner(ownerId), observeHiddenShows()) { shows, hidden ->
+            either { shows.bind() to hidden.bind() }
+        }.transformWhile { read ->
+            // An owner is only the key its shows share: with none listed, it isn't there.
+            val listed = read.flatMap { (shows, hidden) ->
+                shows.filter { it.id !in hidden }.ifEmpty { null }?.right()
+                    ?: PodcastError.OwnerNotFound(ownerId).left()
+            }
+            emit(listed)
+            // A hidden show is listed again when it is followed again, so only an owner with no show at all ends it.
+            read.isRight { (shows, _) -> shows.isNotEmpty() }
+        }
 
     override fun observeShow(showId: ShowId): Flow<Either<PodcastError, Show>> = local.observeShow(showId).map { show ->
         show.flatMap { it?.right() ?: PodcastError.ShowNotFound(showId).left() }
@@ -85,9 +100,23 @@ internal class PodcastsRepositoryImpl @Inject constructor(
         }
 
     override suspend fun setFollowed(showId: ShowId, followed: Boolean): Either<PodcastError, Unit> =
-        local.setFollow(showId, followed, clock.instant()).onRight {
+        if (followed) turnFollowOn(showId) else turnFollowOff(showId)
+
+    private suspend fun turnFollowOn(showId: ShowId): Either<PodcastError, Unit> =
+        local.setFollow(showId, followed = true, clock.instant()).onRight {
             // Turning Follow On reads the show's feed at once, so its new episodes show.
-            if (followed) local.getShow(showId).getOrNull()?.let { show -> followCheck.checkShow(show.directoryId) }
+            local.getShow(showId).getOrNull()?.let { show -> followCheck.checkShow(show.directoryId) }
+        }
+
+    private suspend fun turnFollowOff(showId: ShowId): Either<PodcastError, Unit> =
+        // Read first, so a failure changes nothing.
+        local.observeEpisodesByShow(showId).first().flatMap { records ->
+            val episodes = records.mapTo(mutableSetOf()) { it.id }
+            // Leaving the screen between the two would keep the downloads, and with them the show in the lists.
+            withContext(NonCancellable) {
+                local.setFollow(showId, followed = false, clock.instant())
+                    .onRight { downloads.remove(episodes) }
+            }
         }
 
     // The feed's order clears the choice, so a show whose feed changes its kind follows it. Either is a
@@ -141,6 +170,13 @@ internal class PodcastsRepositoryImpl @Inject constructor(
                 }
             }
         }.endingAtFirstLeft()
+
+    // An unfollowed show leaves the lists. Unfollowing removes its downloads, but an episode of it played from search
+    // afterwards has one, done or in progress, and its screen lists it.
+    private fun observeHiddenShows(): Flow<Either<PodcastError, Set<ShowId>>> =
+        combine(local.observeUnfollowedShows(), downloads.observe()) { unfollowed, downloaded ->
+            unfollowed.map { shows -> shows.filterValues { it.none(downloaded::containsKey) }.keys }
+        }.distinctUntilChanged()
 
     private fun notFound(episodeId: EpisodeId): Either<PodcastError, Episode> =
         PodcastError.EpisodeNotFound(episodeId).left()

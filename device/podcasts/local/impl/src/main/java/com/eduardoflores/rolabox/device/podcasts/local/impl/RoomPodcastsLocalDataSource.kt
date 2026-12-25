@@ -45,8 +45,16 @@ internal class RoomPodcastsLocalDataSource @Inject constructor(
     private val report: NonFatalReport,
     private val lastWriteWins: LastWriteWins,
 ) : PodcastsLocalDataSource {
-    override fun observeOwners(): Flow<Either<PodcastError, List<Owner>>> =
-        dao.observeOwners().map { rows -> rows.map { Owner(OwnerId(it.ownerKey), it.name) } }.asRead()
+    override fun observeOwners(hidden: Set<ShowId>): Flow<Either<PodcastError, List<Owner>>> =
+        dao.observeOwners(hidden.mapTo(mutableSetOf()) { it.value })
+            .map { rows -> rows.map { Owner(OwnerId(it.ownerKey), it.name) } }
+            .asRead()
+
+    override fun observeUnfollowedShows(): Flow<Either<PodcastError, Map<ShowId, Set<EpisodeId>>>> =
+        dao.observeUnfollowedShows().map { rows ->
+            rows.groupBy({ ShowId(it.showId) }, { it.episodeId })
+                .mapValues { (_, episodeIds) -> episodeIds.filterNotNull().mapTo(mutableSetOf(), ::EpisodeId) }
+        }.asRead()
 
     override fun observeShowsByOwner(ownerId: OwnerId): Flow<Either<PodcastError, List<Show>>> =
         dao.observeShowsByOwner(ownerId.value).map { rows -> rows.map(ShowRow::toShow) }.asRead()

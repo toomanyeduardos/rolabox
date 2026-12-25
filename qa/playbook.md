@@ -60,6 +60,10 @@ drive the app as usual. `device.sh reset` afterwards leaves the account: it's a 
 
 - The account's email, password and App Check secret are in `local.properties`, and the guard refuses every way of
   reading it. `account.sh` hands them to Maestro, and `device.sh` shows `<qa-email>` where the email is on screen.
+- For a reinstall by a signed-in user, run `.maestro/common/sign-in.yaml` the same way as the command in the table. It
+  clears the app and signs in again but keeps the account's synced data, which `start-signed-in.yaml` deletes. The
+  follows can take about a minute to arrive, so wait before reading Podcasts. It isn't a real reinstall: Android's
+  backup isn't restored, so the report says so (2026-12-24).
 - An account flow (tagged `account`) runs only through `.maestro/account.sh test` or `gate`. Run with `maestro`
   itself, it stops at its first step.
 - Don't type into Sign in, and never create or delete an account: creating, deleting and Google sign-in stay manual.
@@ -146,7 +150,9 @@ These are the agent's limits. A run that breaks one is void.
   either way. Read the rotation from `device.sh adb shell dumpsys window displays` (`mDisplayRotation`) instead
   (2026-12-19).
 - `uiautomator dump` fails while the screen moves. `device.sh` tries again. With animations on, a playing song's
-  spinning record keeps it moving.
+  spinning record keeps it moving. When every try fails, `device.sh` says so and never prints an older screen.
+- If the screen reads the same after a press that should have changed it, take a screenshot before calling it a bug
+  (2026-12-24).
 
 ### Moving around
 
@@ -157,7 +163,14 @@ These are the agent's limits. A run that breaks one is void.
 - ⏮ on a song more than about 3 s in starts it again, as 39.04 says. Reading the screen takes longer than that, so
   going back one song takes ⏮ twice in one command: `device.sh press previous && device.sh press previous`
   (2026-12-19).
-- On Podcasts → Search the phone's keyboard covers the wheel, by design (ADR-005). BACK closes it (2026-12-19).
+- On Podcasts → Search the phone's keyboard covers the wheel, by design (ADR-005). BACK closes it (2026-12-19), but
+  not after `input text`, however many times it's pressed. A person typing on the keyboard isn't affected, so it isn't
+  a bug (2026-12-24).
+- To search podcasts: open Podcasts → Search, `device.sh adb shell input text <word>`, wait about 4 s for the results,
+  then `device.sh tap-text Search`. That taps the screen's title, which closes the keyboard and highlights the first
+  result. Don't turn the wheel or press center while the keyboard is up: it types letters (2026-12-24).
+- Playing a podcast episode is what downloads it: there's no download button. An episode's row says "Not downloaded"
+  until then, and nothing about downloads once it's on the phone (2026-12-24).
 - Scrubbing a 10-minute song to its end takes about 300 wheel steps. Turn in batches of about 100
   (`device.sh turn down 100`): one longer command can pass the 2-minute limit on a tool call.
 
