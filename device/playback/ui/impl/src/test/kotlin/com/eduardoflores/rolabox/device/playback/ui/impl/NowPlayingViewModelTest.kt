@@ -400,6 +400,13 @@ class NowPlayingViewModelTest {
         assertEquals(0f, playing.progress)
     }
 
+    /** In scrub at 1:00 of an item of 30 minutes. */
+    private fun TestScope.scrubbingViewModelOf(id: PlaybackItemId) = observedViewModel().also {
+        playback.load(listOf(PlaybackItem(id, "Long", "Artist", "Album", 30.minutes, null)), index = 0)
+        playback.positionAt(1.minutes)
+        it.onCenter()
+    }
+
     private fun TestScope.scrubbingViewModel(position: Duration = 1.minutes) = observedViewModel().also {
         playback.load(Queue, index = 2)
         playback.positionAt(position)
@@ -430,7 +437,7 @@ class NowPlayingViewModelTest {
 
         viewModel.onTurn(3)
 
-        assertEquals(1.minutes + ScrubStep * 3, viewModel.playing().position)
+        assertEquals(1.minutes + FineStep * 3, viewModel.playing().position)
         assertEquals(emptyList<Duration>(), playback.seekCalls)
         assertEquals(emptyList<Int>(), playback.volumeStepCalls)
         assertEquals(NowPlayingMode.Scrub, viewModel.playing().mode)
@@ -442,7 +449,7 @@ class NowPlayingViewModelTest {
 
         viewModel.onTurn(-2)
 
-        assertEquals(1.minutes - ScrubStep * 2, viewModel.playing().position)
+        assertEquals(1.minutes - FineStep * 2, viewModel.playing().position)
     }
 
     @Test
@@ -452,7 +459,30 @@ class NowPlayingViewModelTest {
         viewModel.onTurn(3)
         viewModel.onTurn(-1)
 
-        assertEquals(1.minutes + ScrubStep * 2, viewModel.playing().position)
+        assertEquals(1.minutes + FineStep * 2, viewModel.playing().position)
+    }
+
+    @Test
+    fun inScrub_ofAnEpisode_aSlowTurnIsFine_andAFastOneIsAShareOfIt() = runTest {
+        val viewModel = scrubbingViewModelOf(PlaybackItemId.Episode(EpisodeId(3)))
+
+        viewModel.onTurn(1)
+        assertEquals(1.minutes + 2.seconds, viewModel.playing().position)
+        viewModel.onTurn(6)
+
+        // 6 of the 240 fast steps that cross 30 minutes.
+        assertEquals(1.minutes + 2.seconds + 45.seconds, viewModel.playing().position)
+        assertEquals(emptyList<Duration>(), playback.seekCalls)
+    }
+
+    @Test
+    fun inScrub_aSongAsLongAsAnEpisode_movesAsTheEpisodeDoes() = runTest {
+        val viewModel = scrubbingViewModelOf(PlaybackItemId.Song(SongId(3)))
+
+        viewModel.onTurn(1)
+        viewModel.onTurn(6)
+
+        assertEquals(1.minutes + 47.seconds, viewModel.playing().position)
     }
 
     @Test
@@ -471,7 +501,7 @@ class NowPlayingViewModelTest {
 
         playback.positionAt(1.minutes + 30.seconds)
 
-        assertEquals(1.minutes + ScrubStep, viewModel.playing().position)
+        assertEquals(1.minutes + FineStep, viewModel.playing().position)
     }
 
     @Test
@@ -499,7 +529,7 @@ class NowPlayingViewModelTest {
 
         viewModel.onCenter()
 
-        assertEquals(listOf(1.minutes + ScrubStep * 4), playback.seekCalls)
+        assertEquals(listOf(1.minutes + FineStep * 4), playback.seekCalls)
         assertEquals(NowPlayingMode.Time, viewModel.playing().mode)
     }
 
@@ -511,7 +541,7 @@ class NowPlayingViewModelTest {
 
         advanceTimeBy(ScrubIdle + 1.milliseconds)
 
-        assertEquals(listOf(1.minutes + ScrubStep * 4), playback.seekCalls)
+        assertEquals(listOf(1.minutes + FineStep * 4), playback.seekCalls)
     }
 
     @Test
@@ -535,7 +565,7 @@ class NowPlayingViewModelTest {
         advanceTimeBy(2.milliseconds)
 
         assertEquals(NowPlayingMode.Time, viewModel.playing().mode)
-        assertEquals(listOf(1.minutes + ScrubStep), playback.seekCalls)
+        assertEquals(listOf(1.minutes + FineStep), playback.seekCalls)
     }
 
     @Test
@@ -618,7 +648,7 @@ class NowPlayingViewModelTest {
         viewModel.onCenter()
         viewModel.onTurn(1)
 
-        assertEquals(1.minutes + ScrubStep, viewModel.playing().position)
+        assertEquals(1.minutes + FineStep, viewModel.playing().position)
     }
 
     @Test
@@ -668,7 +698,7 @@ class NowPlayingViewModelTest {
         viewModel.onTurn(4)
         viewModel.onCenter()
 
-        assertEquals(listOf(ScrubStep * 4), playback.seekCalls)
+        assertEquals(listOf(FineStep * 4), playback.seekCalls)
     }
 
     @Test
