@@ -33,9 +33,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 
-/** How far one step of the wheel moves the marker in scrub. Tune it once it can be felt. */
-internal val ScrubStep: Duration = 1.seconds
-
 /** How long scrub waits for a turn before it is accepted on its own. */
 internal val ScrubIdle: Duration = 3.seconds
 
@@ -119,7 +116,8 @@ internal class NowPlayingViewModelImpl @Inject constructor(
                 val start = playbackState.startCount.first()
                 val from = marker.value?.takeIf { it.start == start }?.position ?: playbackState.position.first()
                 val end = item.duration.coerceAtLeast(Duration.ZERO)
-                marker.value = ScrubMarker(start, (from + ScrubStep * steps).coerceIn(Duration.ZERO, end))
+                val to = from + scrubDistance(steps, item.duration)
+                marker.value = ScrubMarker(start, to.coerceIn(Duration.ZERO, end))
                 acceptScrubAfterIdle()
             } else {
                 // One step of the wheel is one step of the phone's volume, which stops at its own ends.

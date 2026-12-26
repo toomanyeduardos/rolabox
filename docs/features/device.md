@@ -42,6 +42,12 @@ An item is **loaded** from the moment it starts until its queue ends. A loaded i
   is the cancel: it leaves scrub without seeking, and Now Playing stays. A second MENU goes back one
   screen. With nothing selected, a turn changes the volume, and the volume bar returns to the time
   after 2 s. The mode and the marker are the screen's own state, and the screen stack doesn't change.
+- **How far a turn moves the marker depends on how fast the wheel turns, and on the item's length.** A
+  slow turn, under one rotation a second, is for landing on a moment: 1 s for each of the 16 steps of
+  a rotation, and 2 s in an item longer than 10 minutes. From there a rotation is 10 % of the item, 20 %
+  from two rotations a second and 40 % from three, and never less than 1 s, or 2 s, for each step the
+  wheel reports. So a fast spin crosses a 1 h episode in two to three rotations, and a song of up to
+  4 minutes always moves 1 s for each step. A song and an episode of the same length move the same.
 - **Scrub belongs to the song it was selected on.** When another song is loaded, by ⏮, by ⏭ or by
   the queue moving on, or when the queue ends, scrub ends and nothing is sought: a marker is never
   applied to a song it wasn't set on. ⏮ ends scrub also when it restarts the same song: the
