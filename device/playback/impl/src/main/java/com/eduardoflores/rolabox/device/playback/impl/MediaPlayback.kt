@@ -12,9 +12,6 @@ import androidx.media3.session.MediaSession
 import arrow.core.Either
 import arrow.core.raise.either
 import arrow.core.raise.ensure
-import com.eduardoflores.rolabox.common.userdata.api.Repeat
-import com.eduardoflores.rolabox.common.userdata.api.Shuffle
-import com.eduardoflores.rolabox.common.userdata.api.UserData
 import com.eduardoflores.rolabox.common.userdata.api.UserDataRepository
 import com.eduardoflores.rolabox.common.util.ApplicationScope
 import com.eduardoflores.rolabox.common.util.NonFatalReport
@@ -121,6 +118,7 @@ private val SILENT_EVENTS = intArrayOf(
  *
  * An episode is queued alone, from [podcasts]: it starts where it was left when asked to resume, ⏮ and ⏭
  * skip by seconds, it is never shuffled or repeated, and its position is stored in the podcasts with the resume point.
+ * The podcasts sync, so while the app is in front it also follows the user's [otherPhones].
  * Playing one adds its download to [downloads] first, unless it is done or under way, and the player reads it through
  * the cache that the download writes, by the episode's own key.
  */
@@ -156,9 +154,7 @@ internal class MediaPlayback @Inject constructor(
     /** The order [items] play in, and the rounds of Repeat All. */
     private val playQueue = PlayQueue(orders)
 
-    /** [items] in the order they play, made again only when the items or their order change. */
-    private var ordered: List<PlaybackItem> = emptyList()
-    private var orderedFrom: Pair<List<PlaybackItem>, List<Int>>? = null
+    private val inPlayOrder = InPlayOrder()
 
     /** The order the player was last given, so the same one isn't sent again. */
     private var playerOrder: List<Int>? = null
@@ -177,6 +173,16 @@ internal class MediaPlayback @Inject constructor(
 
     /** What is written to [local], and of an episode to the podcasts. */
     private val writes = Writes(local, podcasts.progress, scope)
+
+    /** Where the podcasts have the episode loaded. */
+    private val podcastsPosition = PodcastsPosition()
+
+    private val otherPhones = OtherPhones(
+        podcasts.progress,
+        loaded = state.map { (it.currentItem?.id as? PlaybackItemId.Episode)?.id },
+        onLastListened = { episode -> loadIfEmpty { lastListenedQueue(episode, podcasts) } },
+        onMoved = { episode, position -> whileLoaded { player -> moveTo(position, episode, player) } },
+    )
     private var hold: Hold? = null
     private var listenedTo: Player? = null
 
@@ -379,6 +385,8 @@ internal class MediaPlayback @Inject constructor(
         index: Int,
         startAt: Duration = Duration.ZERO,
     ): Either<PlaybackError, Unit> = onPlayer { player ->
+        // The episode this one replaces was listened to up to here.
+        store(player, settled = true)
         load(source, list, by.takeUnless { source.isEpisode }, index)
         // The whole queue, so the next item is prepared before the current one ends.
         player.setMediaItems(list.map { it.toMediaItem() }, index, startAt.inWholeMilliseconds)
@@ -398,11 +406,13 @@ internal class MediaPlayback @Inject constructor(
      * Loads what was stored, paused where it was, when nothing is loaded. An item the user played in the meantime
      * stays, and so does anything the session already has. It is safe to call at any time.
      */
-    suspend fun restore() {
+    suspend fun restore() = loadIfEmpty { storedQueue(local, library, podcasts, orders) }
+
+    /** Loads what [read] gives, paused, if nothing is loaded before and after it is read. */
+    private suspend fun loadIfEmpty(read: suspend () -> StoredQueue?) {
         var empty = false
         onPlayer { empty = it.mediaItemCount == 0 }
-        if (!empty) return
-        val stored = storedQueue(local, library, podcasts, orders) ?: return
+        val stored = (if (empty) read() else null) ?: return
         val current = currentSettings()
         onPlayer { player ->
             if (player.mediaItemCount == 0) {
@@ -414,6 +424,22 @@ internal class MediaPlayback @Inject constructor(
                 refresh(player)
                 storeOrder()
             }
+        }
+    }
+
+    /** Brings here what was listened to on another phone, until it is cancelled ([OtherPhones]). */
+    suspend fun followOtherPhones() = otherPhones.follow()
+
+    /** Moves the [episode] loaded to a [position] another phone stored, unless it plays, or was moved here since. */
+    private fun moveTo(position: Duration, episode: EpisodeId, player: Player) {
+        val isPaused = hold == null && !player.playWhenReady
+        val here = player.currentPosition.milliseconds
+        val isMoved = here != position && podcastsPosition.isAt(here)
+        if (items.singleOrNull()?.id == PlaybackItemId.Episode(episode) && isPaused && isMoved) {
+            player.seekTo(position.inWholeMilliseconds)
+            podcastsPosition.readAt(position)
+            refresh(player)
+            store(player)
         }
     }
 
@@ -430,13 +456,7 @@ internal class MediaPlayback @Inject constructor(
             } else {
                 load(stored, current)
                 storeOrder()
-                resumed.set(
-                    MediaSession.MediaItemsWithStartPosition(
-                        stored.queue.map { it.toMediaItem() },
-                        stored.index,
-                        stored.position,
-                    ),
-                )
+                resumed.set(stored.toMediaItems())
                 // The session plays the items once it has them, and the order follows them (PlayOrderKeeper).
                 val current = currentSettings()
                 onPlayer { player -> follow(current, player) }
@@ -446,7 +466,7 @@ internal class MediaPlayback @Inject constructor(
     }
 
     override fun onServiceStopping(player: Player) {
-        store(player)
+        store(player, settled = true)
         forgetPlayer()
     }
 
@@ -467,11 +487,12 @@ internal class MediaPlayback @Inject constructor(
      */
     private fun load(stored: StoredQueue, settings: Settings) {
         loadItems(stored.source, stored.queue)
+        if (stored.source.isEpisode) {
+            podcastsPosition.readAt(stored.position.milliseconds)
+        }
         val places = stored.queue.map { it.place }
         val order = stored.order
-        if (order !=
-            null
-        ) {
+        if (order != null) {
             playQueue.restore(places, order.by, order.round)
         } else {
             playQueue.load(places, null, stored.index)
@@ -487,6 +508,7 @@ internal class MediaPlayback @Inject constructor(
 
     private fun loadItems(source: PlaybackSource, list: List<QueuedItem>) {
         hold = null
+        podcastsPosition.forget()
         this.source = source
         items = list.map { it.item }
         uris = list.associate { it.item.id to it.uri }
@@ -546,19 +568,24 @@ internal class MediaPlayback @Inject constructor(
         playerOrder = order
     }
 
-    // The index is where the item is in the play order, which is the list's when it isn't shuffled.
-    private fun store(player: Player) {
+    private fun store(player: Player) = store(player, settled = !(hold?.wasPlaying ?: player.playWhenReady))
+
+    // The index is where the item is in the play order, which is the list's when it isn't shuffled. A position is
+    // settled when it isn't about to change, which is when the podcasts sync it.
+    private fun store(player: Player, settled: Boolean) {
         val list = source ?: return
         val index = player.currentMediaItemIndex
         val item = items.getOrNull(index)
         if (item != null && player.mediaItemCount == items.size) {
             val position = player.currentPosition.coerceAtLeast(0).milliseconds
             val point = ResumePoint(list, item.id, playQueue.positionOf(index), position)
-            // An episode's position is the podcasts', stored with the point.
-            val episode = (item.id as? PlaybackItemId.Episode)?.let {
-                EpisodeProgress(it.id, position, player.length())
+            writes.add(Write.Point(point))
+            // An episode's position is the podcasts', stored with the point. One nobody moved since it was read from
+            // them isn't stored again: it would be the latest, over where another phone is by then.
+            val episode = item.id as? PlaybackItemId.Episode
+            if (episode != null && podcastsPosition.isNewAt(position)) {
+                writes.add(Write.Progress(episode.id, position, player.length(), settled))
             }
-            writes.add(Write.Point(point, episode))
         }
     }
 
@@ -767,13 +794,6 @@ internal class MediaPlayback @Inject constructor(
     }
 
     /**
-     * Whether it plays, buffering included. Losing the focus for a while leaves `playWhenReady` on, so that it
-     * resumes when the focus returns, but it is paused until then.
-     */
-    private fun Player.playsOrIsAboutTo(): Boolean =
-        playWhenReady && playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS
-
-    /**
      * Brings the queue up to date with the library. An item that is gone leaves it at once, and when that is the
      * current one the next item starts, or nothing is loaded when there is none after it. An item that moved is given
      * its new URI, unless it is playing: its file is already open. Given a new URI, an item that failed can be tried
@@ -854,14 +874,8 @@ internal class MediaPlayback @Inject constructor(
         val range = device.maxVolume - device.minVolume
         state.update { snapshot ->
             snapshot.copy(
-                queue = if (loaded) inPlayOrder() else emptyList(),
-                queueIndex = if (loaded) {
-                    playQueue.positionOf(player.currentMediaItemIndex).takeIf {
-                        it >= 0
-                    }
-                } else {
-                    null
-                },
+                queue = if (loaded) inPlayOrder.of(items, playQueue.order) else emptyList(),
+                queueIndex = playQueue.positionOf(player.currentMediaItemIndex).takeIf { loaded && it >= 0 },
                 isShuffled = loaded && playQueue.shuffledBy != null,
                 position = if (loaded) player.currentPosition.coerceAtLeast(0).milliseconds else Duration.ZERO,
                 isPlaying = loaded && (hold?.wasPlaying ?: player.playsOrIsAboutTo()),
@@ -884,51 +898,12 @@ internal class MediaPlayback @Inject constructor(
             items = items.toMutableList().also { it[index] = item.copy(duration = known) }
         }
     }
-
-    /** The items in the order they play, made again only when the items or the order change. */
-    private fun inPlayOrder(): List<PlaybackItem> {
-        val from = orderedFrom
-        if (from == null || from.first !== items || from.second !== playQueue.order) {
-            ordered = playQueue.order.map(items::get)
-            orderedFrom = items to playQueue.order
-        }
-        return ordered
-    }
 }
-
-/** The settings playback follows. */
-private data class Settings(val shuffle: Shuffle, val repeat: RepeatMode)
-
-private fun UserData?.toSettings() = Settings(
-    shuffle = this?.shuffle ?: Shuffle.OFF,
-    repeat = when (this?.repeat ?: Repeat.OFF) {
-        Repeat.OFF -> RepeatMode.Off
-        Repeat.ONE -> RepeatMode.One
-        Repeat.ALL -> RepeatMode.All
-    },
-)
-
-private val Shuffle.shuffledBy: ShuffledBy?
-    get() = when (this) {
-        Shuffle.OFF -> null
-        Shuffle.SONGS -> ShuffledBy.Songs
-        Shuffle.ALBUMS -> ShuffledBy.Albums
-    }
-
-private val RepeatMode.media3: Int
-    get() = when (this) {
-        RepeatMode.Off -> Player.REPEAT_MODE_OFF
-        RepeatMode.One -> Player.REPEAT_MODE_ONE
-        RepeatMode.All -> Player.REPEAT_MODE_ALL
-    }
-
-/** Where an episode is, as the podcasts store it, with the length the player knows. */
-private data class EpisodeProgress(val episode: EpisodeId, val position: Duration, val length: Duration?)
 
 /**
  * Writes what it is given in order, so a clear stays one and an order is never lost. A point is only the latest: one
- * followed by another is never written. A point that can't be written loses nothing but where to carry on from, so
- * nothing is told.
+ * followed by another is never written, and neither is an episode's position on its way to another. A point that can't
+ * be written loses nothing but where to carry on from, so nothing is told.
  */
 private class Writes(local: PlaybackLocalDataSource, progress: EpisodeProgressRepository, scope: CoroutineScope) {
     private val queue = Channel<Write>(Channel.UNLIMITED)
@@ -938,8 +913,15 @@ private class Writes(local: PlaybackLocalDataSource, progress: EpisodeProgressRe
             for (first in queue) {
                 val writes = generateSequence(first) { queue.tryReceive().getOrNull() }.toList()
                 writes.forEachIndexed { at, write ->
-                    val replaced =
-                        write is Write.Point && writes.drop(at + 1).any { it is Write.Point || it is Write.Clear }
+                    val after = writes.drop(at + 1)
+                    val replaced = when (write) {
+                        is Write.Point -> after.any { it is Write.Point || it is Write.Clear }
+
+                        is Write.Progress ->
+                            !write.settled && after.any { it is Write.Progress && it.episode == write.episode }
+
+                        else -> false
+                    }
                     if (!replaced) write.to(local, progress)
                 }
             }
@@ -958,10 +940,17 @@ private class Writes(local: PlaybackLocalDataSource, progress: EpisodeProgressRe
 private sealed interface Write {
     suspend fun to(local: PlaybackLocalDataSource, progress: EpisodeProgressRepository)
 
-    data class Point(val point: ResumePoint, val episode: EpisodeProgress? = null) : Write {
+    data class Point(val point: ResumePoint) : Write {
         override suspend fun to(local: PlaybackLocalDataSource, progress: EpisodeProgressRepository) {
             local.store(point)
-            episode?.let { progress.setPosition(it.episode, it.position, it.length) }
+        }
+    }
+
+    /** Where an episode is, with the length the player knows. */
+    data class Progress(val episode: EpisodeId, val position: Duration, val length: Duration?, val settled: Boolean) :
+        Write {
+        override suspend fun to(local: PlaybackLocalDataSource, progress: EpisodeProgressRepository) {
+            progress.setPosition(episode, position, length, settled)
         }
     }
 
@@ -1060,7 +1049,25 @@ private class StoredQueue(
     val index: Int,
     val position: Long,
     val order: StoredOrder?,
-)
+) {
+    // Unstable in Media3, and what its resumption asks for.
+    @OptIn(UnstableApi::class)
+    fun toMediaItems() = MediaSession.MediaItemsWithStartPosition(queue.map { it.toMediaItem() }, index, position)
+}
+
+/** A queue's items in the order they play, made again only when the items or their order change. */
+private class InPlayOrder {
+    private var ordered: List<PlaybackItem> = emptyList()
+    private var from: Pair<List<PlaybackItem>, List<Int>>? = null
+
+    fun of(items: List<PlaybackItem>, order: List<Int>): List<PlaybackItem> {
+        if (from?.first !== items || from?.second !== order) {
+            ordered = order.map(items::get)
+            from = items to order
+        }
+        return ordered
+    }
+}
 
 /** A stored play order, as indices into the list it is loaded with. */
 private class StoredOrder(val by: ShuffledBy, val round: List<Int>)
@@ -1093,6 +1100,13 @@ private suspend fun storedQueue(
         },
     )
 }
+
+/** The [episode] alone, where the podcasts have it, or `null` when they can't be read. */
+private suspend fun lastListenedQueue(episode: EpisodeId, podcasts: Podcasts): StoredQueue? = either {
+    val queue = podcasts.queueOf(episode).bind()
+    val position = podcasts.storedPositionOf(PlaybackItemId.Episode(episode)).bind()
+    StoredQueue(PlaybackSource.Episode(episode), queue, index = 0, position.inWholeMilliseconds, order = null)
+}.getOrNull()
 
 /**
  * The round of a stored [PlayOrder] in [list]: a song that is gone leaves it, as it leaves the queue, and a song

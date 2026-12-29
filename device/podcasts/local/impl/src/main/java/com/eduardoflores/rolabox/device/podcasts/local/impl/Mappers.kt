@@ -46,10 +46,10 @@ internal fun EpisodeRow.toRecord(): EpisodeRecord = EpisodeRecord(
     description = description,
     audioUrl = audioUrl,
     audioSizeBytes = audioSize,
-    progress = if (positionMillis != null && played != null && lastPlayedAt != null) {
+    progress = if (positionMillis != null && lastPlayedAt != null) {
         ProgressRecord(
             position = positionMillis.milliseconds,
-            isPlayed = played,
+            isPlayed = playedAt != null,
             playerLength = playerLengthMillis?.milliseconds,
             lastPlayedAt = Instant.ofEpochMilli(lastPlayedAt),
         )
@@ -57,14 +57,6 @@ internal fun EpisodeRow.toRecord(): EpisodeRecord = EpisodeRecord(
         null
     },
     leftFeedAt = leftFeedAt?.let(Instant::ofEpochMilli),
-)
-
-internal fun ProgressRecord.toEntity(episodeId: EpisodeId): ProgressEntity = ProgressEntity(
-    episodeId = episodeId.value,
-    positionMillis = position.inWholeMilliseconds,
-    played = isPlayed,
-    playerLengthMillis = playerLength?.inWholeMilliseconds,
-    lastPlayedAt = lastPlayedAt.toEpochMilli(),
 )
 
 internal fun ShowWrite.toEntity(joinedAt: Instant): ShowEntity = ShowEntity(

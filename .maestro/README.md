@@ -222,7 +222,8 @@ Build and set the emulator up as usual (`setup.sh`): the debug build then uses t
 mutes the two SDK log tags that would write the account to logcat: App Check's debug provider logs the secret, and
 Firebase Auth logs the email of every sign-in. `app/google-services.json` must be the real one.
 
-**Running.** Always through `account.sh`, which hands the account to Maestro and checks for leaks afterwards. Nothing
+**Running.** Always through `account.sh`, which hands the account to Maestro and checks for leaks afterwards. It doesn't
+start an emulator as `run.sh` does: start one and run `setup.sh` first, or it stops and says no device is connected. Nothing
 else runs them: `run.sh` with no arguments and every CI job leave out the tag `account`, `gate.sh` refuses an account
 flow, and one started any other way stops at its first step, `reset-account.yaml`, which finds no account:
 
@@ -238,8 +239,8 @@ variable whose name starts with `MAESTRO_`, so the values are never on a command
 
 **Shared steps.** An account flow starts with both, in this order:
 
-- `common/reset-account.yaml` deletes the account's synced data in Firestore: its preferences, podcast follows and
-  episode orders. Its script, `account.js`, signs in as the account through Firebase's REST APIs, with an App Check
+- `common/reset-account.yaml` deletes the account's synced data in Firestore: its preferences, podcast follows,
+  episode orders and episode progress. Its script, `account.js`, signs in as the account through Firebase's REST APIs, with an App Check
   token for the fixed secret, and the security rules let an owner delete their own documents, so no admin key is
   needed. A new kind of synced data is added to the script's list, or flows find it left from the run before. It runs
   first, since a signed-in app would sync the old data straight back.
@@ -247,11 +248,13 @@ variable whose name starts with `MAESTRO_`, so the values are never on a command
 
 `common/wait-for-sync.yaml` waits, up to a minute, until a synced preference has the value the app writes, read from
 Firestore. A flow that clears the app after changing a setting waits for it first, or the change may not have left the
-phone. Both scripts are `account.js`, whose `ACTION` is `reset` or `wait`.
+phone. `common/wait-for-progress.yaml` waits the same way for an episode's position. All three are `account.js`, whose
+`ACTION` is `reset`, `wait` or `wait-for-progress`.
 
 | Flow | Checks | Runs in |
 | --- | --- | --- |
 | `m6-12-setting-back-after-clear` | a setting changed, the app cleared and signed in again: the setting is back | about 1 min 45 s |
+| `podcasts-14-listening-back-after-clear` | an episode paused, the app cleared and signed in again: it is in Now Playing, paused at the same place | about 3 min |
 | `m1-25-sign-out-returns-to-sign-in` | Sign out returns to Sign in, and the next launch is Sign in too | about 1 min |
 
 When App Check refuses the secret, the reset fails with `HTTP 403, App attestation failed`: the secret isn't

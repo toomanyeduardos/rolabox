@@ -455,7 +455,7 @@ for photos and videos, all files, SMS and call log, location and the like.
 | Personal info → Name | Yes | Optional | Account management | Name (Google sign-in) |
 | Personal info → User IDs | Yes | Optional | Account management | Account ID |
 | Personal info → Other info | Yes | Optional | Account management | Profile photo link (Google sign-in) |
-| App activity → Other actions | Yes | Optional | App functionality | Settings and the podcasts you follow, only while signed in |
+| App activity → Other actions | Yes | Optional | App functionality | Settings, the podcasts you follow, the episode order you choose, and the episodes you listened to and where you are in each, only while signed in |
 | App activity → In-app search history | Yes | Optional | App functionality | The text of a podcast search, sent to Apple's iTunes Search API |
 | App info and performance → Crash logs | Yes | Required | Analytics | Crash reports: stack trace |
 | App info and performance → Diagnostics | Yes | Required | Analytics | Crash reports: device model, Android version, app version |

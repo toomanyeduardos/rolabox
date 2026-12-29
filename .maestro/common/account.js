@@ -1,11 +1,12 @@
-// The QA account's synced data in Firestore, for the account flows. Run by reset-account.yaml and wait-for-sync.yaml,
-// through account.sh, which gives it the account and the debug app's ids as MAESTRO_QA_* variables (README, "Account
+// The QA account's synced data in Firestore, for the account flows. Run by reset-account.yaml, wait-for-sync.yaml
+// and wait-for-progress.yaml, through account.sh, which gives it the account and the debug app's ids as MAESTRO_QA_* variables (README, "Account
 // flows"). ACTION says what it does:
 //
-//   reset   deletes the preferences, podcast follows and episode orders under users/{uid}, so a flow starts from the
-//           state of a new account
+//   reset   deletes the preferences, podcast follows, episode orders and episode progress under users/{uid}, so a flow
+//           starts from the state of a new account
 //   wait    waits until the synced preference FIELD has the value VALUE, as the app writes it: a flow can't clear the
 //           app before its change has reached Firestore, or the change is lost
+//   wait-for-progress   waits, the same way, until an episode's position past its start is there
 //
 // It signs in as the QA account itself, through the same REST APIs the Firebase SDK calls, and the security rules let
 // an owner read and delete their own documents, so it needs no admin key. Each request carries an App Check token,
@@ -18,7 +19,7 @@ if (typeof MAESTRO_QA_EMAIL === 'undefined' || typeof MAESTRO_QA_APP_CHECK_SECRE
     throw new Error('account.js: no QA account. Account flows run through .maestro/account.sh (README, "Account flows")');
 }
 
-var collections = ['podcastFollows', 'podcastEpisodeOrders'];
+var collections = ['podcastFollows', 'podcastEpisodeOrders', 'podcastProgress'];
 var preferences = 'settings/preferences';
 
 // How long `wait` waits for the app's write: a try about every second.
@@ -121,6 +122,23 @@ function wait() {
     throw new Error('account.js: ' + FIELD + ' still isn\'t ' + VALUE + ' in Firestore after ' + waitTries + ' tries');
 }
 
+// An episode's progress has its position as a map, { value, updatedAt }, in milliseconds (firebase/firestore.rules).
+function waitForProgress() {
+    for (var tries = 1; tries <= waitTries; tries++) {
+        var page = call('listing podcastProgress', 'GET', user + '/podcastProgress?pageSize=10', headers);
+        var found = page.documents || [];
+        for (var i = 0; i < found.length; i++) {
+            if (Number(found[i].fields.position.mapValue.fields.value.integerValue) > 0) {
+                console.log('account.js: an episode\'s position is in Firestore, after ' + tries + ' tries');
+                return;
+            }
+        }
+        pause(1000);
+    }
+    throw new Error('account.js: no episode\'s position is in Firestore after ' + waitTries + ' tries');
+}
+
 if (ACTION === 'reset') reset();
 else if (ACTION === 'wait') wait();
-else throw new Error('account.js: ACTION is reset or wait');
+else if (ACTION === 'wait-for-progress') waitForProgress();
+else throw new Error('account.js: ACTION is reset, wait or wait-for-progress');

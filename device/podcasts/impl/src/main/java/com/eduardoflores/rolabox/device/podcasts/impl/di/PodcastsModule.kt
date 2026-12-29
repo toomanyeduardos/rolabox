@@ -15,6 +15,7 @@ import com.eduardoflores.rolabox.device.podcasts.impl.artwork.PodcastArtworkRepo
 import com.eduardoflores.rolabox.device.podcasts.impl.artwork.PodcastArtworkScheduler
 import com.eduardoflores.rolabox.device.podcasts.impl.artwork.WorkManagerPodcastArtworkScheduler
 import com.eduardoflores.rolabox.device.podcasts.impl.follow.EpisodeOrdersSyncer
+import com.eduardoflores.rolabox.device.podcasts.impl.follow.EpisodeProgressSyncer
 import com.eduardoflores.rolabox.device.podcasts.impl.follow.FollowCheckLog
 import com.eduardoflores.rolabox.device.podcasts.impl.follow.FollowCheckOnProcessStart
 import com.eduardoflores.rolabox.device.podcasts.impl.follow.FollowCheckScheduler
@@ -51,9 +52,6 @@ abstract class PodcastsModule {
         scheduler: WorkManagerPodcastArtworkScheduler,
     ): PodcastArtworkScheduler
 
-    @Binds
-    internal abstract fun bindsEpisodeDownloads(downloads: PlaybackEpisodeDownloads): EpisodeDownloads
-
     /** Each start of the process requests the follow check. */
     @Binds
     @IntoSet
@@ -73,7 +71,7 @@ abstract class FollowCheckModule {
 }
 
 /**
- * Adds the follows, and the choices of episode order, to what sync runs, with the
+ * Adds the follows, the choices of episode order and the progress of the episodes to what sync runs, with the
  * scheduler the follows' `Syncer` requests feed reads from. It's apart from [PodcastsModule] so that a test that
  * replaces the repositories keeps the `Syncer`s in the graph, as the preferences' is kept.
  */
@@ -89,6 +87,15 @@ abstract class FollowsSyncerModule {
     @IntoSet
     internal abstract fun bindsEpisodeOrdersSyncer(syncer: EpisodeOrdersSyncer): Syncer
 
+    /** Where the user is in each episode syncs apart from both. */
+    @Binds
+    @IntoSet
+    internal abstract fun bindsEpisodeProgressSyncer(syncer: EpisodeProgressSyncer): Syncer
+
     @Binds
     internal abstract fun bindsFollowCheckScheduler(scheduler: WorkManagerFollowCheckScheduler): FollowCheckScheduler
+
+    /** An unfollow that arrives by sync deletes the show's downloads. */
+    @Binds
+    internal abstract fun bindsEpisodeDownloads(downloads: PlaybackEpisodeDownloads): EpisodeDownloads
 }

@@ -1,7 +1,7 @@
-# Playback: Shuffle, Repeat and closing the app
+# Playback: Shuffle, Repeat, closing the app and listening on another phone
 
-What Shuffle, Repeat and Shuffle Songs do, and what closing the app does. This is a living doc: a ticket that changes the
-behaviour updates it. The architecture behind it is
+What Shuffle, Repeat and Shuffle Songs do, what closing the app does, and what comes from the user's other phones. This
+is a living doc: a ticket that changes the behaviour updates it. The architecture behind it is
 [ADR-006](../adr/006-library-artwork-and-playback.md).
 
 ## The two settings
@@ -129,3 +129,17 @@ back as it was. It stays on the phone and is never synced (ADR-006, rule 11).
   comes back. A queue stored shuffled and restored with Shuffle off is in the list's order, at the
   stored song, as if Shuffle had been turned off while it played.
 
+
+## Listening on another phone
+
+While signed in, an episode listened to on one phone can be picked up on another (what syncs is in
+[podcasts.md](podcasts.md#listening-on-more-than-one-phone)).
+
+- **With nothing loaded, the episode listened to last is loaded, paused, where it was left,** when the
+  app is opened or as sync brings it while the app is open. Only an episode last listened to on
+  *another* phone is: a phone never brings back its own after its queue ended.
+- **What is loaded always stays,** a paused song or episode too, and nothing that plays is interrupted.
+- **The same episode, paused here, goes on to where the other phone left it.**
+- **None is loaded when** it is played, or its show isn't in this phone's library, or something else was
+  listened to later on this phone among the podcasts. An older episode isn't loaded in its place.
+- Songs don't sync, so a song played on another phone is never loaded.

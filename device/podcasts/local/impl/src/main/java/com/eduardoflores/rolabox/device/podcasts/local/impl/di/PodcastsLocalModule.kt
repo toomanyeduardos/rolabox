@@ -9,6 +9,7 @@ import com.eduardoflores.rolabox.device.podcasts.local.impl.FilePodcastArtworkLo
 import com.eduardoflores.rolabox.device.podcasts.local.impl.PodcastsDao
 import com.eduardoflores.rolabox.device.podcasts.local.impl.PodcastsDatabase
 import com.eduardoflores.rolabox.device.podcasts.local.impl.ProgressDao
+import com.eduardoflores.rolabox.device.podcasts.local.impl.ProgressSyncDao
 import com.eduardoflores.rolabox.device.podcasts.local.impl.RoomEpisodeProgressLocalDataSource
 import com.eduardoflores.rolabox.device.podcasts.local.impl.RoomPodcastsLocalDataSource
 import dagger.Binds
@@ -48,5 +49,8 @@ abstract class PodcastsLocalModule {
 
         @Provides
         fun providesProgressDao(database: PodcastsDatabase): ProgressDao = database.progressDao()
+
+        @Provides
+        fun providesProgressSyncDao(database: PodcastsDatabase): ProgressSyncDao = database.progressSyncDao()
     }
 }

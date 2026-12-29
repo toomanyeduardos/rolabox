@@ -42,3 +42,10 @@ internal fun artworkChangesOf(item: PlaybackItem, artwork: ArtworkRepository, po
 
 /** The length of the item playing as the player knows it, or `null` before it does. */
 internal fun Player.length(): Duration? = duration.takeIf { it != C.TIME_UNSET && it > 0 }?.milliseconds
+
+/**
+ * Whether it plays, buffering included. Losing the focus for a while leaves `playWhenReady` on, so that it resumes when
+ * the focus returns, but it is paused until then.
+ */
+internal fun Player.playsOrIsAboutTo(): Boolean =
+    playWhenReady && playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS

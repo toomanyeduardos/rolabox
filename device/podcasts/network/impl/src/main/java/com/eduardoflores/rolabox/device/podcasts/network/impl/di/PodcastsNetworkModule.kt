@@ -4,6 +4,7 @@ import com.eduardoflores.rolabox.device.podcasts.network.api.AudioNetworkDataSou
 import com.eduardoflores.rolabox.device.podcasts.network.api.ConnectionNetworkDataSource
 import com.eduardoflores.rolabox.device.podcasts.network.api.DirectoryNetworkDataSource
 import com.eduardoflores.rolabox.device.podcasts.network.api.EpisodeOrdersNetworkDataSource
+import com.eduardoflores.rolabox.device.podcasts.network.api.EpisodeProgressNetworkDataSource
 import com.eduardoflores.rolabox.device.podcasts.network.api.FeedNetworkDataSource
 import com.eduardoflores.rolabox.device.podcasts.network.api.FollowsNetworkDataSource
 import com.eduardoflores.rolabox.device.podcasts.network.api.ImageNetworkDataSource
@@ -11,6 +12,7 @@ import com.eduardoflores.rolabox.device.podcasts.network.impl.ConnectivityConnec
 import com.eduardoflores.rolabox.device.podcasts.network.impl.DeviceCountry
 import com.eduardoflores.rolabox.device.podcasts.network.impl.DirectorySearchUrl
 import com.eduardoflores.rolabox.device.podcasts.network.impl.FirestoreEpisodeOrdersNetworkDataSource
+import com.eduardoflores.rolabox.device.podcasts.network.impl.FirestoreEpisodeProgressNetworkDataSource
 import com.eduardoflores.rolabox.device.podcasts.network.impl.FirestoreFollowsNetworkDataSource
 import com.eduardoflores.rolabox.device.podcasts.network.impl.HttpsFirstInterceptor
 import com.eduardoflores.rolabox.device.podcasts.network.impl.ITunesDirectoryNetworkDataSource
@@ -56,6 +58,11 @@ abstract class PodcastsNetworkModule {
     internal abstract fun bindsEpisodeOrdersNetworkDataSource(
         dataSource: FirestoreEpisodeOrdersNetworkDataSource,
     ): EpisodeOrdersNetworkDataSource
+
+    @Binds
+    internal abstract fun bindsEpisodeProgressNetworkDataSource(
+        dataSource: FirestoreEpisodeProgressNetworkDataSource,
+    ): EpisodeProgressNetworkDataSource
 
     @Binds
     internal abstract fun bindsImageNetworkDataSource(dataSource: OkHttpImageNetworkDataSource): ImageNetworkDataSource

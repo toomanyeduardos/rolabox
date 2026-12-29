@@ -21,9 +21,10 @@ private const val OLDEST_FIRST = "(o.value = 'Oldest' OR (COALESCE(o.value, 'Fee
 // An episode and its progress, null when it was never started.
 private const val EPISODES = "SELECT e.id AS id, e.showId AS showId, e.itemKey AS itemKey, e.title AS title, " +
     "e.publishedAt AS publishedAt, e.lengthMillis AS lengthMillis, e.description AS description, " +
-    "e.audioUrl AS audioUrl, e.audioSize AS audioSize, p.positionMillis AS positionMillis, p.played AS played, " +
+    "e.audioUrl AS audioUrl, e.audioSize AS audioSize, p.positionMillis AS positionMillis, p.playedAt AS playedAt, " +
     "p.playerLengthMillis AS playerLengthMillis, p.lastPlayedAt AS lastPlayedAt, e.leftFeedAt AS leftFeedAt " +
-    "FROM episodes e LEFT JOIN progress p ON p.episodeId = e.id"
+    "FROM episodes e JOIN shows s ON s.id = e.showId " +
+    "LEFT JOIN progress p ON p.directoryId = s.directoryId AND p.itemKey = e.itemKey"
 
 /** The shows, their episodes and the follows. */
 @Suppress("TooManyFunctions") // One interface for the part's lists, and the steps of its transactions.
@@ -67,7 +68,7 @@ internal interface PodcastsDao {
     // In the show's order: the dated episodes newest or oldest first, the same date in the order they were added or
     // its reverse, and the undated ones last, as newest first lists them in either order.
     @Query(
-        "$EPISODES JOIN shows s ON s.id = e.showId LEFT JOIN episodeOrders o ON o.directoryId = s.directoryId " +
+        "$EPISODES LEFT JOIN episodeOrders o ON o.directoryId = s.directoryId " +
             "WHERE e.showId = :showId ORDER BY e.publishedAt IS NULL, " +
             "CASE WHEN $OLDEST_FIRST THEN e.publishedAt END, " +
             "CASE WHEN $OLDEST_FIRST AND e.publishedAt IS NOT NULL THEN e.id END, " +
@@ -333,15 +334,102 @@ internal interface PodcastsDao {
     }
 }
 
-/** The progress of the episodes. */
+/** The progress of the episodes, as playback stores and follows it. */
 @Dao
 internal interface ProgressDao {
-    @Query("SELECT EXISTS(SELECT 1 FROM episodes WHERE id = :episodeId)")
-    suspend fun hasEpisode(episodeId: Long): Boolean
+    @Query(
+        "SELECT s.directoryId AS directoryId, e.itemKey AS itemKey " +
+            "FROM episodes e JOIN shows s ON s.id = e.showId WHERE e.id = :episodeId",
+    )
+    suspend fun keyOf(episodeId: Long): ProgressKeyRow?
+
+    @Query("SELECT * FROM progress WHERE directoryId = :directoryId AND itemKey = :itemKey")
+    suspend fun get(directoryId: String, itemKey: String): ProgressEntity?
 
     @Upsert
     suspend fun upsert(progress: ProgressEntity)
+
+    /**
+     * Replaces the episode's progress with what [replace] makes of the one stored now, and returns whether the episode
+     * is there.
+     */
+    @Transaction
+    suspend fun replace(
+        episodeId: Long,
+        replace: (key: ProgressKeyRow, stored: ProgressEntity?) -> ProgressEntity,
+    ): Boolean {
+        val key = keyOf(episodeId) ?: return false
+        upsert(replace(key, get(key.directoryId, key.itemKey)))
+        return true
+    }
+
+    // The most recent progress alone decides: when it isn't one to give, an older one isn't what was listened to last.
+    @Query(
+        "SELECT e.id FROM " +
+            "(SELECT * FROM progress ORDER BY lastPlayedAt DESC, directoryId, itemKey LIMIT 1) p " +
+            "JOIN shows s ON s.directoryId = p.directoryId " +
+            "JOIN episodes e ON e.showId = s.id AND e.itemKey = p.itemKey " +
+            "WHERE p.fromSync = 1 AND p.playedAt IS NULL AND p.positionMillis > 0",
+    )
+    fun observeLastListenedElsewhere(): Flow<Long?>
+
+    @Query(
+        "SELECT p.positionMillis FROM episodes e JOIN shows s ON s.id = e.showId " +
+            "JOIN progress p ON p.directoryId = s.directoryId AND p.itemKey = e.itemKey " +
+            "WHERE e.id = :episodeId AND p.fromSync = 1 AND p.playedAt IS NULL",
+    )
+    fun observePositionElsewhere(episodeId: Long): Flow<Long?>
 }
+
+/** The progress that syncs, and how far it was read from the cloud. */
+@Dao
+internal interface ProgressSyncDao {
+    @Query("SELECT * FROM progress WHERE directoryId = :directoryId AND itemKey = :itemKey")
+    suspend fun get(directoryId: String, itemKey: String): ProgressEntity?
+
+    @Upsert
+    suspend fun upsert(progress: ProgressEntity)
+
+    @Query("SELECT * FROM progress WHERE pendingUpload = 1")
+    suspend fun getPending(): List<ProgressEntity>
+
+    @Query("UPDATE progress SET pendingUpload = 1")
+    suspend fun markAllPending()
+
+    @Query("SELECT * FROM progressSync")
+    suspend fun getSync(): ProgressSyncEntity?
+
+    @Upsert
+    suspend fun upsertSync(sync: ProgressSyncEntity)
+
+    @Query("UPDATE progressSync SET readUpTo = :readUpTo")
+    suspend fun setReadUpTo(readUpTo: Long)
+
+    /** Returns how far the user's progress was read. Another user than the last one starts over. */
+    @Transaction
+    suspend fun startSync(userId: String): Long? {
+        val sync = getSync()
+        if (sync?.userId == userId) return sync.readUpTo
+        markAllPending()
+        upsertSync(ProgressSyncEntity(userId = userId, readUpTo = null))
+        return null
+    }
+
+    /** Stores what [resolve] makes of each of [keys] and its progress stored now. Only what changed is written. */
+    @Transaction
+    suspend fun applySynced(
+        keys: List<ProgressKeyRow>,
+        resolve: (key: ProgressKeyRow, stored: ProgressEntity?) -> ProgressEntity,
+    ) {
+        keys.forEach { key ->
+            val stored = get(key.directoryId, key.itemKey)
+            val applied = resolve(key, stored)
+            if (applied != stored) upsert(applied)
+        }
+    }
+}
+
+internal data class ProgressKeyRow(val directoryId: String, val itemKey: String)
 
 internal data class OwnerRow(val ownerKey: String, val name: String?)
 
@@ -369,7 +457,7 @@ internal data class EpisodeRow(
     val audioUrl: String,
     val audioSize: Long?,
     val positionMillis: Long?,
-    val played: Boolean?,
+    val playedAt: Long?,
     val playerLengthMillis: Long?,
     val lastPlayedAt: Long?,
     val leftFeedAt: Long?,

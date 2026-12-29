@@ -64,12 +64,12 @@ class AssembledGraphTest {
     // Each part with synced data adds its own Syncer (ADR-001, rule 58). The classes are internal to the
     // parts, so they are told apart by name.
     @Test
-    fun sync_runsThePreferencesFollowsAndEpisodeOrdersSyncersAndNoOther() {
+    fun sync_runsThePreferencesFollowsEpisodeOrdersAndEpisodeProgressSyncersAndNoOther() {
         assertEquals(
-            setOf("PreferencesSyncer", "FollowsSyncer", "EpisodeOrdersSyncer"),
+            setOf("PreferencesSyncer", "FollowsSyncer", "EpisodeOrdersSyncer", "EpisodeProgressSyncer"),
             syncers.map { it::class.simpleName }.toSet(),
         )
-        assertEquals(3, syncers.size)
+        assertEquals(4, syncers.size)
     }
 
     private fun accountRow() = runBlocking {
