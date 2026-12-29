@@ -9,6 +9,8 @@ import com.eduardoflores.rolabox.common.testing.FakeNonFatalReport
 import com.eduardoflores.rolabox.device.podcasts.api.EpisodeId
 import com.eduardoflores.rolabox.device.podcasts.api.EpisodeOrder
 import com.eduardoflores.rolabox.device.podcasts.api.ShowId
+import com.eduardoflores.rolabox.device.podcasts.local.api.ProgressRecord
+import java.time.Instant
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -120,6 +122,46 @@ class PodcastsMigrationTest {
         assertEquals(EpisodeOrder.Newest, show.episodeOrder)
         assertEquals(listOf("New", "Old"), local.observeEpisodesByShow(ShowId(1)).first().getOrNull()?.map { it.title })
         assertEquals(emptyMap<Any, Any>(), local.getSyncedEpisodeOrders().getOrNull())
+        database.close()
+    }
+
+    // Version 4 keeps progress by what names its episode across phones, and nothing of it was uploaded yet.
+    @Test
+    fun version3_keepsEveryPositionAndPlayed_andUploadsThem() = runTest {
+        val file = context.getDatabasePath("podcasts-3-data.db")
+        ExportedSchemas.create(file, 3)
+        SQLiteDatabase.openDatabase(file.path, null, SQLiteDatabase.OPEN_READWRITE).use { db ->
+            db.execSQL(
+                "INSERT INTO shows (directoryId, feedUrl, title, titleSortKey, ownerName, ownerKey, ownerSortKey, " +
+                    "joinedAt) VALUES ('itunes-1', 'https://example.com/feed', 'The Daily', 'daily', 'NY Times', " +
+                    "'ny times', 'ny times', 1)",
+            )
+            db.execSQL(
+                "INSERT INTO episodes (showId, itemKey, guid, title, audioUrl, listedAt) " +
+                    "VALUES (1, 'g1', 'g1', 'Partly', 'https://example.com/1.mp3', 1), " +
+                    "(1, 'g2', 'g2', 'Played', 'https://example.com/2.mp3', 1), " +
+                    "(1, 'g3', 'g3', 'Never', 'https://example.com/3.mp3', 1)",
+            )
+            db.execSQL(
+                "INSERT INTO progress (episodeId, positionMillis, played, playerLengthMillis, lastPlayedAt) " +
+                    "VALUES (1, 720000, 0, NULL, 2), (2, 1800000, 1, 1860000, 3)",
+            )
+        }
+
+        val database = open(file.path)
+        val local = RoomPodcastsLocalDataSource(
+            database.podcastsDao(),
+            UnconfinedTestDispatcher(),
+            FakeNonFatalReport(),
+            FakeLastWriteWins(),
+        )
+
+        suspend fun progressOf(id: Long) = local.getEpisode(EpisodeId(id)).getOrNull()?.progress
+        assertEquals(ProgressRecord(12.minutes, false, null, Instant.ofEpochMilli(2)), progressOf(1))
+        assertEquals(ProgressRecord(30.minutes, true, 31.minutes, Instant.ofEpochMilli(3)), progressOf(2))
+        assertEquals(null, progressOf(3))
+        assertEquals(listOf("g1", "g2"), database.progressSyncDao().getPending().map { it.itemKey }.sorted())
+        assertEquals(null, database.progressDao().observeLastListenedElsewhere().first())
         database.close()
     }
 

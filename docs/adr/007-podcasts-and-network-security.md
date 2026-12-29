@@ -10,6 +10,10 @@
   episodes are ordered, and how far ⏮ and ⏭ skip moved to
   [`docs/features/podcasts.md`](../features/podcasts.md). Rules 1 to 15 keep their former ADR-031
   numbers.
+- **Revised 2026-12-25:** Positions and played state sync, one document per episode (podcasts/14):
+  listening on two phones is common enough to be worth it, and uploading only settled positions and
+  reading only what changed keeps the writes and reads low. Rule 10 changed, and rules 24 to 27 are
+  new.
 
 ## Context
 
@@ -38,7 +42,7 @@ itself talks to must be HTTPS.
 
 `:device:podcasts:{api,impl,testing}`, with `:device:podcasts:local:{api,impl}` (the Room database and
 artwork files) and `:device:podcasts:network:{api,impl}` (the directory, feeds, images, and the
-follows and episode orders in Firestore), and the screens in `:device:podcasts:ui:{api,impl}`.
+follows, episode orders and progress in Firestore), and the screens in `:device:podcasts:ui:{api,impl}`.
 Search is part of it (ADR-001).
 
 ### What is kept, and where
@@ -63,12 +67,26 @@ Search is part of it (ADR-001).
 - **An episode plays alone**: never shuffled or repeated, and ⏮ and ⏭ skip within it, as
   [`docs/features/podcasts.md`](../features/podcasts.md) says.
 
-### Syncing follows and episode orders
+### Syncing follows, episode orders and progress
 
 Follows sync one document per show, `users/{uid}/podcastFollows/{showKey}`, last-write-wins on
 `updatedAt`; an unfollow is kept as `followed: false`, and sync never deletes one (ADR-003 deletes
 them with the account). A show's episode order, when the user chooses one, syncs the same way in
-`users/{uid}/podcastEpisodeOrders/{showKey}`. Positions, played state and downloads don't sync.
+`users/{uid}/podcastEpisodeOrders/{showKey}`. Downloads don't sync.
+
+**Progress**, the position in an episode and whether it is played, syncs one document per episode,
+`users/{uid}/podcastProgress/{showKey}_{SHA-256 of its item key}`, with `position` and `played` as a
+`{ value, updatedAt }` field each. `played` is absent until the episode is played and only ever
+`true`, so a phone where it isn't played has nothing to win with, and played stays played.
+
+A user has hundreds of episodes, where they have a few dozen follows, so progress isn't read whole on
+each sync. Each write carries `syncedAt`, the server's time. A phone keeps the latest one it read, and
+asks for what was written after it, less ten minutes for writes that arrive out of order. It uploads
+only the progress marked as changed on it. Playback stores a position every few seconds, and only a
+settled one (a pause, a stop, an end, another episode) asks for a sync.
+
+On the phone, progress is kept by its show's directory id and its item key, not by the database's own
+id, so it can arrive before its show joins the library.
 
 ### Plain HTTP only for podcasts
 
@@ -99,7 +117,12 @@ literal is written only in the podcasts area and in tests.
 - **Caching search answers in the database.** Fills the user's data with shows they never chose.
 - **Downloading with WorkManager and our own files.** Media3's `DownloadManager` shares the player's
   cache and resumes on its own.
-- **Syncing positions and played state.** High-frequency writes for little gain on a phone-first app.
+- **Uploading every stored position.** A write every few seconds of playback, for a position that is
+  about to change.
+- **A show's progress in one document.** Far fewer reads, but the security rules can't check each
+  entry of a map (ADR-003, rule 23), and a long show would near Firestore's limit for a document.
+- **Reading all progress on each sync,** as follows are. Hundreds of reads each time the app opens,
+  out of the Spark plan's 50,000 a day for every user.
 - **HTTPS only, everywhere.** A large share of feeds and enclosures would stop working.
 - **Cleartext allowed per podcast host.** Hosts are unknown until a feed names them.
 
@@ -108,6 +131,8 @@ literal is written only in the podcasts area and in tests.
 - Podcasts work in no-account mode, signed out, and offline for what was downloaded.
 - Apple sees the search text and the country, and every publisher sees the phone's IP address.
 - A host that drops packets on HTTPS costs one timeout per request before plain HTTP.
+- An episode with no GUID is known by its enclosure's URL, so one whose URL differs from phone to
+  phone doesn't share its progress.
 - Every new service Rolabox talks to changes the network security config and its test.
 
 ## Rules
@@ -137,7 +162,7 @@ literal is written only in the podcasts area and in tests.
 9. `[convention]` With Use Mobile Data off, no byte of an episode is fetched over a metered network.
    The setting doesn't sync, and is in the Podcasts list of the device's settings.
 10. `[convention]` Follows sync one document per show, last-write-wins on `updatedAt`, and an
-    unfollow is kept as `followed: false`. Positions, played state and downloads don't sync.
+    unfollow is kept as `followed: false`. Progress syncs by rules 24 to 27. Downloads don't sync.
 11. `[convention]` Playing an episode queues it alone, and an episode is never shuffled or repeated.
     What ⏮ and ⏭ do during an episode is `docs/features/podcasts.md`'s, the same on every way in.
 12. `[convention]` An episode's artwork is downloaded by the podcasts part, stored at one size, and
@@ -171,8 +196,21 @@ literal is written only in the podcasts area and in tests.
 23. `[enforced]` The security rules of `users/{uid}/podcastEpisodeOrders/{showKey}` allow its owner
     only, with `hasOnly` and `hasAll` on `value` and `updatedAt`, `value` one of `Newest`, `Oldest`
     and `Feed`, don't let an update move `updatedAt` back, and have emulator tests for each case.
+24. `[convention]` An episode's progress syncs one document per episode,
+    `users/{uid}/podcastProgress/{progressKey}`, last-write-wins on `position` and on `played`, each
+    on its own `updatedAt`. An episode never goes back to unplayed, and sync never deletes progress.
+25. `[convention]` A sync reads only the progress written since the last one, by the server's
+    `syncedAt`, and writes only what changed on the phone. It never reads the whole collection again
+    for the same user.
+26. `[convention]` Only a settled position asks for a sync: a pause, a stop, an end, or another
+    episode. The positions stored while an episode plays don't.
+27. `[enforced]` The security rules of `users/{uid}/podcastProgress/{progressKey}` allow its owner
+    only, with `hasOnly` on `showKey`, `episodeKey`, `position`, `played` and `syncedAt`, a key made
+    of the show's and a SHA-256, `played` only `true` and never removed, and `syncedAt` only the
+    server's time, don't let an update move either `updatedAt` back, and have emulator tests for each
+    case.
 
-**Conformance.** Rules 13 and 18 are Rolabox's own detekt rules, with unit tests. Rules 14 and 23
-are `firebase/test/firestore.rules.test.mjs`, run in CI against the emulator. Rule 16 is `NetworkSecurityConfigTest` in `:app`'s unit tests. Rule 19 is
+**Conformance.** Rules 13 and 18 are Rolabox's own detekt rules, with unit tests. Rules 14, 23
+and 27 are `firebase/test/firestore.rules.test.mjs`, run in CI against the emulator. Rule 16 is `NetworkSecurityConfigTest` in `:app`'s unit tests. Rule 19 is
 `HttpsFirstInterceptorTest` in `:device:podcasts:network:impl` and `HttpsFirstDataSourceTest` in
 `:device:playback:impl`.

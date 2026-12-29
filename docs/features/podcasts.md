@@ -1,4 +1,4 @@
-# Podcasts: found feeds, listed shows, episode order, the Episode screen and skips
+# Podcasts: found feeds, listed shows, episode order, listening on two phones, the Episode screen and skips
 
 How podcasts behave for the user. This is a living doc: a ticket that changes the behaviour updates
 it. The architecture behind it is [ADR-007](../adr/007-podcasts-and-network-security.md).
@@ -60,6 +60,23 @@ Podcasts lists the owners that have a listed show, and an owner's screen lists i
   is played. A show listed `Newest` opens on its first row. This is only where the highlight starts
   the first time the entry is shown; after that the highlight is the entry's saved state. Played
   episodes stay in the list.
+
+## Listening on more than one phone
+
+While signed in, **where the user is in each episode, and which are played, sync.** Downloads don't.
+
+- **The dots say it:** a full dot is unplayed, a half dot partly played, and no dot is played. An
+  episode played on one phone loses its dot on the others, downloaded there or not.
+- **The newer position wins.** An episode played on any phone is played on all, and never goes back to
+  unplayed, even when another phone is at an earlier place in it.
+- **A position syncs when it settles:** on a pause, on closing the app, at the end, or when another
+  episode is played. Not every few seconds while it plays.
+- **An episode's progress is kept even when its show isn't in a phone's library,** and applies once the
+  show joins it. The show isn't added for it.
+- **Without an account,** progress stays on the phone. The first sign-in uploads what was there and
+  merges it.
+- The episode listened to last can also be in the other phone's Now Playing:
+  [playback.md](playback.md#listening-on-another-phone).
 
 ## The Episode screen
 

@@ -2,12 +2,16 @@ package com.eduardoflores.rolabox.device.podcasts.impl
 
 import arrow.core.left
 import arrow.core.right
+import com.eduardoflores.rolabox.common.sync.api.SyncTimestamp
+import com.eduardoflores.rolabox.common.sync.api.SyncedValue
 import com.eduardoflores.rolabox.device.podcasts.api.DirectoryEpisode
 import com.eduardoflores.rolabox.device.podcasts.api.DirectoryId
 import com.eduardoflores.rolabox.device.podcasts.api.DirectoryShow
 import com.eduardoflores.rolabox.device.podcasts.api.EpisodeId
+import com.eduardoflores.rolabox.device.podcasts.api.EpisodeKey
 import com.eduardoflores.rolabox.device.podcasts.api.PlayedState
 import com.eduardoflores.rolabox.device.podcasts.api.PodcastError
+import com.eduardoflores.rolabox.device.podcasts.api.SyncedProgress
 import com.eduardoflores.rolabox.device.podcasts.impl.follow.FakeFollowCheckScheduler
 import com.eduardoflores.rolabox.device.podcasts.testing.FakePodcastsLocalDataSource
 import java.time.Clock
@@ -16,6 +20,7 @@ import java.time.ZoneOffset
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -24,7 +29,7 @@ class EpisodeProgressRepositoryImplTest {
     private val local = FakePodcastsLocalDataSource()
     private val clock = Clock.fixed(Instant.ofEpochMilli(NOW), ZoneOffset.UTC)
     private val podcasts = PodcastsRepositoryImpl(local, FakeEpisodeDownloads(), clock, FakeFollowCheckScheduler())
-    private val progress = EpisodeProgressRepositoryImpl(local, local, clock)
+    private val progress = EpisodeProgressRepositoryImpl(local, local, clock, ProgressSettled())
 
     private suspend fun episodeOf(feedLength: Duration?): EpisodeId = podcasts.addEpisode(
         DirectoryShow(DirectoryId.itunes(1), "The Daily", "NY Times", "https://example.com/feed"),
@@ -130,6 +135,33 @@ class EpisodeProgressRepositoryImplTest {
         progress.setPosition(id, Duration.ZERO, length = 30.minutes)
 
         assertEquals(PlayedState.Unplayed, stateOf(id))
+    }
+
+    @Test
+    fun onlyAPositionFromAnotherPhone_isElsewheres() = runTest {
+        val id = episodeOf(30.minutes)
+        progress.setPosition(id, 10.minutes, length = 30.minutes)
+        assertEquals(null.right(), progress.observePositionElsewhere(id).first())
+
+        val later = SyncedProgress(SyncedValue(20.minutes, SyncTimestamp(NOW + 1)), playedAt = null)
+        local.applySyncedProgress(mapOf(EpisodeKey(DirectoryId.itunes(1), "g1") to later))
+
+        assertEquals(20.minutes.right(), progress.observePositionElsewhere(id).first())
+
+        progress.setPosition(id, 21.minutes, length = 30.minutes)
+        assertEquals(null.right(), progress.observePositionElsewhere(id).first())
+    }
+
+    // Storing the same place again isn't listening, and must not win over what another phone stores meanwhile.
+    @Test
+    fun theSamePositionAgain_keepsItsTime() = runTest {
+        val id = episodeOf(30.minutes)
+        progress.setPosition(id, 10.minutes, length = 30.minutes)
+        val before = local.syncedProgress
+
+        progress.setPosition(id, 10.minutes, length = 30.minutes)
+
+        assertEquals(before, local.syncedProgress)
     }
 
     @Test

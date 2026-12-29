@@ -139,5 +139,46 @@ service cloud.firestore {
         && isValidEpisodeOrder(request.resource.data)
         && request.resource.data.updatedAt >= resource.data.updatedAt;
     }
+
+    // Where the user is in an episode (ADR-007): one document per episode, named by its show's directory id and the
+    // SHA-256 of episodeKey, what identifies the episode within its show. position and played are fields of their own,
+    // each { value, updatedAt }, which devices resolve with last-write-wins, checked as ADR-003 rule 23 says. played is
+    // absent until the episode is played, and only ever true: an episode never goes back to unplayed. syncedAt is the
+    // server's time of the write, which is what lets a phone read only what changed since it last did. Sync never
+    // deletes one. Only deleting the account does, and then it deletes every one (ADR-003).
+    function isValidProgressField(field) {
+      return field is map
+        && field.keys().hasOnly(['value', 'updatedAt'])
+        && field.keys().hasAll(['value', 'updatedAt'])
+        && field.updatedAt is timestamp
+        && field.updatedAt <= request.time + duration.value(1, 'd');
+    }
+
+    function isValidProgress(data, progressKey) {
+      return data.keys().hasOnly(['showKey', 'episodeKey', 'position', 'played', 'syncedAt'])
+        && data.keys().hasAll(['showKey', 'episodeKey', 'position', 'syncedAt'])
+        && progressKey.matches('itunes-[0-9]+_[0-9a-f]{64}')
+        && data.showKey is string
+        && progressKey.split('_')[0] == data.showKey
+        && data.episodeKey is string
+        && data.episodeKey.size() >= 1
+        && data.episodeKey.size() <= 2048
+        && isValidProgressField(data.position)
+        && data.position.value is int
+        && data.position.value >= 0
+        && data.position.value <= 2592000000
+        && (!('played' in data) || (isValidProgressField(data.played) && data.played.value == true))
+        && data.syncedAt == request.time;
+    }
+
+    match /users/{uid}/podcastProgress/{progressKey} {
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && isValidProgress(request.resource.data, progressKey);
+      allow update: if isOwner(uid)
+        && isValidProgress(request.resource.data, progressKey)
+        && request.resource.data.episodeKey == resource.data.episodeKey
+        && isNotOlder('position')
+        && isNotOlder('played');
+    }
   }
 }

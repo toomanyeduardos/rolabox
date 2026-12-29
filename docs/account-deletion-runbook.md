@@ -20,7 +20,7 @@ signed in as an owner.
 ## 2. Delete the synced data
 
 Everything the account has in Firestore lives under `users/{uid}`: `settings/preferences` and the
-`podcastFollows` collection (ADR-003, "Deleting an account").
+`podcastFollows`, `podcastEpisodeOrders` and `podcastProgress` collections (ADR-003, "Deleting an account").
 
 With the CLI (recommended, deletes everything under the user at once):
 
@@ -28,8 +28,8 @@ With the CLI (recommended, deletes everything under the user at once):
 firebase firestore:delete "users/<uid>" --recursive --project <production-project-id>
 ```
 
-Or in the console: **Firestore Database → `users` → `<uid>`**, then delete the `podcastFollows` and
-`settings` collections (⋮ → Delete collection). Check that `users/<uid>` has nothing left.
+Or in the console: **Firestore Database → `users` → `<uid>`**, then delete the `podcastFollows`,
+`podcastEpisodeOrders`, `podcastProgress` and `settings` collections (⋮ → Delete collection). Check that `users/<uid>` has nothing left.
 
 If the app ever syncs a new kind of data, its `Syncer`'s `deleteRemote` says where it lives. Check
 that this step still covers it.

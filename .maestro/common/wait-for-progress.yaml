@@ -1,0 +1,8 @@
+# Waits until the app has written an episode's position to Firestore, so a flow can clear the app without losing it.
+# Only for flows tagged `account`, which run through account.sh (README, "Account flows"). The work is in account.js.
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
+---
+- runScript:
+    file: account.js
+    env:
+      ACTION: wait-for-progress

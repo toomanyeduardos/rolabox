@@ -61,20 +61,34 @@ internal data class EpisodeEntity(
 )
 
 /**
- * Where an episode is, apart from the episode, so reading its feed again never touches it. [playerLengthMillis] is
- * the length the player knew, which replaces the feed's.
+ * Where an episode is, by its show's directory id and its item key, apart from the episodes: reading a feed again never
+ * touches it, and it can arrive by sync before its show. [lastPlayedAt] is when the position was stored, and [playedAt]
+ * when the episode was played, `null` while it isn't. [playerLengthMillis] is the length the player knew, which
+ * replaces the feed's, and isn't synced. [pendingUpload] is whether the cloud may not have this yet, and [fromSync]
+ * whether the position came from another phone.
  */
-@Entity(
-    tableName = "progress",
-    foreignKeys = [ForeignKey(entity = EpisodeEntity::class, parentColumns = ["id"], childColumns = ["episodeId"])],
-)
+@Entity(tableName = "progress", primaryKeys = ["directoryId", "itemKey"])
 internal data class ProgressEntity(
-    @PrimaryKey val episodeId: Long,
+    val directoryId: String,
+    val itemKey: String,
     val positionMillis: Long,
-    val played: Boolean,
+    val playedAt: Long?,
     val playerLengthMillis: Long?,
     val lastPlayedAt: Long,
+    val pendingUpload: Boolean,
+    val fromSync: Boolean,
 )
+
+/**
+ * How far the progress of the last user to sync was read, by the server's clock. There is one row, or none before the
+ * first sync.
+ */
+@Entity(tableName = "progressSync")
+internal data class ProgressSyncEntity(@PrimaryKey val id: Int = ONLY_ROW, val userId: String, val readUpTo: Long?) {
+    companion object {
+        const val ONLY_ROW = 0
+    }
+}
 
 /**
  * The Follow switch of a show, by its directory id, apart from the shows: a follow can arrive by sync before its show,

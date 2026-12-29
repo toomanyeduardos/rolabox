@@ -12,6 +12,9 @@
   [`docs/features/library.md`](../features/library.md) and
   [`docs/features/playback.md`](../features/playback.md). Rules 1 to 11 keep their former ADR-023
   numbers.
+- **Revised 2026-12-25:** With nothing loaded, the episode listened to last on another phone is
+  loaded, since episodes' progress now syncs (ADR-007). Rule 48 is new. What playback stores to
+  restore is still never synced (rule 11).
 
 ## Context
 
@@ -90,6 +93,10 @@ foreground service from one `Player`. Media3 is a dependency of `:device:playbac
   to the front, never at process start, so a process started in the background posts no
   notification. With nothing loaded, a play from the system's controls goes through Media3's
   `onPlaybackResumption`.
+- **From another phone.** While the app is in front, playback observes the podcasts' synced progress,
+  after the stored queue is loaded. It loads the episode listened to last elsewhere only into an empty
+  player, and moves a paused one to where another phone left it. It never writes back a position that
+  it only loaded, which would win over the other phone's next one.
 - **`POST_NOTIFICATIONS` isn't requested** for playback.
 
 ### The player waits for the download
@@ -239,10 +246,13 @@ rate), and otherwise fetches them itself without writing. Only the download writ
     (`DownloadManager.removeDownload` or `Cache.removeResource`), which removes all of its pieces.
     Rolabox's code never deletes them by file or by folder; Android erasing the app's data when an
     account is deleted (ADR-003) removes the cache as a whole (`WaitForDownloadTest`).
+48. `[enforced]` What was listened to on another phone never replaces what is loaded, never touches
+    what plays, and is loaded paused, only while the app is in front. A position that was only loaded
+    is not stored as progress (`LastListenedElsewhereTest`).
 
 **Conformance.** Rules 9, 15, 27 and 36 are `ModuleRules.kt`, with cases in `ModuleRulesTest`.
 Rules 13 and 26 are the detekt rule `MediaStoreOutsideLibrary`, which runs everywhere but
 `:device:library:local:impl`. Rule 22 is detekt's `ForbiddenMethodCall`, with type resolution in
-`detektMain`. Rules 44, 45 and 47 are the tests they name, in `:device:playback:impl`. Rule 32's
+`detektMain`. Rules 44, 45, 47 and 48 are the tests they name, in `:device:playback:impl`. Rule 32's
 part about the account waits for account/02: until then the pass and the work still stop in
 no-account mode.

@@ -11,7 +11,7 @@ doc says what the user sees.
 | Doc | Covers |
 | --- | --- |
 | [device.md](device.md) | What each control of the wheel does, Now Playing, failures |
-| [playback.md](playback.md) | Shuffle, Repeat, Shuffle Songs and closing the app |
+| [playback.md](playback.md) | Shuffle, Repeat, Shuffle Songs, closing the app and listening on another phone |
 | [library.md](library.md) | Metadata, grouping into albums, artists and genres, cover downloads |
-| [podcasts.md](podcasts.md) | Found feeds, episode order, skips during an episode |
+| [podcasts.md](podcasts.md) | Found feeds, episode order, listening on two phones, skips during an episode |
 | [settings.md](settings.md) | The device's settings and how each is stored |

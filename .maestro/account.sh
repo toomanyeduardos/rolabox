@@ -128,6 +128,17 @@ export MAESTRO_QA_PROJECT_ID MAESTRO_QA_APP_ID MAESTRO_QA_API_KEY
 
 command -v maestro >/dev/null || fail "Maestro wasn't found. See .maestro/README.md."
 
+# Without a device, adb's logcat below would wait for one forever, in silence.
+if [[ -n "${ANDROID_SERIAL:-}" ]]; then
+    "$adb" -s "$ANDROID_SERIAL" get-state >/dev/null 2>&1 || fail "$ANDROID_SERIAL isn't connected."
+else
+    serials="$("$adb" devices | awk '$2 == "device" { print $1 }')"
+    [[ -n "$serials" ]] || fail "No device is connected. Start an emulator and run .maestro/setup.sh, then run this again."
+    [[ "$(wc -l <<<"$serials")" -eq 1 ]] || fail "Several devices are connected. Set ANDROID_SERIAL to one of: $(xargs <<<"$serials")"
+    ANDROID_SERIAL="$serials"
+fi
+export ANDROID_SERIAL
+
 # Where the run writes, to check afterwards: the folders named in the arguments, and for `test`, folders of its own in
 # place of ~/.maestro when none is named.
 args=("$@")
@@ -161,7 +172,7 @@ touch "$work/started"
 logcat_pid=$!
 
 if [[ "$mode" == test ]]; then
-    maestro test "${args[@]}" 2>&1 | redact | tee "$work/printed"
+    maestro --device "$ANDROID_SERIAL" test "${args[@]}" 2>&1 | redact | tee "$work/printed"
 else
     ROLABOX_ACCOUNT_RUN=1 .maestro/gate.sh "${args[@]}" 2>&1 | redact | tee "$work/printed"
 fi

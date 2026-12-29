@@ -30,7 +30,13 @@ class RoomPodcastsLocalContractTest : PodcastsLocalContract() {
     override val local: PodcastsLocalDataSource =
         RoomPodcastsLocalDataSource(database.podcastsDao(), UnconfinedTestDispatcher(), report, FakeLastWriteWins())
     override val progress: EpisodeProgressLocalDataSource =
-        RoomEpisodeProgressLocalDataSource(database.progressDao(), report)
+        RoomEpisodeProgressLocalDataSource(
+            database.progressDao(),
+            database.progressSyncDao(),
+            UnconfinedTestDispatcher(),
+            report,
+            FakeLastWriteWins(),
+        )
 
     override suspend fun storeFollow(directoryId: DirectoryId, feedUrl: String, followed: Boolean) =
         database.podcastsDao().upsertFollow(FollowEntity(directoryId.value, feedUrl, followed, NOW.toEpochMilli()))

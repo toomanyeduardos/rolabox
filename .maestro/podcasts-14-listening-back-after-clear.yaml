@@ -1,0 +1,109 @@
+# AN/podcasts/14 (https://trello.com/c/5GxieKVe): sync podcast listening state, with the QA account.
+# Checks: an episode of a followed show is played and paused, the app is cleared and signed in again, which stands in for
+# a second phone: the main menu has Now Playing, which shows that episode, paused, where it was left, and its Episode
+# screen offers Resume, as only a partly played episode's does. Clearing the app erases its progress from the phone, so
+# it can only come back from Firestore. The flow waits until it is there before it clears the app.
+# Doesn't check: two phones signed in at once, a played episode, or the dots of the show's list, which have no
+# semantics: those are unit and screenshot tests. It needs the network: it finds a real show through Apple's directory,
+# as there are no podcast fixtures.
+appId: ${MAESTRO_APP_ID || 'com.eduardoflores.rolabox.debug'}   # release.sh sets the release build's
+name: podcasts-14-listening-back-after-clear
+tags:
+  - account
+---
+- runFlow: common/start-signed-in.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Podcasts"
+- runFlow: common/center.yaml
+- assertVisible: "No podcasts yet"
+- runFlow: common/center.yaml           # Search, the first row
+- inputText: "radiolab"
+- tapOn:                                # the keyboard's Search key ends typing, and the wheel is on the results
+    id: ".*key_pos_ime_action"
+- extendedWaitUntil:
+    visible:
+      id: "device_row_label"
+      text: "Terrestrials.*"
+    timeout: 20000
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Terrestrials.*"
+- runFlow: common/center.yaml
+- extendedWaitUntil:                    # its feed is read from the network
+    visible:
+      id: "device_row_label"
+      text: "Follow"
+    timeout: 20000
+- runFlow: common/center.yaml           # Follow, the first row: On
+- assertVisible: "On"
+- runFlow: common/turn-clockwise.yaml   # the first episode: a show opened from search has no Order row
+- runFlow: common/center.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Play"
+- runFlow: common/center.yaml           # plays, on Now Playing
+- extendedWaitUntil:                    # past the start; its audio comes from the network
+    visible:
+      id: "device_progress_start"
+      text: "0:(0[5-9]|[1-5][0-9])"
+    timeout: 60000
+- tapOn:
+    id: "wheel_play_pause"              # pause
+    waitToSettleTimeoutMs: 500
+    retryTapIfNoChange: false
+- copyTextFrom:
+    id: "now_playing_title"
+- evalScript: ${output.episode = maestro.copiedText}
+- copyTextFrom:
+    id: "device_progress_start"
+- evalScript: ${output.paused = parseInt(maestro.copiedText.split(':')[0]) * 60 + parseInt(maestro.copiedText.split(':')[1])}
+- runFlow: common/wait-for-progress.yaml
+# Clears the app and signs in again, on the main menu.
+- runFlow: common/sign-in.yaml
+- extendedWaitUntil:                    # after the first sync, and the followed show's feed
+    visible:
+      id: "device_row_label"
+      text: "Now Playing"
+    timeout: 60000
+- runFlow: common/open-now-playing.yaml
+- copyTextFrom:
+    id: "now_playing_title"
+- assertTrue: ${maestro.copiedText == output.episode}
+- copyTextFrom:
+    id: "device_progress_start"
+- evalScript: ${output.restored = parseInt(maestro.copiedText.split(':')[0]) * 60 + parseInt(maestro.copiedText.split(':')[1])}
+- assertTrue: ${output.restored >= output.paused - 1 && output.restored <= output.paused + 1}
+- runFlow: common/hold-menu.yaml        # paused: after a few seconds the time is the same
+- runFlow: common/open-now-playing.yaml
+- copyTextFrom:
+    id: "device_progress_start"
+- assertTrue: ${parseInt(maestro.copiedText.split(':')[0]) * 60 + parseInt(maestro.copiedText.split(':')[1]) == output.restored}
+- runFlow: common/hold-menu.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Podcasts"
+- runFlow: common/center.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "WNYC.*"
+- runFlow: common/center.yaml
+- runFlow:
+    file: common/highlight.yaml
+    env:
+      ROW: "Terrestrials"
+- runFlow: common/center.yaml
+- runFlow:                              # newest first, so the same episode is the first again
+    file: common/highlight.yaml
+    env:
+      ROW: "Order"
+- runFlow: common/turn-clockwise.yaml
+- runFlow: common/center.yaml
+- assertVisible:
+    id: "device_row_label"
+    text: "Resume"

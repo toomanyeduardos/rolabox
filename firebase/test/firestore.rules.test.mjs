@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, it } from 'node:test';
 
@@ -13,10 +14,12 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
+  where,
 } from 'firebase/firestore';
 
 // ADR-003: users/{uid} is owner-only, writes are validated, and everything else is denied.
@@ -630,6 +633,143 @@ describe('users/{uid}/podcastFollows without the choice', () => {
   it('rejects a choice written into the follow document', async () => {
     const db = firestoreAs(ALICE);
     await assertFails(setDoc(followDoc(db, ALICE), { ...follow(true, OLDER), order: order('Oldest', OLDER) }));
+  });
+});
+
+// ADR-007: users/{uid}/podcastProgress/{progressKey}, one document per episode.
+const GUID = 'episode-guid-1';
+const progressKeyOf = (episodeKey, showKey = DAILY) =>
+  `${showKey}_${createHash('sha256').update(episodeKey).digest('hex')}`;
+const progressDoc = (db, uid, progressKey = progressKeyOf(GUID)) =>
+  doc(db, 'users', uid, 'podcastProgress', progressKey);
+const field = (value, date) => ({ value, updatedAt: Timestamp.fromDate(date) });
+const progress = (positionMillis, date, extra = {}) => ({
+  showKey: DAILY,
+  episodeKey: GUID,
+  position: field(positionMillis, date),
+  syncedAt: serverTimestamp(),
+  ...extra,
+});
+
+async function seedProgress(uid, data) {
+  await testEnv.withSecurityRulesDisabled(async (context) => {
+    await setDoc(progressDoc(context.firestore(), uid), data);
+  });
+}
+
+describe('users/{uid}/podcastProgress access', () => {
+  it('lets the owner write, read and list what changed', async () => {
+    const db = firestoreAs(ALICE);
+    await assertSucceeds(setDoc(progressDoc(db, ALICE), progress(1000, OLDER)));
+    await assertSucceeds(getDoc(progressDoc(db, ALICE)));
+    const all = collection(db, 'users', ALICE, 'podcastProgress');
+    await assertSucceeds(getDocs(query(all, where('syncedAt', '>', Timestamp.fromDate(OLDER)))));
+  });
+
+  it("denies reading, listing, writing and deleting another user's progress", async () => {
+    await seedProgress(BOB, progress(1000, OLDER));
+    const db = firestoreAs(ALICE);
+    await assertFails(getDoc(progressDoc(db, BOB)));
+    await assertFails(getDocs(collection(db, 'users', BOB, 'podcastProgress')));
+    await assertFails(setDoc(progressDoc(db, BOB), progress(2000, NEWER)));
+    await assertFails(deleteDoc(progressDoc(db, BOB)));
+  });
+
+  it('denies everything when signed out', async () => {
+    await seedProgress(ALICE, progress(1000, OLDER));
+    const db = firestoreAs(null);
+    await assertFails(getDoc(progressDoc(db, ALICE)));
+    await assertFails(setDoc(progressDoc(db, ALICE), progress(2000, NEWER)));
+    await assertFails(deleteDoc(progressDoc(db, ALICE)));
+  });
+
+  it('lets the owner delete their progress', async () => {
+    await seedProgress(ALICE, progress(1000, OLDER));
+    await assertSucceeds(deleteDoc(progressDoc(firestoreAs(ALICE), ALICE)));
+  });
+});
+
+describe('users/{uid}/podcastProgress validation', () => {
+  const write = (data, progressKey) => setDoc(progressDoc(firestoreAs(ALICE), ALICE, progressKey), data);
+
+  it('accepts an episode that is played', async () => {
+    await assertSucceeds(write(progress(1000, OLDER, { played: field(true, OLDER) })));
+  });
+
+  it('rejects played that is not true', async () => {
+    await assertFails(write(progress(1000, OLDER, { played: field(false, OLDER) })));
+    await assertFails(write(progress(1000, OLDER, { played: field('true', OLDER) })));
+    await assertFails(write(progress(1000, OLDER, { played: true })));
+  });
+
+  it('rejects a position that is negative, too large, or not a whole number', async () => {
+    await assertSucceeds(write(progress(0, OLDER)));
+    await assertFails(write(progress(-1, OLDER)));
+    await assertFails(write(progress(2592000001, OLDER)));
+    await assertFails(write(progress(1.5, OLDER)));
+    await assertFails(write(progress('1000', OLDER)));
+  });
+
+  it('accepts only a key of the show and a SHA-256', async () => {
+    await assertFails(write(progress(1000, OLDER), DAILY));
+    await assertFails(write(progress(1000, OLDER), `${DAILY}_abc`));
+    await assertFails(write(progress(1000, OLDER), progressKeyOf(GUID, 'itunes-1')));
+    await assertFails(write({ ...progress(1000, OLDER), showKey: 'other' }, progressKeyOf(GUID, 'other')));
+  });
+
+  it('accepts an episode key of 1 to 2,048 characters', async () => {
+    const long = 'a'.repeat(2048);
+    await assertSucceeds(write(progress(1000, OLDER, { episodeKey: long }), progressKeyOf(long)));
+    const tooLong = 'a'.repeat(2049);
+    await assertFails(write(progress(1000, OLDER, { episodeKey: tooLong }), progressKeyOf(tooLong)));
+    await assertFails(write(progress(1000, OLDER, { episodeKey: '' }), progressKeyOf('')));
+    await assertFails(write(progress(1000, OLDER, { episodeKey: 1 })));
+  });
+
+  it('rejects unknown fields, and a missing one', async () => {
+    await assertFails(write(progress(1000, OLDER, { title: 'The Daily' })));
+    await assertFails(write(progress(1000, OLDER, { position: { ...field(1000, OLDER), length: 1 } })));
+    for (const name of ['showKey', 'episodeKey', 'position', 'syncedAt']) {
+      const data = progress(1000, OLDER);
+      delete data[name];
+      await assertFails(write(data));
+    }
+  });
+
+  it('accepts only the server time as syncedAt', async () => {
+    await assertFails(write(progress(1000, OLDER, { syncedAt: Timestamp.fromDate(OLDER) })));
+  });
+
+  it('accepts an updatedAt a little ahead of the server clock, and not more than a day', async () => {
+    await assertSucceeds(write(progress(1000, hoursFromNow(1))));
+    await assertFails(write(progress(1000, hoursFromNow(25))));
+    await assertFails(write(progress(1000, OLDER, { played: field(true, hoursFromNow(25)) })));
+  });
+});
+
+describe('users/{uid}/podcastProgress last-write-wins', () => {
+  beforeEach(async () => {
+    await seedProgress(ALICE, progress(1000, NEWER, { played: field(true, NEWER) }));
+  });
+
+  const update = (data) => setDoc(progressDoc(firestoreAs(ALICE), ALICE), data);
+
+  it('accepts a newer position, back or forward, and the same one again', async () => {
+    await assertSucceeds(update(progress(500, hoursFromNow(1), { played: field(true, NEWER) })));
+    await assertSucceeds(update(progress(500, hoursFromNow(1), { played: field(true, NEWER) })));
+  });
+
+  it('rejects moving either field back in time', async () => {
+    await assertFails(update(progress(2000, OLDER, { played: field(true, NEWER) })));
+    await assertFails(update(progress(2000, hoursFromNow(1), { played: field(true, OLDER) })));
+  });
+
+  it('rejects an episode going back to unplayed', async () => {
+    await assertFails(update(progress(2000, hoursFromNow(1))));
+  });
+
+  it('rejects changing which episode it is', async () => {
+    await assertFails(update(progress(2000, hoursFromNow(1), { episodeKey: 'x', played: field(true, NEWER) })));
   });
 });
 

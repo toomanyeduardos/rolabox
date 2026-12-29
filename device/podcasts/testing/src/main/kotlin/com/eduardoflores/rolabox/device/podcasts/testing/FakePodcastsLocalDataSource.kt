@@ -9,6 +9,7 @@ import com.eduardoflores.rolabox.common.sync.api.SyncTimestamp
 import com.eduardoflores.rolabox.common.sync.api.SyncedValue
 import com.eduardoflores.rolabox.device.podcasts.api.DirectoryId
 import com.eduardoflores.rolabox.device.podcasts.api.EpisodeId
+import com.eduardoflores.rolabox.device.podcasts.api.EpisodeKey
 import com.eduardoflores.rolabox.device.podcasts.api.EpisodeOrder
 import com.eduardoflores.rolabox.device.podcasts.api.EpisodeOrderChoice
 import com.eduardoflores.rolabox.device.podcasts.api.Follow
@@ -18,7 +19,9 @@ import com.eduardoflores.rolabox.device.podcasts.api.PodcastError
 import com.eduardoflores.rolabox.device.podcasts.api.Show
 import com.eduardoflores.rolabox.device.podcasts.api.ShowId
 import com.eduardoflores.rolabox.device.podcasts.api.SyncedEpisodeOrders
+import com.eduardoflores.rolabox.device.podcasts.api.SyncedEpisodeProgress
 import com.eduardoflores.rolabox.device.podcasts.api.SyncedFollows
+import com.eduardoflores.rolabox.device.podcasts.api.SyncedProgress
 import com.eduardoflores.rolabox.device.podcasts.api.episodeOrder
 import com.eduardoflores.rolabox.device.podcasts.api.order
 import com.eduardoflores.rolabox.device.podcasts.local.api.ArtworkSource
@@ -33,6 +36,7 @@ import com.eduardoflores.rolabox.device.podcasts.local.api.ShowWrite
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -241,12 +245,87 @@ class FakePodcastsLocalDataSource @Inject constructor() :
         return followed.right()
     }
 
+    // As in the database: played stays, and the time is always after the one replaced.
     override suspend fun setProgress(episodeId: EpisodeId, progress: ProgressRecord): Either<PodcastError, Unit> =
-        now { stored -> stored.episodes.any { it.id == episodeId } }.flatMap { found ->
-            if (!found) return@flatMap PodcastError.EpisodeNotFound(episodeId).left()
-            state.update { it.copy(progress = it.progress + (episodeId to progress)) }
+        now { stored -> stored.keyOf(episodeId) }.flatMap { key ->
+            if (key == null) return@flatMap PodcastError.EpisodeNotFound(episodeId).left()
+            state.update {
+                val was = it.progress[key]
+                val now = progress.lastPlayedAt.toEpochMilli()
+                val at = SyncTimestamp(if (was == null) now else maxOf(now, was.position.updatedAt.epochMillis + 1))
+                val replaced = StoredProgress(
+                    position = SyncedValue(progress.position, at),
+                    playedAt = was?.playedAt ?: at.takeIf { progress.isPlayed },
+                    playerLength = progress.playerLength,
+                    pendingUpload = true,
+                    fromSync = false,
+                )
+                it.copy(progress = it.progress + (key to replaced))
+            }
             Unit.right()
         }
+
+    override fun observeLastListenedElsewhere(): Flow<Either<PodcastError, EpisodeId?>> = read { stored ->
+        stored.progress.entries.maxByOrNull { it.value.position.updatedAt }
+            ?.takeIf { (_, last) -> last.fromSync && last.playedAt == null && last.position.value.isPositive() }
+            ?.let { (key, _) -> stored.episodes.firstOrNull { stored.keyOf(it.id) == key }?.id }
+    }.distinctUntilChanged()
+
+    override fun observePositionElsewhere(episodeId: EpisodeId): Flow<Either<PodcastError, Duration?>> =
+        read { stored ->
+            stored.progress[stored.keyOf(episodeId)]?.takeIf { it.fromSync && it.playedAt == null }?.position?.value
+        }.distinctUntilChanged()
+
+    override suspend fun startProgressSync(userId: String): Either<PodcastError, SyncTimestamp?> {
+        readError?.let { return PodcastError.Storage(it).left() }
+        state.update { stored ->
+            if (stored.progressUser == userId) return@update stored
+            stored.copy(
+                progress = stored.progress.mapValues { it.value.copy(pendingUpload = true) },
+                progressUser = userId,
+                progressReadUpTo = null,
+            )
+        }
+        return state.value.progressReadUpTo.right()
+    }
+
+    override suspend fun setProgressReadUpTo(readUpTo: SyncTimestamp): Either<PodcastError, Unit> {
+        readError?.let { return PodcastError.Storage(it).left() }
+        state.update { it.copy(progressReadUpTo = readUpTo) }
+        return Unit.right()
+    }
+
+    override suspend fun getPendingProgress(): Either<PodcastError, SyncedEpisodeProgress> = now { stored ->
+        stored.progress.filterValues { it.pendingUpload }.mapValues { it.value.synced }
+    }
+
+    // Resolved field by field as LastWriteWins does, the later change winning and the remote one on a tie, against
+    // what is stored when it is applied.
+    override suspend fun applySyncedProgress(remote: SyncedEpisodeProgress): Either<PodcastError, Unit> {
+        readError?.let { return PodcastError.Storage(it).left() }
+        state.update { stored ->
+            stored.copy(
+                progress = stored.progress + remote.mapValues { (key, held) ->
+                    val was = stored.progress[key]
+                    val position =
+                        was?.position?.takeIf { it.updatedAt > held.position.updatedAt } ?: held.position
+                    val playedAt = listOfNotNull(was?.playedAt, held.playedAt).maxOrNull()
+                    StoredProgress(
+                        position = position,
+                        playedAt = playedAt,
+                        playerLength = was?.playerLength,
+                        pendingUpload = SyncedProgress(position, playedAt) != held,
+                        fromSync = if (was != null && was.position == position) was.fromSync else true,
+                    )
+                },
+            )
+        }
+        return Unit.right()
+    }
+
+    /** The progress of every episode as sync speaks it, uploaded or not. */
+    val syncedProgress: SyncedEpisodeProgress
+        get() = state.value.progress.mapValues { it.value.synced }
 
     private fun <T> read(answer: (Stored) -> T): Flow<Either<PodcastError, T>> =
         combine(state, readErrorState) { stored, error ->
@@ -447,14 +526,40 @@ class FakePodcastsLocalDataSource @Inject constructor() :
         val leftFeedAt: Instant? = null,
     )
 
+    private data class StoredProgress(
+        val position: SyncedValue<Duration>,
+        val playedAt: SyncTimestamp?,
+        val playerLength: Duration?,
+        val pendingUpload: Boolean,
+        val fromSync: Boolean,
+    ) {
+        val synced get() = SyncedProgress(position, playedAt)
+
+        val record
+            get() = ProgressRecord(
+                position = position.value,
+                isPlayed = playedAt != null,
+                playerLength = playerLength,
+                lastPlayedAt = Instant.ofEpochMilli(position.updatedAt.epochMillis),
+            )
+    }
+
     private data class Stored(
         val shows: List<StoredShow> = emptyList(),
         val episodes: List<StoredEpisode> = emptyList(),
-        val progress: Map<EpisodeId, ProgressRecord> = emptyMap(),
+        val progress: Map<EpisodeKey, StoredProgress> = emptyMap(),
+        val progressUser: String? = null,
+        val progressReadUpTo: SyncTimestamp? = null,
         val follows: Map<DirectoryId, Pair<Boolean, Instant>> = emptyMap(),
         val followFeedUrls: Map<DirectoryId, String> = emptyMap(),
         val orders: SyncedEpisodeOrders = emptyMap(),
     ) {
+        fun keyOf(episodeId: EpisodeId): EpisodeKey? = episodes.firstOrNull { it.id == episodeId }?.let { episode ->
+            shows.firstOrNull {
+                it.id == episode.showId
+            }?.let { EpisodeKey(it.write.directoryId, episode.write.itemKey) }
+        }
+
         fun syncedFollows(): SyncedFollows = follows.mapValues { (directoryId, follow) ->
             SyncedValue(
                 Follow(feedUrl = followFeedUrls.getValue(directoryId), followed = follow.first),
@@ -486,7 +591,7 @@ class FakePodcastsLocalDataSource @Inject constructor() :
             description = episode.write.description,
             audioUrl = episode.write.audioUrl,
             audioSizeBytes = episode.write.audioSizeBytes,
-            progress = progress[episode.id],
+            progress = progress[keyOf(episode.id)]?.record,
             leftFeedAt = episode.leftFeedAt,
         )
     }
